@@ -34,7 +34,7 @@ const NUDGE=[
  "ନିଜର ନାମ ଓ ଗ୍ରାମ ଲେଖନ୍ତୁ, ଖେଳ ଆରମ୍ଭ ହେବ।",
  "ଚକ ଗୋଟିଏ ଉତ୍ତର ଅନୁମାନ କଲା। ମନକୁ ପାଇଲେ ଚୟନ କରନ୍ତୁ, ନହେଲେ ଅନ୍ୟ ଗୋଟିଏ ବାଛନ୍ତୁ।"
 ];
-const VOICE_V="c1c48f8b";
+const VOICE_V="5497963a";
 const ART_V="f12e89f7";
 // friendly words for somebody in a hurry (clips: name + number)
 const TEASE={
