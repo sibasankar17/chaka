@@ -31,7 +31,7 @@ export function show(s: Screen) {
 /* ---------- the entrance ---------- */
 let since = 0, opening = 0;
 export function openGate(on: boolean) {
-  clearTimeout(opening); ui.passing = false; if (on) closeStory(); else if (at("build")) P.carve(); ui.gate = on; if (on) since = Date.now(); void phone.stay();
+  clearTimeout(opening); ui.passing = false; ui.gate = on; if (on) { closeStory(); since = Date.now(); } else if (at("build")) P.carve(); void phone.stay();
 }
 /** Through the entrance. `tapped`: by a finger, so the phone allows sound and full screen now. The whole picture is the
  *  button, but a double tap on the home button must not lead in again (`sure`: it was the button itself). */

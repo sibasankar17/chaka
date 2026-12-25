@@ -1,0 +1,80 @@
+/* The question screen, the finished wheel, and the wheel looked at again. */
+/* question page: the wheel takes what is left; every part below has a fixed place, so nothing moves from question to question */
+.building .frieze{display:none}
+.building{height:100vh;height:100dvh;overflow:hidden}
+.building main,#build{min-height:0}
+#build{padding:0;--q:21px;--leaf:166px;--o:55px;--gap:10px;--pad:14px;--row:48px;--ans:19px}
+.rise{position:relative;overflow:hidden}
+#build>.rise{flex:1 1 0;min-height:0}
+.rise>svg,#hubfx{position:absolute;left:50%;top:4px;width:var(--D0);height:var(--D0);transform:translateX(-50%)}
+#build:not(.done)>.rise{container-type:size}#build:not(.done)>.rise>svg,#build:not(.done) #hubfx{width:min(112cqw,(100cqh - 6px)/.488);height:min(112cqw,(100cqh - 6px)/.488)}
+#build:not(.done) #hub,.done #hubgo{display:none}#hubgo{cursor:pointer;outline:none}.told #hubgo circle+circle{fill:var(--dim)}.told #hubgo text{opacity:.65}.told #hubarr{opacity:0}
+/* every few seconds the arrows round the middle turn once, with one ripple, and then rest: a phone battery must last the quiz. When the game invites, it ripples and a hand shows the tap.
+   Each moving piece is its own small layer over the wheel, so that the wheel itself is never drawn again */
+#hubfx{pointer-events:none}#hubfx>*{position:absolute;will-change:transform}.done #hubfx{display:none}
+#hubfx i{left:35.8%;top:35.8%;width:28.4%;height:28.4%;border-radius:50%;border:2px solid var(--glow);opacity:0}.wink #hubfx i:first-child{animation:ripple 1.6s ease-out}
+@keyframes ripple{0%{transform:none;opacity:.9}100%{transform:scale(1.42);opacity:0}}@keyframes third{to{transform:rotate(120deg)}}
+#hubarr{left:32.5%;top:32.5%;width:35%;height:35%;fill:none;stroke:var(--glow);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;transform:rotate(0)}.wink #hubarr{animation:third 1.6s cubic-bezier(.4,0,.3,1)}.call #hubarr{animation:turn 5s linear infinite}
+.call #hubfx i{animation:ripple2 1.8s ease-out infinite}.call #hubfx i:nth-child(2){animation-delay:.6s}.call #hubfx i:nth-child(3){animation-delay:1.2s}@keyframes ripple2{0%{transform:none;opacity:1}100%{transform:scale(1.75);opacity:0}}
+#tapper{display:none;left:54%;top:20%;width:25%;height:23%;fill:#a8683a;stroke:var(--ivory);stroke-width:7;stroke-linejoin:round}.call #tapper{display:block;animation:tap .9s cubic-bezier(.5,0,.4,1) infinite alternate}@keyframes tap{0%{transform:translate(11%,-16%)}75%,100%{transform:none}}#hubgo:active circle+circle{fill:var(--press)}@media (hover:hover) and (pointer:fine){#hubgo:focus-visible circle{stroke:#fff}}
+.panel{display:grid;grid-template-rows:calc(var(--q)*4.05) var(--leaf) calc(var(--o)*var(--k) + var(--gap)*(var(--k) - 1)) var(--row);gap:var(--gap);background:var(--ivory);color:var(--ink);border-top:8px solid var(--stone2);border-radius:24px 24px 0 0;padding:var(--pad) 16px 6px;width:100%;max-width:760px;margin:0 auto}
+/* number, story and answers share one left edge */
+.q,#leaf,.opt{display:flex;align-items:center;gap:12px;padding:0 12px 0 10px;text-align:left}
+.q{margin:0;font-size:calc(var(--q)*var(--fit,1));overflow-wrap:anywhere;font-weight:700;line-height:1.35;border:solid #0000;border-width:0 2px;text-wrap:pretty}
+.q i,#hint,.opt span{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:19px;line-height:1}
+.q i{background:var(--red);color:#fff}
+#leaf{position:relative;overflow:hidden;min-height:0;border-radius:14px;cursor:pointer;color:var(--leafink);background:var(--leaf);border:2px solid var(--leafline)}
+#leaf>*{position:relative}#leafart{background:right bottom/cover no-repeat;position:absolute!important;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .35s}#leaf.on #leafart{opacity:0}
+#hint{background:var(--hint);color:#fff;padding:0}#hint svg{width:18px;height:18px;fill:currentColor}
+#hint .stop,#leaf.now #hint .play,#leaf.read #hint .play,#leaf:not(.read) #hint .page{display:none}#leaf.now #hint .stop{display:block}
+#storyt{--l:25px;--n:6;margin:0;flex:1;font-weight:700;font-size:19px;line-height:var(--l);max-height:calc(var(--l)*var(--n));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#storyt::-webkit-scrollbar{display:none}
+#leaf.on #storyt{font-size:17px;font-weight:600}#leaf:not(.on) #storyt{max-width:52%}
+#leaf.more #storyt{clip-path:inset(-4px 0 5px)}#leaf.more:after{content:"";position:absolute;right:3px;bottom:7px;border:6px solid transparent;border-top-color:var(--hint);border-bottom:0}
+#leaf.now{border-color:var(--red)}#leaf.bye #storyt{opacity:0;transition:opacity .45s}
+#leaf.call{animation:call 1.1s ease-in-out infinite alternate}@keyframes call{to{box-shadow:0 0 0 4px var(--lit)}}
+.opts{display:grid;grid-template-rows:repeat(var(--k),var(--o));gap:var(--gap)}
+.opt{background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:14px;font-weight:700;font-size:calc(var(--ans)*var(--fit,1));line-height:1.2;overflow-wrap:anywhere;transition:transform .12s}
+.opt:active{transform:scale(.98)}
+.opt{padding-top:4px}.opt span{color:#fff;background:var(--c);margin-top:-4px}
+.opt.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#fff)}
+.opt[data-a="0"] span,.a0{color:var(--ink)}
+.opt.hop,.opt.guess{border-color:var(--lilac);background:var(--guess)}.opt.guess:after{content:var(--guessword);margin-left:auto;font-size:14px;color:var(--lilac)}
+.wait .opt{animation:carve .32s var(--d) both;cursor:default}@keyframes carve{0%{opacity:0}}
+.row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.row #next{justify-self:end;grid-column:3}.row #prev{justify-self:start}
+.row .ghost{padding:4px 10px 0;font-size:17px}
+#aid{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--sub)}#aid.off{visibility:hidden}
+#aid i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;font-variant-numeric:tabular-nums;background:radial-gradient(circle,var(--ivory) 58%,#0000 61%),conic-gradient(var(--A) calc(var(--p)*1%),var(--ring) 0)}
+@media (max-height:800px){#build{--q:19px;--leaf:112px;--o:49px;--gap:8px;--pad:10px;--row:46px}#storyt{--l:24px;--n:4}}
+@media (max-height:690px){header{height:52px}#build{--q:18px;--leaf:80px;--o:44px;--gap:6px;--pad:8px;--row:42px;--ans:18px}#storyt{--l:22px;--n:3}#leaf.on #storyt{font-size:16px}}
+@media (max-height:620px){#build{--q:17px;--leaf:74px;--o:41px;--gap:5px;--row:40px}#storyt{--l:20px}#leaf.on #storyt{font-size:15px}.q i,#hint,.opt span{width:32px;height:32px}}
+/* finished */
+.done>.rise{--D0:min(96vw,60vh)}#build.done>.rise{flex:0 0 calc(var(--D0) + 8px)}
+#ready{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 16px}
+
+/* wheel */
+.spin{transition:transform 1.3s cubic-bezier(.35,.1,.25,1);transform-origin:0 0}
+.bead{transition:r .35s cubic-bezier(.3,2.2,.5,1),fill .2s}
+.rise svg{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.held svg{cursor:grabbing}.held .tap{pointer-events:none}.tap{cursor:pointer}@media (hover:hover){.tap:hover{fill:#ffffff2e}}
+/* a quiz that shows the right answer at once */
+.opt.good{border-color:var(--C);background:var(--good);box-shadow:0 0 0 3px var(--C)}.opt.over{opacity:.55}.opt.wrong{border-color:var(--sub);background:var(--bad)}
+/* a quiz without stories, and a question without one */
+#build.plain .panel{grid-template-rows:calc(var(--q)*4.05) calc(var(--o)*var(--k) + var(--gap)*(var(--k) - 1)) var(--row)}#leaf.none{cursor:default;opacity:.45}
+
+/* half the wheel: it fills the screen for a moment */
+#half{position:fixed;inset:0;background:var(--deep);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;overflow:hidden}#half h1,#half p{margin:0}#half p{font-weight:700}
+#halfwheel{width:min(94vw,58vh);height:min(94vw,58vh);min-height:0;flex-shrink:1}
+#halfwheel svg{width:100%;height:100%;animation:rollin 3.4s cubic-bezier(.25,.6,.35,1) both,turn 60s linear 3.4s infinite}
+@keyframes rollin{from{transform:translateX(-120vw) rotate(-150deg)}to{transform:none}}
+#petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+#next.call{color:#fff;background:var(--red);border-radius:12px}
+#leaf:not(.on) #storyt{text-shadow:0 0 5px var(--halo),0 0 5px var(--halo),0 0 9px var(--halo),0 0 12px var(--halo)}
+
+/* the own wheel */
+#own{--q:18px}#own select{display:block;margin:4px auto 8px;max-width:100%;min-height:48px;padding:8px 14px;font:inherit;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--stone2);border-radius:14px}
+#ownname{text-align:center;font-weight:700;font-size:20px;margin:0}#ownwheel{width:min(100%,42vh);margin:8px auto}#ownwheel svg{display:block;width:100%;transform:rotate(var(--r,0deg));will-change:transform;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#owntip{text-align:center;margin:0 0 4px;font-size:16px;font-weight:600;text-wrap:balance}#ownlist li.lit{box-shadow:0 0 0 4px var(--A)}
+#ownsay{text-align:center;font-weight:600;margin:2px 0 6px;text-wrap:balance}#ownsay b{display:block;font-size:26px;line-height:1.35;color:var(--A)}#ownsay .pts{justify-content:center;gap:0 14px;margin-bottom:6px}
+#ownlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}#ownlist li{background:var(--ivory);color:var(--ink);border-radius:18px;padding:12px 12px 10px}#ownlist .q{align-items:flex-start;padding:0;border:0}#ownlist .q span{padding-top:5px}
+.ans{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:2px 12px;margin:8px 0 0;padding:6px 0;font-weight:700;font-size:18px;line-height:1.3}.ans small{display:block;font-weight:600;font-size:14px;color:var(--sub)}.ans i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:var(--c);color:#fff}.ans i.a0{color:var(--ink)}.ans svg{width:42px;height:42px}
+.ans.good{background:var(--good);border-radius:14px;padding:9px 8px 4px;margin:8px -8px 0}.ans.none{display:block;color:var(--sub);font-weight:600}
+#ownlist details{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-weight:500;font-size:16px;line-height:1.5}#ownlist summary{list-style:none;cursor:pointer}#ownlist summary::-webkit-details-marker{display:none}#ownlist summary:after{content:" ▾";color:var(--red)}#ownlist [open] summary:after{content:""}#ownlist details p{margin:0}
+.pts{display:flex;flex-wrap:wrap;gap:0 8px;font-weight:600;font-size:clamp(13px,3.8vw,15px);line-height:1.6;white-space:nowrap}

@@ -38,7 +38,7 @@ export function finish(on: boolean) { ui.ready = on; }
 export const CARVE = { first: 650, gap: 480, rest: 350 };
 export function carve() {
   const q = round.cur; carveT.forEach(clearTimeout); carveT = []; play.carving = -1;
-  if (round.answers[q] != null) round.carved[q] = true; if (round.carved[q]) return;
+  if (round.answers[q] != null) round.carved[q] = true; if (round.carved[q] || !asking() || ui.gate) return;      // not before somebody sees it
   play.carving = q; const n = SHAPE.choices[q];
   for (let i = 0; i < n; i++) carveT.push(window.setTimeout(() => { if (asking() && !ui.gate) sounds.chisel(); }, CARVE.first + i * CARVE.gap));
   carveT.push(window.setTimeout(() => { play.carving = -1; round.carved[q] = true; round.readyAt[q] = Date.now(); }, CARVE.first + (n - 1) * CARVE.gap + CARVE.rest));
@@ -82,8 +82,8 @@ export function choose(q: number, a: Letter) {
   if (openKey && round.answers[q] != null) { finish(false); if (!here) go(q); sounds.knock(0, .2); say(W.say.final); return; }   // the right answer has been shown
   const o = R.answer(round, q, a, { here, cut: here && S.inStory(), now: Date.now() }), said = o.fresh && o.stage >= 0;
   save(); sounds.knock(0, .3); note(q); finish(false); go(q);
-  if (said) { say(W.lines.stage[o.stage]); sounds.bell(.1, .14); }
-  else if (openKey) { const good = openKey[q] === a; if (good) sounds.bell(.1, .14); say(good ? W.review.yourRight : `${W.review.right}: ${letter(openKey[q]!)}`, good ? 1500 : 2800); }
+  const good = !!openKey && openKey[q] === a; if (said || good) sounds.bell(.1, .14);
+  if (openKey) say(good ? W.review.yourRight : `${W.review.right}: ${letter(openKey[q]!)}`, good ? 1500 : 2800); else if (said) say(W.lines.stage[o.stage]);
   if (o.thrice && !openKey) say(W.say.thrice, 3400);
   const them = ON_OTHERS && o.plain && !o.mood ? others(q, a) : null; if (ON_TOGETHER) firstsHere(q, a);
   if (them) say(them.text, 4200);
@@ -94,8 +94,9 @@ export function choose(q: number, a: Letter) {
   // a word for the builder, never about right or wrong; the next question comes when it has been said
   const word = o.mood ? S.tease(o.mood) : (o.fresh || o.weighing) && o.done < N ? pause(180).then(() =>
     said && o.stage === 1 ? S.speak("half2").then(ok => ok || S.speak("s" + o.done)) : S.speak(said ? "s" + o.done : them ? them.clip : "a" + (o.done % 8 + 1))) : null;
-  const least = openKey ? (openKey[q] === a ? 1500 : 2800) : them || o.mood ? 1900 : o.thrice ? 2400 : calm ? 150 : 480;
-  void Promise.all([pause(least), big && half(o.stage), word && Promise.race([word, pause(o.mood ? 5600 : them ? 4200 : big && o.stage === 1 ? 6500 : 3200)])]).then(() => {
+  const least = openKey ? (good ? 1500 : 2800) : them || o.mood ? 1900 : o.thrice ? 2400 : calm ? 150 : 480;
+  const seen = pause(least), whole = big && (openKey ? seen.then(() => my === turnNo && asking() ? half(o.stage) : undefined) : half(o.stage));      // the right answer is looked at first
+  void Promise.all([seen, whole, word && Promise.race([word, pause(o.mood ? 5600 : them ? 4200 : big && o.stage === 1 ? 6500 : 3200)])]).then(() => {
     if (my !== turnNo) return; play.lock = false; play.turning = -1; if (them && line.text === them.text) unsay();
     if (round.cur !== q || !asking()) return; const next = R.nextOpen(round);
     if (next < 0) {
@@ -104,7 +105,8 @@ export function choose(q: number, a: Letter) {
     if (o.fresh && R.mayInvite(round, o.done) && invite(flip())) {
       const stay = moves; setTimeout(() => { if (my === turnNo && stay === moves && round.cur === q && !play.lock && !hop.on && S.story.of < 0 && asking()) { uninvite(); go(next); } }, 5200); return;
     }
-    go(next); if (o.fresh && o.done === N - 1) { say(W.say.last, 3400); if (!narrator.talk && S.story.of < 0) void S.speak("last"); }
+    go(next); if (openKey && said && !big) say(W.lines.stage[o.stage]);
+    if (o.fresh && o.done === N - 1) { say(W.say.last, 3400); if (!narrator.talk && S.story.of < 0) void S.speak("last"); }
   });
 }
 /** A tap on one of the four answers. Until the page turns, another tap simply changes the answer: a slip of the thumb. */

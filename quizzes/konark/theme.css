@@ -1,0 +1,37 @@
+/* Konark: maroon, antique gold, lilac, silver and saffron, the colours of the venue's entrance. */
+@font-face{font-family:"Baloo Bhaina 2";font-weight:500 800;font-display:swap;src:url(/font/or.woff2) format("woff2");unicode-range:U+0951-0952,U+0964-0965,U+0B01-0B77,U+1CDA,U+1CF2,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:"Baloo Bhaina 2";font-weight:500 800;font-display:swap;src:url(/font/la.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+200E-206F,U+2190-2193,U+2212,U+2215}
+:root{
+  --red:#7a1630; --deep:#3a0a18; --stone:#f3cf7e; --stone2:#c98a30; --lilac:#574f9c; --ivory:#fff6e2; --ink:#2a0d0b;
+  --A:#ff9d00; --B:#d6246e; --C:#0f8a4b; --D:#5a50b8;
+  --glow:#ffc24d; --lit:#ffb000; --press:#ffc04d; --line:#e6c277; --line2:#e6d3a3; --sub:#6b3d2d; --shade:#a85f00; --pale:#ffe08a; --brown:#8a5418; --hint:#9a5a14;
+  --saying:#ffd78a; --dim:#b98a4a; --guess:#eeebfb; --ring:#ead9b4; --off:#b9a68a; --good:#ffe9b0; --bad:#ffd9d2; --night:#2a0611; --cream:#ffe7a8; --wheel:#4a0d1d;
+  --leaf:linear-gradient(90deg,#e6bf78,#f7e2b0 8%,#f9e6b8 92%,#e6bf78); --leafline:#b98433; --leafink:#3a1a08; --halo:#fbe6b4; --petals:#ffb000,#ff7a00,#ffd34d,#d6246e;
+  --sky:linear-gradient(#4a0d1d,#74162c 42%,#99303a 76%,#c0603a); --font:"Baloo Bhaina 2","Noto Sans Oriya","Nirmala UI",system-ui,sans-serif;
+}
+#look{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+
+/* Welcome: through the lion gate to Maa Ramachandi's temple */
+#gate{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;text-align:center;padding:0;gap:0;align-items:stretch;justify-content:flex-start;color:#5a0f22;background:#9fc3f7}
+#gate h1{font-size:clamp(25px,7.2vw,38px);margin:max(18px,env(safe-area-inset-top)) 14px 2px;line-height:1.3}
+#gate p{margin:0 14px;font-weight:700;font-size:clamp(16px,4.4vw,21px);line-height:1.5}
+#gatepic{overflow:visible;position:absolute;left:0;bottom:0;width:100%;height:auto;aspect-ratio:880/1536}#gate h1,#gate p{position:relative;z-index:1}#gate .all{transform-origin:440px 1130px}#gate .road{transform-origin:440px 1120px}#gate .l{transform-origin:296px 0}#gate .r{transform-origin:584px 0}#inside{position:absolute;inset:0;background:#9fc3f7 center bottom/cover no-repeat;opacity:0;pointer-events:none}#gate .lamp{animation:glow 1.8s ease-in-out infinite alternate}@keyframes glow{to{opacity:.35}}
+#gate .big{position:absolute;left:50%;bottom:calc(38px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;font-size:28px;padding:15px 38px 13px;border-radius:22px;animation:press 3s 1s ease-in-out infinite}
+/* a hand comes and presses the button, which gives way and sends out a ring: that is all there is to do here */
+@keyframes press{0%,40%,62%,100%{transform:translateX(-50%)}20%{transform:translateX(-50%) scale(1.045)}48%{transform:translateX(-50%) scale(.94)}}
+#enter:before{content:"";position:absolute;inset:-3px;border:4px solid #fff6e2;border-radius:25px;opacity:0;pointer-events:none;animation:ring 3s 1s ease-out infinite}@keyframes ring{0%,47%{transform:none;opacity:0}50%{transform:none;opacity:1}85%,100%{transform:scale(1.16,1.5);opacity:0}}
+#enter .hand{position:absolute;left:87%;top:60%;width:56px;height:59px;fill:#a8683a;stroke:#fff6e2;stroke-width:7;stroke-linejoin:round;overflow:visible;pointer-events:none;animation:reach 3s 1s ease-in-out infinite both}@keyframes reach{0%,12%{transform:translate(26px,34px);opacity:0}30%{transform:translate(12px,14px);opacity:1}48%{transform:none;opacity:1}66%{transform:translate(8px,10px);opacity:1}84%,100%{transform:translate(26px,34px);opacity:0}}
+#gate #enter:active{animation:none;transform:translate(-50%,4px)}#gatepic{cursor:pointer}
+#gate.in{pointer-events:none;animation:fadeout .5s 4.7s forwards}#gate.in .road{opacity:0;transform:scale(2.6);transition:transform 1.2s cubic-bezier(.5,0,.8,.6),opacity .5s .75s}#gate.in .leaf{transition:transform .9s 1.7s cubic-bezier(.5,0,.3,1);transform:scaleX(.1)}#gate.in .all{transition:transform 1.2s 2.45s cubic-bezier(.6,0,.8,.6);transform:scale(3.4)}#gate.in #inside{opacity:1;transition:opacity .6s 3s}#gate.in h1,#gate.in p,#gate.in .big{opacity:0;transition:opacity .3s}@keyframes fadeout{to{opacity:0}}
+
+/* Konark scene: the whole view is the dawn sky; three stacked pictures (sun, painted temple, what moves) */
+#konark{position:relative;overflow:hidden;color:#5a0f22;background:linear-gradient(#8fb0f2,#b9aee8 34%,#e8b5d0 62%,#ffc7a0 86%,#ffdba6)}
+#look{position:relative;flex:1 1 0;min-height:240px;margin:0 -16px}#look svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}#kpic{position:absolute;left:0;bottom:0;width:100%}#sun,#men{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}.mallet{transform-origin:5px -56px;transform-box:view-box}.hit .mallet{animation:hit .2s ease-in 4}@keyframes hit{50%{transform:rotate(38deg)}}
+#konark h1,.count{position:relative;z-index:1}#konark h1{font-size:clamp(17px,4.8vw,24px);line-height:1.3;margin:0}
+.count{font-size:clamp(18px,5.2vw,25px);line-height:1.25;font-weight:700;text-align:center;margin:0}.count b{font-size:1.7em;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+@media(min-height:760px){#konark h1{font-size:clamp(20px,5.6vw,26px);margin-top:10px}.count{font-size:clamp(21px,6vw,27px);margin-top:6px}.count b{font-size:2.3em}}
+#konark .demo-only{position:absolute;left:6px;bottom:2px}#add{font-size:15px;padding:5px 12px 3px;border-radius:12px;box-shadow:0 3px 0 #a85f00}
+
+/* the lobby: dawn at Konark */
+body.dawn{background:linear-gradient(#2a0d1455,#2a0d1433) fixed,#2a0d14 var(--dawn) center bottom/cover no-repeat fixed}
+body.dawn #lamps button,body.dawn #lobby>p,body.dawn #lobcount{text-shadow:0 1px 4px #000,0 0 10px #000}
