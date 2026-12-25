@@ -236,10 +236,13 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 /* while playing there is only the game */
 .playing nav{display:none}
 #gate.in{pointer-events:none;animation:fadeout .5s 4.7s forwards}#gate.in .road{opacity:0;transform:scale(2.6);transition:transform 1.2s cubic-bezier(.5,0,.8,.6),opacity .5s .75s}#gate.in .leaf{transition:transform .9s 1.7s cubic-bezier(.5,0,.3,1);transform:scaleX(.1)}#gate.in .all{transition:transform 1.2s 2.45s cubic-bezier(.6,0,.8,.6);transform:scale(3.4)}#gate.in #inside{opacity:1;transition:opacity .6s 3s}#gate.in h1,#gate.in p,#gate.in .big{opacity:0;transition:opacity .3s}@keyframes fadeout{to{opacity:0}}
-/* Konark scene */
-#look{flex:1 1 0;min-height:240px;margin:0 -16px;overflow:hidden;background:#8ea6cf}#scene{display:block;width:100%;height:100%;overflow:visible}#sun,#men{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}.mallet{transform-origin:5px -56px;transform-box:view-box}.hit .mallet{animation:hit .2s ease-in 4}@keyframes hit{50%{transform:rotate(38deg)}}
-#konark h1{font-size:clamp(18px,5vw,28px);line-height:1.35;margin:0 0 10px}
-.count{font-size:52px;line-height:1.1;font-weight:800;color:var(--A);text-align:center;font-variant-numeric:tabular-nums}
+/* Konark scene: the whole view is the dawn sky; three stacked pictures (sun, painted temple, what moves) */
+#konark{position:relative;overflow:hidden;color:#5a0f22;background:linear-gradient(#8fb0f2,#b9aee8 34%,#e8b5d0 62%,#ffc7a0 86%,#ffdba6)}
+#look{position:relative;flex:1 1 0;min-height:240px;margin:0 -16px}#look svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}#kpic{position:absolute;left:0;bottom:0;width:100%}#sun,#men{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}.mallet{transform-origin:5px -56px;transform-box:view-box}.hit .mallet{animation:hit .2s ease-in 4}@keyframes hit{50%{transform:rotate(38deg)}}
+#konark h1,.count{position:relative;z-index:1}#konark h1{font-size:clamp(17px,4.8vw,24px);line-height:1.3;margin:0}
+.count{font-size:clamp(18px,5.2vw,25px);line-height:1.25;font-weight:700;text-align:center;margin:0}.count b{font-size:1.7em;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+@media(min-height:760px){#konark h1{font-size:clamp(20px,5.6vw,26px);margin-top:10px}.count{font-size:clamp(21px,6vw,27px);margin-top:6px}.count b{font-size:2.3em}}
+#konark .demo-only{position:absolute;left:6px;bottom:2px}#add{font-size:15px;padding:5px 12px 3px;border-radius:12px;box-shadow:0 3px 0 #a85f00}
 
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:flex;justify-content:center;gap:4px;height:calc(var(--bar) + env(safe-area-inset-bottom));padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
 nav button{flex:1;max-width:150px;min-width:0;background:transparent;color:var(--ivory);border-radius:16px;padding:8px 2px 4px;font-weight:700;font-size:clamp(14px,3.9vw,18px);line-height:1.15}
@@ -359,9 +362,9 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper p,body.dawn #onpap
   </section>
 
   <section class="view" id="konark" hidden>
-    <div class="count" id="count">0</div>
     <h1>ଆମ ପୂର୍ବଜ କୋଣାର୍କ ଗଢ଼ିଥିଲେ। ଆଜି ଆମେ ପୁଣି ଗଢ଼ିବା।</h1>
-    <div id="look"><svg id="scene" viewBox="0 0 600 706" preserveAspectRatio="xMidYMax meet" role="img" aria-label="କୋଣାର୍କ ସୂର୍ଯ୍ୟ ମନ୍ଦିର"></svg></div>
+    <p class="count" aria-live="polite"><span id="cnt0">ପ୍ରଥମ ଚକ କାହାର ହେବ?</span><span id="cntn" hidden>ମନ୍ଦିରରେ <b id="count">୦</b>ଟି ଚକ ବସିଛି</span></p>
+    <div id="look"><svg id="ksky" viewBox="0 0 600 706" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><svg id="ktemple" viewBox="0 0 600 706" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><canvas id="kpic" role="img" aria-label="କୋଣାର୍କ ସୂର୍ଯ୍ୟ ମନ୍ଦିର"></canvas><svg id="scene" viewBox="0 0 600 706" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></div>
     <div class="center demo-only"><button class="big" id="add">+ ଚକ</button></div>
   </section>
 
@@ -1060,36 +1063,80 @@ $("reveal").onclick=reveal;$("back").onclick=()=>live(true);
 
 /* ---------- Konark (seen by everyone: never shows anybody's answers) ---------- */
 const SIDE=12, SLOT=i=>75+i%6*90, TIER=i=>i<6?146:0;   // Konark has 24 wheels: 12 on each side of the temple, here on two terraces
-let count=people.length, side=0, working=false;const waiting=[];
-{const slabs=(y,n,w0,w1,h)=>{let s="";for(let i=0;i<n;i++){const w=w0+(w1-w0)*i/(n-1),yy=y-(i+1)*h;s+=`<rect x="${600-w/2}" y="${yy}" width="${w}" height="${h-2}" rx="3" fill="${i%2?"#b0734f":"#c4875d"}"/><rect x="${600-w/2}" y="${yy+h-4}" width="${w}" height="3" fill="#6b3d2d"/>`}return s};
- const niche=x=>`<path d="M${x-17} 372V318q17 -26 34 0V372z" fill="#6b3d2d"/><circle cx="${x}" cy="338" r="8" fill="#d9a06f"/><path d="M${x-8} 368l3 -20h10l3 20z" fill="#d9a06f"/>`;
- const man=(x,flip,c)=>`<g transform="translate(${x} 520) scale(${flip?-1:1} 1)"><path d="M-8 -30L-15 0M4 -30L10 0" stroke="#4a2417" stroke-width="7" stroke-linecap="round"/><path d="M-11 -34L8 -34L9 -18Q-2 -12 -13 -18z" fill="${c}"/><path d="M-9 -62L8 -62L7 -32L-9 -32z" fill="#4a2417"/><circle cy="-74" r="10" fill="#4a2417"/><path d="M-10 -78q10 -12 20 0z" fill="${c}"/><g class="mallet"><path d="M5 -56L30 -66" stroke="#4a2417" stroke-width="6" stroke-linecap="round"/><path d="M28 -54L34 -82" stroke="#8a5a34" stroke-width="4"/><rect x="24" y="-94" width="22" height="14" rx="3" fill="#8a5a34"/></g></g>`;
- let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea6cf"/><stop offset=".5" stop-color="#dba7bb"/><stop offset="1" stop-color="#ffb45c"/></linearGradient><symbol id="kw" viewBox="-500 -500 1000 1000">${wheelInner([],{plain:true})}</symbol></defs><rect x="-1200" width="3000" height="670" fill="url(#sky)"/><g id="sun"><circle cx="300" r="200" fill="#ffd27a" opacity=".28"/><circle cx="300" r="150" fill="#ffc24d"/></g><g transform="translate(-300 0)">`;
- s+=`<rect x="392" y="256" width="416" height="122" fill="#a9674a"/><path d="M392 262H808M392 300H808" stroke="#7d4735" stroke-width="5"/>${[425,480,720,775].map(niche).join("")}<path d="M556 378V290h88V378z" fill="#7d4735"/><path d="M570 378V304h60V378z" fill="#2b1713"/>`;
- s+=`<path d="M368 256L425 201H775L832 256zM432 190L480 146H720L768 190zM487 136L525 103H675L713 136z" fill="#6b3d2d"/>`;
- s+=slabs(256,5,470,350,11)+`<rect x="440" y="190" width="320" height="12" fill="#7d4735"/>`+slabs(190,4,340,240,11)+`<rect x="492" y="136" width="216" height="11" fill="#7d4735"/>`+slabs(136,3,230,150,11)+`<path d="M560 103q40 -34 80 0z" fill="#a9674a"/><ellipse cx="600" cy="80" rx="58" ry="14" fill="#c4875d"/><path d="M590 68q-14 -16 10 -34q24 18 10 34z" fill="#d9a06f"/>`;
- s+="</g>"+[[24,370],[8,516]].map(([x,y])=>`<rect x="${x+8}" y="${y+6}" width="${584-2*x}" height="146" fill="#a9674a"/><rect x="${x}" y="${y}" width="${600-2*x}" height="14" fill="#c4875d"/><path d="M${x+8} ${y+22}H${592-x}M${x+8} ${y+134}H${592-x}" stroke="#7d4735" stroke-width="4" stroke-dasharray="10 6"/>`).join("");
- for(let i=0;i<SIDE;i++)s+=`<g transform="translate(${SLOT(i)} ${446+TIER(i)})"><circle r="39" fill="#6b3d2d"/><g class="slot" visibility="hidden"><circle r="42" fill="#ffc24d"/><use href="#kw" x="-39" y="-39" width="78" height="78"/></g></g>`;
- s+=`<rect x="-1200" y="662" width="3000" height="400" fill="#3a2028"/><g id="men">${man(-46,false,"#ffc24d")}${man(46,true,"#e9dcc6")}</g><g id="arr"></g>`;
- $("scene").innerHTML=s}
-const slots=[...document.querySelectorAll(".slot")];
-function place(){const on=count-side*SIDE;slots.forEach((g,i)=>g.setAttribute("visibility",i<on?"visible":"hidden"));
-  $("sun").style.transform=`translateY(${330-(count?((count-1)%24+1)/24:0)*230}px)`;$("count").textContent=od(count);
-  $("men").style.transform=`translate(${SLOT(Math.min(SIDE-1,Math.max(0,on)))}px,${TIER(Math.min(SIDE-1,Math.max(0,on)))}px)`}
-const settle=()=>{side=Math.max(0,Math.ceil(count/SIDE)-1);place()};settle();
+let count=people.length, side=0, pin=-1, working=false, templeArt="";const waiting=[];   // pin: a side kept on screen (the player's own, or one they tapped to) until the next wheel arrives
+// three layers: the sun, the painted temple and everything that moves
+{const bx=(x,y,w,h,f,o="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${o}/>`, pat=(x,y,w,h,p)=>`<rect width="${w}" height="${h}" fill="url(#${p})" transform="translate(${x} ${y})"/>`, L="url(#kl)", M="url(#km)", D="url(#kd)", HI="#ffe6bd", stone=(id,...c)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="30" y1="40" x2="570" y2="460">${c.map((v,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${v}"/>`).join("")}</linearGradient>`, fade=(id,c,a,b,c2=c)=>`<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity="${a}"/><stop offset="1" stop-color="${c2}" stop-opacity="${b}"/></linearGradient>`;
+ // the pyramid roof is tiers of stone slabs (pidha): each a lit edge over its own shadow
+ const tier=(y,n,w0,w1,h)=>{let s="";for(let i=0;i<n;i++){const w=w0+(w1-w0)*i/(n-1),x=300-w/2,yy=y-(i+1)*h;s+=bx(x+6,yy+h*.5,w-12,h*.5+.5,"#5a2a22")+bx(x,yy,w,h*.56,L,' rx="1.5"')+bx(x+1,yy,w-2,1.2,HI,' opacity=".75"')}return s};
+ const band=(y,w)=>bx(300-w/2,y,w,14,D)+pat(300-w/2,y+1,w,12,"kf")+bx(300-w/2,y,w,9,"url(#ksh)");   // the carved wall set back between two tiers
+ // one terrace of the plinth: coping, frieze, a pilaster between every two wheels, foot mouldings
+ const terr=(x,y)=>{const w=600-2*x;let s=bx(x+6,y+10,w-12,136,M)+pat(x+6,y+19,w-12,12,"kf")+bx(x+6,y+10,w-12,34,"url(#ksh)");
+  for(let k=0;k<7;k++)s+=`<use href="#kc" x="${23+90*k}" y="${y+33}"/>`;
+  return s+bx(x+6,y+120,w-12,7,L)+bx(x+6,y+127,w-12,9,D)+pat(x+6,y+127,w-12,9,"kp")+bx(x+2,y+136,w-4,10,L)+bx(x+2,y+136,w-4,1.5,HI,' opacity=".7"')+bx(x+4,y+7,w-8,5,"#6a3528")+bx(x,y,w,8,L,' rx="2"')+bx(x,y,w,2,HI,' opacity=".8"')};
+ const tree=(x,k,o=1,y=662)=>`<use href="#ktr" transform="translate(${x} ${y}) scale(${k})" opacity="${o}"/>`, grove=[[-150,662,1.8],[-70,500,1.5],[-30,590,1.7],[18,452,1.35],[58,524,1.5],[98,486,1.2]].map(([x,y,k])=>tree(x,k,1,y)+tree(600-x,-k,1,y).replace(`scale(${-k})`,`scale(${-k} ${k})`)).join("");
+ let s=`<defs>${stone("kl","#ffcb90","#eba468","#b0663f")}${stone("km","#e09a64","#c67d4c","#93502f")}${stone("kd","#a8623c","#86492c","#6a3522")}${fade("ksh","#3a1512",.5,0)}${fade("khz","#fff0dc",0,.85)}${fade("kgr","#d49a72",1,1,"#a66b55")}
+<radialGradient id="kfl"><stop stop-color="#fff6c8"/><stop offset=".35" stop-color="#ffc24d" stop-opacity=".8"/><stop offset="1" stop-color="#ff9d00" stop-opacity="0"/></radialGradient>
+<pattern id="kf" width="16" height="12" patternUnits="userSpaceOnUse"><path d="M8 1.500l5.500 4.500l-5.500 4.500l-5.500 -4.500z" fill="#7a3f26" opacity=".6"/><path d="M8 3.500l3 2.500l-3 2.500l-3 -2.500z" fill="#ffcf98" opacity=".8"/><circle cy="6" r="1.600" fill="#7a3f26" opacity=".6"/><circle cx="16" cy="6" r="1.600" fill="#7a3f26" opacity=".6"/></pattern>
+<pattern id="kp" width="6" height="9" patternUnits="userSpaceOnUse"><path d="M0 9Q3 -3 6 9z" fill="${HI}" opacity=".35"/><path d="M0 0v9" stroke="#5a2a22" stroke-opacity=".5"/></pattern>
+<filter id="kt" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .1 0 0 0 0 .08 .5 0 0 0 -.17" result="g"/><feTurbulence type="fractalNoise" baseFrequency=".01 .05" seed="9"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 .86 0 0 0 0 .62 0 .8 0 0 -.3" result="w"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="w"/><feMergeNode in="g"/></feMerge><feComposite operator="in" in2="SourceAlpha"/></filter>
+<g id="kc"><rect width="14" height="86" fill="#dc9860"/><rect width="4" height="86" fill="#ffcf98"/><rect x="10" width="4" height="86" fill="#8a4a2e"/><path d="M-3 0h20v6h-20zM-3 80h20v6h-20z" fill="#efb078"/><rect x="-3" y="6" width="20" height="2" fill="#6a3528" opacity=".6"/><path d="M7 34l4 9l-4 9l-4 -9z" fill="#8a4a2e" opacity=".6"/></g>
+<g id="kni"><path d="M0 14h44v-4h-5v-4h-6v-4H11v4H5v4H0zM-1 76h46v6h-46z" fill="#f2b47a"/><rect y="14" width="44" height="2" fill="#6a3528" opacity=".6"/><rect x="2" y="16" width="6" height="60" fill="#e8a468"/><rect x="36" y="16" width="6" height="60" fill="#b06e44"/><path d="M8 76V34Q22 16 36 34V76z" fill="#4a211c"/><path d="M8 40V34Q22 16 36 34V40Q22 24 8 40z" fill="#2a0f0c" opacity=".6"/><circle cx="22" cy="44" r="4.500" fill="#e2a269"/><path d="M15 76q0 -24 7 -27q7 3 7 27z" fill="#cc8650"/></g>
+<filter id="kb"><feGaussianBlur stdDeviation="1.300"/></filter><filter id="kb2" x="-.2" y="-2" width="1.400" height="5"><feGaussianBlur stdDeviation="16 3.500"/></filter><g id="ktr"><path d="M-4 0L-2 -34h5L5 0z" fill="#5a3a2a"/><g fill="#4d6a4c"><circle cx="-16" cy="-90" r="16"/><circle cx="20" cy="-84" r="15"/><circle cx="-66" cy="-44" r="13"/><circle cx="66" cy="-46" r="12"/><circle cx="-30" cy="-50" r="30"/><circle cy="-70" r="34"/><circle cx="32" cy="-52" r="30"/><circle cx="-52" cy="-30" r="20"/><circle cx="54" cy="-32" r="20"/><circle cy="-38" r="36"/></g><g fill="#35523f" opacity=".7"><circle cx="24" cy="-30" r="20"/><circle cx="46" cy="-22" r="13"/><circle cx="-20" cy="-22" r="16"/></g><g fill="#86a05e" opacity=".8"><circle cx="-36" cy="-58" r="18"/><circle cx="-6" cy="-84" r="18"/><circle cx="24" cy="-62" r="14"/><circle cx="-54" cy="-34" r="11"/></g><g fill="#f0c98a" opacity=".4"><circle cx="-12" cy="-92" r="8"/><circle cx="-42" cy="-66" r="7"/></g></g></defs>`;
+ // behind: the sea in haze, trees
+ s+=`<g filter="url(#kb2)" fill="#fff1e6" opacity=".5"><ellipse cx="70" cy="176" rx="130" ry="6"/><ellipse cx="540" cy="96" rx="140" ry="6"/><ellipse cx="470" cy="-100" rx="170" ry="8"/><ellipse cx="110" cy="-190" rx="150" ry="7"/></g><path d="M84 128q6 -7 12 0q6 -7 12 0M122 112q5 -6 10 0q5 -6 10 0M62 104q4 -5 8 0q4 -5 8 0" fill="none" stroke="#5a3a4a" stroke-width="1.700" stroke-linecap="round" opacity=".55"/>`+bx(-1200,634,3000,30,"#aab6e6",' opacity=".7"')+`<g filter="url(#kb)">`+tree(-420,1.9,.5)+tree(-230,2.3,.6)+tree(830,2,.5)+tree(1010,2.2,.6)+grove+`</g>`+bx(-1200,470,3000,194,"url(#khz)")+bx(-1200,662,3000,60,"url(#kgr)")+`<path d="M-1200 677H1800M-1200 693H1800" stroke="#7a3f26" stroke-opacity=".28"/><ellipse cx="300" cy="708" rx="430" ry="44" fill="#5a2430" opacity=".28"/>`;
+ // the hall: roof in three tiers, bell, amalaka and kalasha on top; wall with niches and the door; two terraces
+ s+=`<g filter="url(#kt)">`+bx(258,94,84,12,D)+`<path d="M236 96Q232 72 300 70Q368 72 364 96z" fill="${L}"/><ellipse cx="300" cy="64" rx="36" ry="8" fill="${L}"/><path d="M252 95l6 -22M270 95l4 -24M288 95l2 -25M312 95l-2 -25M330 95l-4 -24M348 95l-6 -22M276 58v12M288 57v14M300 56v16M312 57v14M324 58v12" stroke="#8a4a2e" stroke-opacity=".55" stroke-width="1.200"/>`+bx(240,94,120,2.5,"#5a2a22")+bx(293,50,14,7,D)+`<path d="M285 44Q285 35 300 35Q315 35 315 44Q315 52 300 52Q285 52 285 44zM296 36Q300 14 304 36z" fill="#ffd98f" transform="translate(300 52) scale(1.300) translate(-300 -52)"/>`+[[125,206],[475,206],[178,150],[422,150],[94,256],[506,256]].map(([x,y])=>`<path d="M-5 0h10l-2 -5q4 -5 -3 -10q-7 5 -3 10z" fill="#f2b47a" transform="translate(${x} ${y})"/>`).join("")
+  +tier(137,5,248,160,6.4)+band(137,226)+tier(192,6,356,262,7)+band(192,330)+tier(256,6,470,370,8.33)
+  +bx(96,270,408,90,M)+bx(96,270,408,34,"url(#ksh)")+[108,172,384,448].map(x=>`<use href="#kni" x="${x}" y="274"/>`).join("")+[98,158,224,368,434,494].map(x=>bx(x,274,8,82,L)+bx(x+6,274,2,82,"#8a4a2e")).join("")
+  +bx(244,276,112,8,L)+pat(244,276,112,8,"kf")+bx(250,284,100,72,L)+bx(257,290,86,66,D)+bx(263,296,74,60,L)+bx(269,301,62,55,"#2a0f0c")+`<ellipse cx="300" cy="350" rx="28" ry="22" fill="url(#kfl)" opacity=".8"/><path d="M300 340q4 6 0 10q-4 -4 0 -10z" fill="#fff3b0"/>`
+  +bx(84,256,432,7,L,' rx="2"')+bx(84,256,432,1.5,HI)+bx(90,263,420,4,"#5a2a22")+bx(88,267,424,7,M)+pat(88,267,424,7,"kp")+bx(90,356,420,6,L)+bx(86,362,428,8,M)+pat(86,362,428,8,"kp")
+  +terr(16,370)+terr(4,516)+`</g>`+bx(4,662,592,5,"#4a1d18",' opacity=".35"');
+ templeArt=s;$("ktemple").innerHTML=s.replace(`filter="url(#kb2)"`,`display="none"`).replace(/ filter="url\(#k\w+\)"/g,"");   // shown plain until paintTemple() has the full picture
+ $("ksky").innerHTML=`<defs><radialGradient id="ksg"><stop offset=".26" stop-color="#fff1c4"/><stop offset=".3" stop-color="#ffe19c" stop-opacity=".9"/><stop offset=".55" stop-color="#ffc592" stop-opacity=".4"/><stop offset="1" stop-color="#ffc592" stop-opacity="0"/></radialGradient></defs><g id="sun"><circle cx="300" r="400" fill="url(#ksg)"/><circle cx="300" r="102" fill="#fff6d2"/></g>`;
+ // the carved wheel as on the temple: eight broad and eight thin spokes. Drawn plainly here; baked() swaps in the real carving as one small picture
+ const spokes=Array.from({length:16},(_,i)=>`<path d="${i%2?"M-8 -130V-432H8V-130z":"M-14 -130L-44 -290L-12 -432H12L44 -290L14 -130z"}" fill="${i%2?"#c98a45":"#dfa45c"}" transform="rotate(${i*22.5})"/>`).join("");
+ const man=(x,flip,c)=>`<g transform="translate(${x} 520) scale(${flip?-1:1} 1)"><path d="M-8 -30L-15 0M4 -30L10 0" stroke="#5a2a18" stroke-width="7" stroke-linecap="round"/><path d="M-11 -34L8 -34L9 -18Q-2 -12 -13 -18z" fill="${c}"/><path d="M-9 -62L8 -62L7 -32L-9 -32z" fill="#6b3520"/><circle cy="-74" r="10" fill="#6b3520"/><path d="M-10 -78q10 -12 20 0z" fill="${c}"/><g class="mallet"><path d="M5 -56L30 -66" stroke="#6b3520" stroke-width="6" stroke-linecap="round"/><path d="M28 -54L34 -82" stroke="#8a5a34" stroke-width="4"/><rect x="24" y="-94" width="22" height="14" rx="3" fill="#a06a3c"/></g></g>`;
+ s=`<defs><symbol id="kw" viewBox="-500 -500 1000 1000"><g id="kwa"><circle r="492" fill="#8a4428"/><circle r="461" fill="none" stroke="#e0a85c" stroke-width="40"/>${spokes}</g><circle r="150" fill="#5a2418"/><circle r="136" fill="#e0a45c"/><circle r="96" fill="#a04a30"/><circle r="46" fill="#f0c476"/></symbol>
+<g id="kso"><circle r="42" fill="#ffcf98" opacity=".45"/><circle r="40" cy="-1" fill="#5c2a20"/><path d="M-40 -1A40 40 0 0 1 40 -1A41 27 0 0 0 -40 -1z" fill="#1e0a09" opacity=".55"/><circle r="20" fill="none" stroke="#8a4a2e" stroke-width="24" stroke-dasharray="1.300 6.554" opacity=".55"/><circle r="33.500" fill="none" stroke="#8a4a2e" stroke-width="1.500" opacity=".55"/><rect x="-4" y="-4" width="8" height="8" fill="#2a0f0c" transform="rotate(45)"/></g>
+<g id="kown"><path id="kga" d="M-37 -15A40 40 0 0 1 37 -15" fill="none" stroke="#ff8a00" stroke-width="8" stroke-dasharray=".1 8.300" stroke-linecap="round"/><use href="#kga" stroke="#ffd34d" stroke-width="3.500"/><circle cy="40" r="17" fill="url(#kfl)"/><path d="M-9 44h18q-2 8 -9 8t-9 -8z" fill="#7a2c14"/><path d="M0 27q7 9 0 17q-7 -8 0 -17z" fill="#fff3b0"/></g></defs>`;
+ for(let i=0;i<SIDE;i++)s+=`<g transform="translate(${SLOT(i)} ${446+TIER(i)})"><use href="#kso"/><g class="slot" visibility="hidden"><circle r="40" cx="1.500" cy="2.500" fill="#1e0a09" opacity=".5"/><use href="#kw" x="-40" y="-40" width="80" height="80"/></g></g>`;
+ $("scene").innerHTML=s+`<text id="flank" x="300" y="695" text-anchor="middle" font-size="22" font-weight="700" fill="#5a0f22"></text><g id="men">${man(-46,false,"#ffb53d")}${man(46,true,"#f3e6cf")}</g><g id="marks"></g><g id="arr"></g>`}
+async function baked(){try{const [rim,broad,thin]=await Promise.all(["rim","broad","thin"].map(n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=art(n)}))),c=document.createElement("canvas"),x=c.getContext("2d");
+  c.width=c.height=256;x.scale(.256,.256);x.translate(500,500);x.fillStyle="#30120f";x.beginPath();x.arc(0,0,450,0,7);x.fill();
+  for(let i=0;i<16;i++){i%2?x.drawImage(thin,-19,-446,38,330):x.drawImage(broad,-76,-446,152,330);x.rotate(Math.PI/8)}x.drawImage(rim,-500,-500,1000,1000);
+  c.toBlob(b=>{if(b)$("kwa").innerHTML=`<image href="${URL.createObjectURL(b)}" x="-500" y="-500" width="1000" height="1000"/>`})}catch{}}
+baked();
+// the painted temple is kept as one picture per screen size: its stone grain and soft edges are worked out once, never while a wheel rolls
+function paintTemple(){const l=$("look"),W=l.clientWidth,h=l.clientHeight,H=$("konark").clientHeight,c=$("kpic"),key=[W,h,H].join();if(!W||!h||c.dataset.k===key)return;c.dataset.k=key;
+  const s=Math.min(W/600,h/706),d=Math.min(devicePixelRatio||1,3),i=new Image;
+  i.onload=()=>{if(c.dataset.k!==key)return;c.width=W*d;c.height=H*d;c.style.height=H+"px";c.getContext("2d").drawImage(i,0,0,c.width,c.height);$("ktemple").style.visibility="hidden"};
+  i.src="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*d}" height="${H*d}" viewBox="${300-W/2/s} ${706-H/s} ${W/s} ${H/s}">${templeArt}</svg>`)}
+new ResizeObserver(paintTemple).observe($("look"));
+const slots=[...document.querySelectorAll(".slot")], sunAt=()=>`translateY(${330-(count?((count-1)%24+1)/24:0)*230}px)`, tally=()=>{$("count").textContent=od(count);$("cnt0").hidden=count>0;$("cntn").hidden=!count}, lastSide=()=>Math.max(0,Math.ceil(count/SIDE)-1), own=()=>store.get("mine",[]).filter(m=>m.place>0&&m.place<=count);
+function place(){const last=lastSide(),on=Math.min(SIDE,Math.max(0,count-side*SIDE)),at=Math.min(SIDE-1,on);slots.forEach((g,i)=>g.setAttribute("visibility",i<on?"visible":"hidden"));
+  $("sun").style.transform=sunAt();tally();$("flank").textContent=last?`ପଟ ${od(side+1)}/${od(last+1)} · ଛୁଇଁଲେ ଆର ପଟ`:"";
+  $("men").style.transform=`translate(${SLOT(at)}px,${TIER(at)}px)`;$("men").setAttribute("visibility",side<last?"hidden":"visible");
+  // the player's own wheels keep a garland and a lamp; the newest also carries the name
+  const l=own(),m=l[l.length-1],k=i=>`translate(${SLOT(i%SIDE)} ${446+TIER(i%SIDE)})`,here=l.filter(w=>Math.floor((w.place-1)/SIDE)===side);
+  $("marks").innerHTML=here.map(w=>`<use href="#kown" transform="${k(w.place-1)}"/>`).join("")+(here.includes(m)?`<text transform="${k(m.place-1)}" y="70" text-anchor="middle" font-size="24" font-weight="800" fill="#fff3d6" stroke="#3a0a18" stroke-width="5" paint-order="stroke"></text>`:"");
+  const t=$("marks").querySelector("text");if(t){t.textContent=m.name||"";let w=t.getComputedTextLength();if(w>580)t.setAttribute("textLength",w=580);const x=SLOT((m.place-1)%SIDE);t.setAttribute("x",Math.max(8+w/2,Math.min(592-w/2,x))-x)}}
+const settle=()=>{const last=lastSide();side=pin>=0&&pin<=last?pin:last;place()};settle();
 function settleCount(n=0){if(ONLINE&&view){count=Math.max(0,view.count-n);settle()}}
+// opening the view: start on the side that carries the player's own wheel; a tap turns to the other side
+new MutationObserver(()=>{if(!open("konark"))return;const m=own().pop();pin=m?Math.floor((m.place-1)/SIDE):-1;if(!working&&!waiting.length)settle()}).observe($("konark"),{attributes:true,attributeFilter:["hidden"]});
+$("look").onclick=()=>{const last=lastSide();if(working||!last)return;pin=(side+1)%(last+1);settle()};
 function arrive(p){waiting.push(p);work()}
 function work(){if(working||!waiting.length)return;working=true;const p=waiting.shift(),D=calm?1:waiting.length>2?320:1100;
-  if(count>=(side+1)*SIDE){side++;place()}
+  pin=-1;if(side!==Math.floor(count/SIDE)){side=Math.floor(count/SIDE);place()}$("flank").textContent="";
   const NS="http://www.w3.org/2000/svg",g=document.createElementNS(NS,"g"),t=document.createElementNS(NS,"text"),k0=count-side*SIDE,end=SLOT(k0),dy=TIER(k0);
-  g.innerHTML=`<use href="#kw" x="-39" y="-39" width="78" height="78"/>`;t.textContent=p.name;for(const [k,v] of Object.entries({"text-anchor":"middle","font-size":26,"font-weight":800,fill:"#ffe9c4",stroke:"#3a2028","stroke-width":6,"paint-order":"stroke",y:548+dy}))t.setAttribute(k,v);
-  $("arr").append(g,t);const t0=performance.now();(function f(now){const k=Math.min(1,Math.max(0,(now-t0)/D)),x=-50+(end+50)*(1-(1-k)*(1-k)),y=dy+(k<.82?482:482-36*(k-.82)/.18);
-    g.setAttribute("transform",`translate(${x} ${y}) rotate(${(x-end)/39*57.3})`);t.setAttribute("x",Math.max(70,Math.min(530,x)));
+  g.innerHTML=`<use href="#kw" x="-40" y="-40" width="80" height="80"/>`;t.textContent=p.name;for(const [k,v] of Object.entries({"text-anchor":"middle","font-size":26,"font-weight":800,fill:"#ffe9c4",stroke:"#3a2028","stroke-width":6,"paint-order":"stroke",y:548+dy}))t.setAttribute(k,v);
+  $("arr").append(g,t);const t0=performance.now();(function f(now){const k=Math.min(1,Math.max(0,(now-t0)/D)),x=-50+(end+50)*(1-(1-k)*(1-k)),y=dy+(k<.82?481:481-35*(k-.82)/.18);
+    g.setAttribute("transform",`translate(${x} ${y}) rotate(${(x-end)/40*57.3})`);t.setAttribute("x",Math.max(70,Math.min(530,x)));
     if(k<1)return requestAnimationFrame(f);
-    count++;const on=count-side*SIDE;slots[on-1].setAttribute("visibility","visible");g.remove();$("count").textContent=od(count);
+    count++;const on=count-side*SIDE;slots[on-1].setAttribute("visibility","visible");g.remove();tally();
     $("men").classList.remove("hit");void $("men").getBoundingClientRect();$("men").classList.add("hit");[0,.2,.4].forEach(chisel);
     if(on===SIDE){ghanta(.6);conch(.9);petals()}
-    setTimeout(()=>{t.remove();if(on<SIDE)place();else $("sun").style.transform=`translateY(${330-((count-1)%24+1)/24*230}px)`;working=false;if(waiting.length)work();else if(ONLINE&&view&&count!==view.count)settleCount()},calm?1:waiting.length>2?150:750)})(t0)}
+    setTimeout(()=>{t.remove();if(on<SIDE)place();else $("sun").style.transform=sunAt();working=false;if(waiting.length)work();else if(ONLINE&&view&&count!==view.count)settleCount()},calm?1:waiting.length>2?150:750)})(t0)}
 $("add").onclick=()=>{const p=sampleP();people.push(p);arrive(p)};
 
 /* ---------- welcome: the road gate of the venue; through it to the entrance, whose silver gates open to the temple ---------- */
