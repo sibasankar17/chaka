@@ -108,7 +108,7 @@ $("typed").onclick=e=>{const b=e.target.closest("[data-v]");if(b)edit("Rename th
 let saveEdit=null;function edit(h,name,village,body){$("edith").textContent=h;$("editn").hidden=name===null;$("ename").value=name||"";$("evill").value=village;saveEdit=body;$("edit").returnValue="";$("edit").showModal()}
 $("ecancel").onclick=()=>$("edit").close();$("edit").onclose=()=>{if($("edit").returnValue==="ok"&&saveEdit)ask(saveEdit($("ename").value,$("evill").value)).then(ok=>ok&&say("Saved."));saveEdit=null};
 let dirty=false;$("places").oninput=()=>dirty=true;
-$("placeform").onsubmit=async e=>{e.preventDefault();dirty=false;$("places").blur();if(await ask({do:"places",list:$("places").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30)}))say(data.places.length?`Saved. ${data.places.length} villages are on every phone.`:"Saved. The list is empty.");else dirty=true};
+$("placeform").onsubmit=async e=>{e.preventDefault();dirty=false;$("places").blur();if(await ask({do:"places",list:$("places").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,100)}))say(data.places.length?`Saved. ${data.places.length} villages are on every phone.`:"Saved. The list is empty.");else dirty=true};
 $("noteform").onsubmit=async e=>{e.preventDefault();if(await ask({do:"note",text:$("note").value})){$("note").value="";say(`Sent to ${data.screens} phones.`)}};
 $("out").onclick=async()=>{await ask({do:"logout"});keep("");door();say("Signed out.")};
 $("outall").onclick=()=>twice($("outall"),false,async()=>{if(await ask({do:"logout",all:true})){keep("");door();say("Signed out on every phone and computer.")}});

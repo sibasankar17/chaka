@@ -159,7 +159,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #who input{display:block;width:100%;font:inherit;font-size:21px;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--stone2);border-radius:16px;padding:9px 14px;min-height:54px}
 #who input:focus{outline:4px solid var(--A);outline-offset:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
-.chips.many{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;justify-content:start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:14px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000)}.chips.many button{white-space:nowrap}.chips button{background:var(--stone);color:var(--ink);font-weight:700;border-radius:20px;padding:7px 15px;min-height:42px}
+.chips.many{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,46px);justify-content:start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:14px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000)}.chips.many button{white-space:nowrap}.chips button{background:var(--stone);color:var(--ink);font-weight:700;border-radius:20px;padding:7px 15px;min-height:42px}
 
 #notice{max-width:760px;margin:4px auto 8px;padding:8px 16px;background:#ffe08a;color:var(--ink);border-radius:14px;text-align:center;font-weight:700;font-size:17px}
 #notice .ghost{background:var(--ink);color:#fff;margin-left:8px}
@@ -234,9 +234,9 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #lobform{background:var(--ivory);color:var(--ink);border-top:8px solid var(--stone2);border-radius:24px;padding:12px 18px 20px;width:100%;max-width:440px;margin:14px auto}
 #lobme{text-align:center;font-weight:700;font-size:22px;line-height:1.3}#lobme small{font-size:17px;font-weight:500}#lobme small:before{content:" · "}#lobme .ghost{font-size:16px;text-decoration:underline;text-underline-offset:5px;padding:8px}
 #lobform label{display:block;font-weight:700;margin-top:8px}#lobform input{display:block;width:100%;font:inherit;font-size:21px;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--stone2);border-radius:16px;padding:8px 14px;min-height:52px}#lobform input:focus{outline:4px solid var(--A);outline-offset:0}
-#lobform .chips{margin:10px 0}#lobnote{margin:0 0 10px;font-size:16px}
+#lobform .chips{margin:10px 0}#lobnote{margin:0 0 10px;font-size:16px}@media (max-height:600px){#lobnote{display:none}#lobby>h1{margin-top:4px}#lobby>#lobsay{font-size:16px;line-height:1.35;margin:0}#lobform{margin:8px auto;padding:6px 18px 12px}#lobform label{margin-top:4px}}
 /* somebody else plays on the same phone: the bottom bar is there too, so the form is shorter */
-#lobby.more1>h1{margin:6px 0 0;font-size:22px}#lobby.more1 #lobform{margin:8px auto 2px;padding:6px 18px 12px;border-top-width:6px}#lobby.more1 label{margin-top:4px;font-size:16px;line-height:1.3}#lobby.more1 #lobform input{min-height:46px;padding:4px 14px}#lobby.more1 #lobnote{display:none}#lobby.more1 #lchips{display:flex;flex-wrap:nowrap;overflow-x:auto;margin:8px 0}#lobby.more1 #lchips button{flex:none}#lobby.more1 #onpaper{margin-top:0}#lobby.more1 #lobart{margin-top:0}#lobby.more1>.center{margin:0}@media (max-height:600px){#lobby.more1{padding-top:2px}#lobby.more1>h1{margin:0;font-size:19px}#lobby.more1 #lobform{margin:4px auto 0;padding:4px 18px 10px}#lobby.more1 #lobform input{min-height:42px}#lobby.more1 #onpaper summary{min-height:36px;padding:5px 14px}}#lobn{color:var(--A)}
+#lobby.more1>h1{margin:6px 0 0;font-size:22px}#lobby.more1 #lobform{margin:8px auto 2px;padding:6px 18px 12px;border-top-width:6px}#lobby.more1 label{margin-top:4px;font-size:16px;line-height:1.3}#lobby.more1 #lobform input{min-height:46px;padding:4px 14px}#lobby.more1 #lobnote{display:none}#lobby.more1 #lchips{display:flex;flex-wrap:nowrap;overflow-x:auto;margin:8px 0}#lobby.more1 #lchips.many{min-height:46px}#lobby.more1 #lchips button{flex:none}#lobby.more1 #onpaper{margin-top:0}#lobby.more1 #lobart{margin-top:0}#lobby.more1>.center{margin:0}@media (max-height:600px){#lobby.more1{padding-top:2px}#lobby.more1>h1{margin:0;font-size:19px}#lobby.more1 #lobform{margin:4px auto 0;padding:4px 18px 10px}#lobby.more1 #lobform input{min-height:42px}#lobby.more1 #onpaper summary{min-height:36px;padding:5px 14px}}#lobn{color:var(--A)}
 #lamps{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px;margin:10px auto;max-width:700px;align-content:flex-start}
 #lamps button{background:none;color:inherit;font-weight:700;font-size:15px;line-height:1.25;width:78px;padding:2px;overflow-wrap:anywhere}#lamps button.you{color:var(--A)}
 #lamps svg{display:block;width:56px;height:52px;margin:0 auto 2px;overflow:visible}#lamps .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flick .9s var(--w) ease-in-out infinite alternate}@keyframes flick{to{transform:scale(.86,1.12) skewX(4deg)}}
@@ -312,7 +312,7 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper p,body.dawn #onpap
     <p id="lobsay" role="status"></p>
     <form id="lobform" autocomplete="off" hidden>
       <label>ନାମ<input id="lname" maxlength="40" required></label>
-      <label>ଗ୍ରାମ<input id="lvill" maxlength="40" required></label>
+      <label>ଗ୍ରାମ (ଲେଖନ୍ତୁ କିମ୍ବା ବାଛନ୍ତୁ)<input id="lvill" maxlength="40" required></label>
       <div class="chips" id="lchips"></div>
       <p id="lobnote">ଏହି ନାମ ସମସ୍ତେ ଦେଖିବେ।</p>
       <div class="center" style="margin:0"><button class="big" id="lobjoin"></button></div>
@@ -425,7 +425,7 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper p,body.dawn #onpap
 <div id="who" hidden><form id="whoform" autocomplete="off">
   <h1>ଏହି ଚକ କାହାର?</h1>
   <label>ନାମ<input id="wname" maxlength="40" required></label>
-  <label>ଗ୍ରାମ<input id="wvill" maxlength="40" required></label>
+  <label>ଗ୍ରାମ (ଲେଖନ୍ତୁ କିମ୍ବା ବାଛନ୍ତୁ)<input id="wvill" maxlength="40" required></label>
   <div class="chips" id="wchips"></div>
   <p style="margin:-8px 0 12px;font-size:16px">ଏହି ନାମ ସମସ୍ତେ ଦେଖିବେ।</p>
   <p id="werr" role="alert" hidden></p>
@@ -1028,11 +1028,17 @@ function drawOwn(){const l=myWheels(),m=l[ownAt];if(!m)return;
 
 // the organiser's villages first, in that order, then others that people have typed
 const villageList=near=>{const own=ONLINE&&view&&view.places||[];return [...new Set([...own,...near||[],...(ONLINE&&view?view.villages.map(x=>x.v):[])])].slice(0,Math.max(7,own.length))};
+// typing narrows the villages, in Odia or in English letters: both are brought down to the same bare consonants
+const SOUND={};for(const x of ["kକଖ","gଗଘ","nଙଞଣନଂଁ","cଚଛ","jଜଝଯ","tଟଠତଥ","dଡଢଦଧ","pପଫ","bବଭୱଵ","mମ","rର","lଲଳ","sଶଷସ","hହ"])for(const c of x.slice(1))SOUND[c]=x[0];
+const bare=t=>[...t.normalize("NFD").toLowerCase().replace(/x/g,"ks").replace(/q/g,"k").replace(/z/g,"j").replace(/f/g,"p").replace(/[vw]/g,"b")].map(c=>SOUND[c]||(/[b-df-hj-np-t]/.test(c)?c:/[\s,()]/.test(c)?" ":"")).join("").split(" ").filter(Boolean).map(w=>w[0]+w.slice(1).replace(/h/g,"")).join(" ").replace(/([a-z])\1+/g,"$1");
+function fitting(list,t){t=t.trim().normalize("NFC");if(!t||list.includes(t))return list;const b=bare(t);
+  const at=v=>v.startsWith(t)?0:v.includes(t)?1:b&&bare(v).startsWith(b)?2:b&&bare(v).includes(" "+b)?3:9;return list.map(v=>[at(v),v]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+function offer(id,list,t){const b=$(id),h=fitting(list,t).map(v=>`<button type="button">${esc(v)}</button>`).join("");if(b.dataset.was!==h){b.innerHTML=b.dataset.was=h;b.scrollLeft=0}b.classList.toggle("many",list.length>5)}
 function who(p){
   if(!ONLINE&&people.some(x=>x.id===p.id)){const k=$("ask");k.hidden=false;k.innerHTML=why("sheet_used");$("scanbtns").hidden=false;nudge();return}
   pending={...p,req:uid()};const m=p.src==="phone"?me():{};$("wname").value=m.name||"";$("wvill").value=p.src==="paper"?store.get("village",""):m.village||"";$("werr").hidden=true;
   const names=ONLINE?villageList():people.map(x=>x.village);
-  $("wchips").innerHTML=[...new Set(names)].map(v=>`<button type="button">${esc(v)}</button>`).join("");$("wchips").classList.toggle("many",names.length>5);
+  const all=[...new Set(names)];offer("wchips",all,"");$("wvill").oninput=()=>offer("wchips",all,$("wvill").value);
   $("who").hidden=false;$($("wname").value?"wgo":"wname").focus();
 }
 $("wchips").onclick=e=>{const b=e.target.closest("button");if(b)$("wvill").value=b.textContent};
@@ -1265,7 +1271,7 @@ function lobby(){
   if(form&&$("lobform").hidden){$("lname").value="";$("lvill").value=m.village||""}$("lobform").hidden=!form;
   $("lobme").hidden=!m.name||!(wait||play);$("lobname").textContent=m.name||"";$("lobvill").textContent=m.village||"";
   $("startbtn").hidden=!(play&&m.name);$("startbtn").textContent=answers.some(a=>a!=null)?"ଖେଳ ଜାରି ରଖନ୍ତୁ":"ଖେଳ ଆରମ୍ଭ କରନ୍ତୁ";$("lobclear").hidden=$("startbtn").hidden||!answers.some(a=>a!=null);if(!clearT)$("lobclear").textContent=WIPE[0];$("lobboard").hidden=wait||play;$("onpaper").hidden=!(wait||play);$("lobpaper").hidden=!play;$("paperwait").hidden=play;
-  const vs=villageList(l&&l.villages),v=vs.map(x=>`<button type="button">${esc(x)}</button>`).join("");if($("lchips").innerHTML!==v)$("lchips").innerHTML=v;$("lchips").classList.toggle("many",vs.length>5);
+  const vs=villageList(l&&l.villages);offer("lchips",vs,$("lvill").value);$("lvill").oninput=()=>offer("lchips",vs,$("lvill").value);
   const names=wait||!ONLINE?l&&l.names||[]:[],n=wait||!ONLINE?l&&l.n||0:0;$("lobcount").hidden=!n||form;$("lobcount").innerHTML=`<b id="lobn">${od(n)}</b> ଟି ଦୀପ ଜଳୁଛି`;
   const key=JSON.stringify([names,m.name]);if(key===lampsNow)return;const old=lampsNow?JSON.parse(lampsNow)[0]:null;lampsNow=key;
   $("lamps").innerHTML=names.map((x,i)=>`<button data-i="${i}" class="${x===m.name?"you":""}" style="--w:-${i*37%90/100}s">${LAMP}${esc(x)}</button>`).join("");
@@ -1277,7 +1283,7 @@ $("lobform").onsubmit=e=>{e.preventDefault();const n=$("lname").value.trim(),v=$
 $("lobedit").onclick=()=>{const m=me();setMe("",m.village);$("lname").value=m.name;$("lname").focus()};
 function newWheel(){faded=-1;spent.fill(0);guess.fill(null);helped.clear();store.set("helped",[]);heard.clear();store.set("heard",[]);answers.fill(null);carved.clear();kept.clear();asked1.clear();rush=skips=0;inviteAt=3+(Math.random()*2|0);taps=[];weigh=-1;last=[];store.set("draft",null);closeStory();finish(false);paint();go(0)}
 $("lobclear").onclick=()=>{if(!clearT){$("lobclear").textContent=WIPE[1];clearT=setTimeout(()=>{clearT=0;lobby()},3500);return}clearTimeout(clearT);clearT=0;newWheel();lobby();knock()};
-for(const i of ["lname","lvill","wname","wvill"]){const e=$(i),w=document.createElement("span"),b=document.createElement("button");e.placeholder=" ";w.className="field";e.replaceWith(w);b.type="button";b.textContent="✕";b.setAttribute("aria-label","ଲିଭାନ୍ତୁ");b.onclick=()=>{e.value="";e.focus()};w.append(e,b)}
+for(const i of ["lname","lvill","wname","wvill"]){const e=$(i),w=document.createElement("span"),b=document.createElement("button");e.placeholder=" ";w.className="field";e.replaceWith(w);b.type="button";b.textContent="✕";b.setAttribute("aria-label","ଲିଭାନ୍ତୁ");b.onclick=()=>{e.value="";if(e.oninput)e.oninput();e.focus()};w.append(e,b)}
 $("startbtn").onclick=()=>{conch(0);begin()};
 $("lobboard").onclick=()=>show("board");$("lobpaper").onclick=()=>show("scan");
 

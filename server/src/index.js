@@ -1,6 +1,7 @@
 // Chaka quiz server: saves wheels, marks them, and keeps every screen up to date.
 // One Durable Object holds the whole event, so two entries can never race each other.
 import { DurableObject } from "cloudflare:workers";
+import { VILLAGES } from "./villages.js";
 
 const QUESTIONS = 24, MAX_ENTRIES = 3000, MAX_SCREENS = 600, TOP = 8, SUN = 10, MAX_SPINS = 12, PASS_DAYS = 14;
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -184,7 +185,7 @@ export class Game extends DurableObject {
     const state = this.get("state", "waiting"), v = {
       now: Date.now(), start: +this.get("start", 0) || null,
       state, count: this.sql.exec("SELECT COUNT(*) n FROM entries").one().n,
-      places: JSON.parse(this.get("places", "[]")),
+      places: JSON.parse(this.get("places", "null")) || VILLAGES,
       villages: this.sql.exec("SELECT village v, COUNT(*) n FROM entries GROUP BY village ORDER BY n DESC, v LIMIT 7").toArray(),
       recent: this.sql.exec("SELECT name, src FROM entries ORDER BY at DESC, rowid DESC LIMIT 6").toArray(),
     };
@@ -253,10 +254,10 @@ export class Game extends DurableObject {
       const note = clean(b.text); if (!note || note.length > 90) throw new Refuse("bad_text");
       this.tell({ note });
     } else if (b.do === "places") {                                 // the villages offered on the name form
-      if (!Array.isArray(b.list) || b.list.length > 60) throw new Refuse("bad");
+      if (!Array.isArray(b.list) || b.list.length > 200) throw new Refuse("bad");
       const list = [], seen = new Set();
       for (const x of b.list) { const v = clean(x), k = same(v); if (!k || v.length > 40 || seen.has(k)) continue; seen.add(k); list.push(v); }
-      this.set("places", JSON.stringify(list.slice(0, 30))); this.tell(this.view());
+      this.set("places", JSON.stringify(list.slice(0, 100))); this.tell(this.view());
     } else if (b.do === "edit") {                                   // a misspelt name, or a village typed in two ways
       const name = clean(b.name), village = clean(b.village), rows = typeof b.from === "string" ? this.sql.exec("SELECT id, name FROM entries WHERE village=?", b.from).toArray() : this.sql.exec("SELECT id, name FROM entries WHERE id=?", String(b.id)).toArray();
       if (!rows.length) throw new Refuse("not_found", 404);
