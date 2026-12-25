@@ -159,7 +159,9 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #who input{display:block;width:100%;font:inherit;font-size:21px;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--stone2);border-radius:16px;padding:9px 14px;min-height:54px}
 #who input:focus{outline:4px solid var(--A);outline-offset:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
-.chips.many{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,46px);justify-content:start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:14px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000)}.chips.many button{white-space:nowrap}.chips button{background:var(--stone);color:var(--ink);font-weight:700;border-radius:20px;padding:7px 15px;min-height:42px}
+.chips.many{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,46px);justify-content:start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:14px;--m:linear-gradient(90deg,#0000,#000 var(--lf,0px),#000 calc(100% - var(--rf,0px)),#0000);-webkit-mask-image:var(--m);mask-image:var(--m)}.chips.many button{white-space:nowrap}/* more villages to the left or right: an arrow at that edge sways that way, and can be tapped */
+.sideways{position:relative}.sideways.l .chips{--lf:52px}.sideways.r .chips{--rf:52px}.sideways>button{display:none;position:absolute;top:50%;z-index:1;width:44px;height:64px;margin-top:-32px;padding:0;background:none}.sideways>button svg{display:block;width:32px;height:32px;margin:auto;border-radius:50%;background:var(--red);fill:none;stroke:#ffe7a8;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;animation:sway .8s ease-in-out infinite alternate}.sideways>.toleft{left:-14px;transform:scaleX(-1)}.sideways>.toright{right:-16px}.sideways.l>.toleft,.sideways.r>.toright{display:block}@keyframes sway{from{transform:translateX(-5px)}to{transform:translateX(3px)}}
+.chips button{background:var(--stone);color:var(--ink);font-weight:700;border-radius:20px;padding:7px 15px;min-height:42px}
 
 #notice{max-width:760px;margin:4px auto 8px;padding:8px 16px;background:#ffe08a;color:var(--ink);border-radius:14px;text-align:center;font-weight:700;font-size:17px}
 #notice .ghost{background:var(--ink);color:#fff;margin-left:8px}
@@ -1034,6 +1036,9 @@ const bare=t=>[...t.normalize("NFD").toLowerCase().replace(/x/g,"ks").replace(/q
 function fitting(list,t){t=t.trim().normalize("NFC");if(!t||list.includes(t))return list;const b=bare(t);
   const at=v=>v.startsWith(t)?0:v.includes(t)?1:b&&bare(v).startsWith(b)?2:b&&bare(v).includes(" "+b)?3:9;return list.map(v=>[at(v),v]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
 function offer(id,list,t){const b=$(id),h=fitting(list,t).map(v=>`<button type="button">${esc(v)}</button>`).join("");if(b.dataset.was!==h){b.innerHTML=b.dataset.was=h;b.scrollLeft=0}b.classList.toggle("many",list.length>5)}
+for(const id of ["lchips","wchips"]){const b=$(id),w=document.createElement("div"),arrow=(c,d)=>{const x=document.createElement("button");x.type="button";x.className=c;x.tabIndex=-1;x.setAttribute("aria-hidden","true");x.innerHTML='<svg viewBox="0 0 32 32"><path d="M13 9l7 7-7 7"/></svg>';x.onclick=()=>b.scrollBy({left:d*b.clientWidth*.75,behavior:calm?"auto":"smooth"});return x},
+  edge=()=>{w.classList.toggle("l",b.scrollLeft>6);w.classList.toggle("r",b.scrollWidth-b.clientWidth-b.scrollLeft>6)};
+  w.className="sideways";b.replaceWith(w);w.append(b,arrow("toleft",-1),arrow("toright",1));b.addEventListener("scroll",edge,{passive:true});new ResizeObserver(edge).observe(b);new MutationObserver(edge).observe(b,{childList:true})}
 function who(p){
   if(!ONLINE&&people.some(x=>x.id===p.id)){const k=$("ask");k.hidden=false;k.innerHTML=why("sheet_used");$("scanbtns").hidden=false;nudge();return}
   pending={...p,req:uid()};const m=p.src==="phone"?me():{};$("wname").value=m.name||"";$("wvill").value=p.src==="paper"?store.get("village",""):m.village||"";$("werr").hidden=true;
