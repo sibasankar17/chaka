@@ -5,5 +5,5 @@
     "verbatimModuleSyntax": true, "isolatedModules": true, "skipLibCheck": true, "noEmit": true
   },
   "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
-  "include": ["web/src", "data", "engine"]
+  "include": ["web/src", "quizzes", "engine"], "exclude": ["quizzes/*/server.ts"]
 }

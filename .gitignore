@@ -8,14 +8,12 @@
 !/tsconfig.json
 !/vite.config.ts
 !/svelte.config.js
-!/data/
 !/quizzes/
 !/tools/
 !/engine/
 !/web/
 !/server/
 /server/*
-!/server/wrangler.jsonc
 !/server/tsconfig.json
 !/server/src/
 !/tests/

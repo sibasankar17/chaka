@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "check": "tsc -p engine && tsc -p server && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "quiz": "node tools/quiz.mjs",
+    "check": "tsc -p engine && tsc -p server && tsc -p tools && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run --root . --dir tests",
-    "server": "wrangler dev --config server/wrangler.jsonc"
+    "server": "wrangler dev --config quizzes/konark/wrangler.jsonc"
   },
   "engines": {
     "node": ">=22.12"
