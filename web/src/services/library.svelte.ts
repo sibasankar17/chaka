@@ -27,7 +27,7 @@ class Library {
   readonly pictures = new Set<string>();
   /** Goes up with every clip that arrives, so that the settings can show how far it is. */
   private arrived = $state(0);
-  private voices: Cache | null = null; private busy = new Set<string>(); private fails = 0; private urgent: string | null = null;
+  private readonly opened = box("voice", VOICE_VERSION); private voices: Cache | null = null; private busy = new Set<string>(); private fails = 0; private urgent: string | null = null;
 
   get speaker(): Speaker { return settings.voice || "f"; }
   have(v: Speaker) { void this.arrived; return CLIPS.filter(n => this.clips.has(v + "/" + n)).length; }
@@ -36,10 +36,10 @@ class Library {
   source(key: string) { const u = this.clips.get(key); if (!u) { this.urgent = key; void this.stock(); } return u ?? clipUrl(key); }
 
   async start() {
-    this.voices = await box("voice", VOICE_VERSION); void this.stock(); void this.stock(); setTimeout(() => this.stockPictures(), 1500);
+    this.voices = await this.opened; void this.stock(); void this.stock(); setTimeout(() => this.stockPictures(), 1500);
     addEventListener("online", () => { this.fails = 0; void this.stock(); void this.stock(); });
   }
-  effects() { return EFFECTS.map(name => [name, fetchKept(this.voices, `snd/${name}.mp3?v=${VOICE_VERSION}`, 45000)] as const); }
+  effects() { return EFFECTS.map(name => [name, this.opened.then(c => fetchKept(c, `snd/${name}.mp3?v=${VOICE_VERSION}`, 45000))] as const); }
 
   private next(): string | undefined {
     const u = this.urgent; this.urgent = null; if (u && !this.clips.has(u) && !this.busy.has(u)) return u;
