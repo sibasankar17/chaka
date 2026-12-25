@@ -46,5 +46,5 @@ export interface Command { id: number; do: Do; data?: unknown }
 export interface Seen { round: string; state?: State; spins?: number }
 export type Reply = { re: number; ok: unknown } | { re: number; error: string; status: number };
 /** Server to phone: the whole view when the socket opens, then only what changed; `null` takes a part away.
- *  `joined`: the entrys that have come since the last time, at most 12 of them. */
+ *  `joined`: the entries that have come since the last time, at most 12 of them. */
 export type Push = { view: View } | { patch: Partial<Record<keyof View, unknown>>; joined?: Joined[] } | { note: string } | { desk: Desk } | Reply;

@@ -32,10 +32,12 @@ export class Door {
     }
     return null;
   }
-  async signIn(now: number) {
-    const pass = "s:" + hex(32), m = await hash(pass + "|" + this.pin);
-    this.keep([...this.passes(now), { m, until: now + PASS_DAYS * 864e5 }].slice(-PASSES));
+  async signIn(now: number, pass = "s:" + hex(32)) {
+    const m = await hash(pass + "|" + this.pin);
+    this.keep([...this.passes(now).filter(p => p.m !== m), { m, until: now + PASS_DAYS * 864e5 }].slice(-PASSES));
     return pass;
   }
+  /** Without a PIN, only in development (openDesk). The same pass each time, so that opening the page often puts nobody out. */
+  async letIn(now: number) { return this.signIn(now, "s:" + await hash("open desk|" + this.pin)); }
   signOut(mark: string | null, all: boolean, now: number) { this.keep(all ? [] : this.passes(now).filter(p => p.m !== mark)); }
 }

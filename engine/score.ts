@@ -1,4 +1,4 @@
-// Points, places and awards. Worked out from the entrys whenever needed, never stored: correcting the key corrects every score.
+// Points, places and awards. Worked out from the entries whenever needed, never stored: correcting the key corrects every score.
 import { LETTERS, POINTS } from "./rules";
 import { same } from "./text";
 import type { Awards, Marks, Spin } from "./protocol";

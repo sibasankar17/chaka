@@ -39,7 +39,8 @@ async function fresh(open = false) {
 }
 
 await part("sign-in", async () => {
-  await p.goto(OR + "/organiser.html"); await p.fill("#pin", "no such PIN"); await p.click("#login button"); await says("ORG-1 a wrong PIN is refused", p, "not right"); await pic(p, "login");
+  await p.goto(OR + "/organiser.html"); if (await p.locator("#desk").waitFor({ timeout: 3000 }).then(() => true, () => false)) { await tab(p, "more"); await p.click("#out"); }      // the test server lets in without a PIN (OPEN_DESK)
+  await p.fill("#pin", "no such PIN"); await p.click("#login button"); await says("ORG-1 a wrong PIN is refused", p, "not right"); await pic(p, "login");
   await signIn(p); await fresh(); const q = await second(), kept = await p.evaluate(() => JSON.stringify(localStorage));
   ok("ORG-1 CMD-6 only a random pass is kept, never the PIN", !kept.includes(PIN) && /organiser":"s:[0-9a-f]{64}"/.test(kept)); await p.reload(); await p.locator("#desk").waitFor(); ok("ORG-1 still signed in after a refresh", true);
   await tab(p, "more"); await p.click("#outall"); await Z(500); ok("ORG-3 one tap signs nobody out", await p.locator("#desk").isVisible() && (await p.locator("#outall").textContent()).includes("again")); await p.click("#outall"); await says("ORG-1 signed out everywhere", p, "Signed out on every");
@@ -124,7 +125,7 @@ await part("news", async () => {
   await fresh(true); const c = await phone(null, { name: "listener" }), up = [], news = [], asks = []; c.on("websocket", w => { w.on("framesent", f => up.push(String(f.payload))); w.on("framereceived", f => { if (String(f.payload).startsWith('{"desk"')) news.push(Date.now()); }); }); await signIn(c); await Z(4500); c.on("request", r => { if (r.url().includes("/api")) asks.push(r.url()); });
   const sent = up.length, before = news.length, a = await Player.call(), t = Date.now(); for (let i = 0; i < 20; i++) { await a.join("Player " + i, "Puri"); await Z(600); } await so("ORG-9 all 20 arrive", c, () => data.count === 20, null, 6000); const l = news.slice(before), gaps = l.slice(1).map((x, i) => x - l[i]);
   ok("ORG-9 told over the socket, at most every 4 seconds", l.length >= 3 && gaps.every(g => g > 3800), JSON.stringify(gaps)); ok(`ORG-9 the page asked for nothing in ${Math.round((Date.now() - t) / 1000)} seconds`, up.length === sent && !asks.length, `${up.length - sent} messages, ${asks.length} requests`);
-  await tab(c, "wheels"); const row = c.locator("#rows .danger").first(); await row.click(); await a.join("One more", "Puri"); await Z(4400); ok("nothing moves under the finger before a second tap", await c.evaluate(() => data.count === 20 && !!document.querySelector(".sure"))); await so("and the news follows", c, () => data.count === 21, null, 5000); a.ws.close();
+  await tab(c, "entries"); const row = c.locator("#rows .danger").first(); await row.click(); await a.join("One more", "Puri"); await Z(4400); ok("nothing moves under the finger before a second tap", await c.evaluate(() => data.count === 20 && !!document.querySelector(".sure"))); await so("and the news follows", c, () => data.count === 21, null, 5000); a.ws.close();
 });
 
 await part("no-socket", async () => {
@@ -142,7 +143,7 @@ await part("dead-line", async () => {
 await part("fits", async () => {
   await fresh(true); const a = await Player.call(); for (let i = 0; i < 6; i++) await a.join(i % 2 ? "W".repeat(39) + i : "ନୂଆ ନାମ " + i, i % 3 ? "ଭୁବନେଶ୍ୱର" : "M".repeat(40)); a.begin(); await Z(200); await twice(p, '[data-do="close"]'); await p.waitForFunction(() => data.state === "closed" && data.count === 6);
   for (const [w, h] of [[320, 568], [360, 640], [412, 915]]) { await p.setViewportSize({ width: w, height: h });
-    for (const t of ["run", "places", "wheels", "more"]) { await tab(p, t); await p.evaluate(() => scrollTo(0, 0)); await pic(p, `fits-${w}-${t}`);
+    for (const t of ["run", "places", "entries", "more"]) { await tab(p, t); await p.evaluate(() => scrollTo(0, 0)); await pic(p, `fits-${w}-${t}`);
       const wide = await p.evaluate(() => { const out = [...document.querySelectorAll("main *")].filter(e => e.offsetParent && (e.getBoundingClientRect().right > innerWidth + .5 || e.getBoundingClientRect().left < -.5) && !e.matches("#top")); return [document.documentElement.scrollWidth > innerWidth, ...out.map(e => e.id || e.className || e.tagName)]; }); ok(`${t} fits ${w} px`, !wide[0] && wide.length === 1, wide.join());
       const small = await p.evaluate(() => [...document.querySelectorAll("button")].filter(b => b.offsetParent && b.getBoundingClientRect().height < 42).map(b => b.textContent)); ok(`buttons for a thumb, ${t} ${w} px`, !small.length, small.join());
       await p.evaluate(() => scrollTo(0, 1e6)); const free = await p.evaluate(() => { const last = [...document.querySelectorAll("section:not([hidden]) > *")].at(-1).getBoundingClientRect().bottom; return last <= document.getElementById("tabs").getBoundingClientRect().top; }); ok(`the end of ${t} is above the tabs, ${w} px`, free); } }

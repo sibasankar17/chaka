@@ -37,7 +37,8 @@ class Line {
 
   start() {
     if (!SERVER) return;
-    this.link.start({ view: () => {}, note: () => {}, opened: () => void this.look(), desk: d => this.take(d as Desk, true) });
+    // a server in development sends a pass with its first news, so nobody has to type a PIN there
+    this.link.start({ view: () => {}, note: () => {}, opened: () => void this.look(), desk: news => { const { pass, ...d } = news as Desk; if (pass) this.keep(pass); this.take(d, true); } });
     // news comes over the socket; only a phone that has none asks for it. A long silence can mean that nothing happens, that the
     // line is dead, or that somebody signed out everywhere: then it asks too
     setInterval(async () => {
@@ -63,13 +64,14 @@ class Line {
   /** Looks how things stand, without disturbing a message or a button. */
   look() { return this.pass ? this.send("desk", {}, true) : Promise.resolve(false); }
   private async send(what: Do, more: object, quiet = false, pin?: string): Promise<boolean> {
-    if (!quiet) this.say("");
-    const r = await this.link.ask<Desk & { bye?: true }>(what, { ...more, pass: pin ?? this.pass });
+    if (!quiet) this.say(""); const used = pin ?? this.pass;
+    const r = await this.link.ask<Desk & { bye?: true }>(what, { ...more, pass: used });
     if (r.ok) {
       const { pass, bye, ...d } = r.ok; if (bye) return true;
       if (pass) this.keep(pass); this.take(d, quiet); return true;
     }
-    const code = r.error ?? r.why; this.lost = !code;
+    const code = r.error ?? r.why; if (code === "signed_out" && used !== this.pass) return false;      // that was an older pass
+    this.lost = !code;
     if (code === "signed_out") this.leave();
     if (!quiet || code === "signed_out") this.say(code ? SAY[code] ?? `Something went wrong (${code}).` : "No connection to the quiz server. Look again before you try once more.");
     if (code === "stale") void this.look();

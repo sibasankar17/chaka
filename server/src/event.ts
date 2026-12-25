@@ -15,7 +15,7 @@ import type { ServerQuiz } from "./content";
 import { SqlShelf } from "./shelf";
 import { Limiter } from "./limit";
 import { Door, hex } from "./desk";
-import { json, type Env } from "./http";
+import { json, openDesk, type Env } from "./http";
 import { oldDesk, oldView } from "./version1";
 
 const MAX_SCREENS = 1500, CROWD_MS = 500, ENTRIES_MS = 500, STATS_MS = 2500, SAVE_MS = 8000, DESK_MS = 4000, MESSAGE = 6500, AT_ONCE = 20, ROLL_IN = 12;
@@ -59,7 +59,7 @@ export class EventServer extends DurableObject<Env> {
     try {
       const url = new URL(req.url), old = url.pathname === "/api" ? null : url.pathname.slice(5), ip = req.headers.get("cf-connecting-ip") || "local";
       this.tick();
-      if (req.headers.get("upgrade") === "websocket") return this.welcome(old ? "v1" : url.searchParams.has("desk") ? "desk" : "v2", ip);
+      if (req.headers.get("upgrade") === "websocket") return this.welcome(old ? "v1" : url.searchParams.has("desk") ? "desk" : "v2", ip, openDesk(this.env, url));
       if (old === "state") return json(oldView(this.view()));
       const text = await req.text(); if (text.length > MESSAGE) throw new Refuse("too_big", 413);
       let body: unknown; try { body = JSON.parse(text); } catch { throw new Refuse("bad"); }
@@ -183,12 +183,13 @@ export class EventServer extends DurableObject<Env> {
   }
 
   /* ---------- sockets ---------- */
-  private welcome(tag: "v1" | "v2" | "desk", ip: string) {
+  private welcome(tag: "v1" | "v2" | "desk", ip: string, open: boolean) {
     if (this.ctx.getWebSockets().length >= MAX_SCREENS) throw new Refuse("full", 503);
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server, [tag]);
     server.serializeAttachment({ ip, lamps: 0, sent: 0, runs: 0 } satisfies Seat);
     if (tag !== "desk") { const v = this.shown ? { ...this.shown, now: Date.now() } : this.view(); send(server, JSON.stringify(tag === "v2" ? { view: v } : oldView(v))); this.later("desk"); }
+    else if (open) void this.inLine(async () => { const pass = await this.door.letIn(Date.now()); this.sit(server, { desk: true }); send(server, JSON.stringify({ desk: { ...this.desk(), pass } } satisfies Push)); });
     return new Response(null, { status: 101, webSocket: client });
   }
   private phones() { return this.ctx.getWebSockets().filter(w => !this.ctx.getTags(w).includes("desk")); }
