@@ -4,7 +4,7 @@ A small framework for quizzes made from a list of questions.
 You write one file with questions; you get a web page for the phone that also works without a signal.
 
 It was made for the Konark quiz of a family gathering: 24 questions, 24 spokes, all in Odia.
-**Play it:** https://sibasankar17.github.io/chaka/
+**Play it** (version 1, made before this framework): https://sibasankar17.github.io/chaka/
 
 ## Your first quiz
 
@@ -128,10 +128,16 @@ npm run quiz -- voice capitals clips.zip
 
 1. Set `together: true` in `quiz.ts`.
 2. Copy `server.ts` and `wrangler.jsonc` from `quizzes/konark/` into the folder of your quiz. In `wrangler.jsonc`, write your own name for the Worker, and in `ORIGINS` the address of your web page.
-3. Deploy the Worker from the folder of your quiz. In Cloudflare, add the secret `ADMIN_PIN` (8 or more characters) and, with `secret: true`, `ANSWER_KEY` (one letter for each question, `A` to `D`). Never write them into a file here.
+3. Deploy the Worker from the folder of your quiz. In Cloudflare, add the secret `ADMIN_TOTP` (the key of the organiser's authenticator app, see below) and, with `secret: true`, `ANSWER_KEY` (one letter for each question, `A` to `D`). Never write them into a file here.
 4. Write the address of the Worker into `public/config.js` of your quiz: `const API="https://…";`. While it is empty, the page shows a demo with made-up people.
 
 The organiser's page is `organiser.html`, beside the quiz. It starts the countdown, closes the quiz and shows the winners.
+
+The organiser signs in with the six digits of an authenticator app and then stays signed in for 14 days. `npm run quiz -- totp` makes the key for it:
+scan the QR code with the app, and set the same key as the secret `ADMIN_TOTP`. The key is shown once and saved nowhere.
+Phone lost? Run it again and replace the secret; the old key and everybody who was signed in are out at once.
+
+On a test server of your own, the variable `OPEN_DESK=1` opens the organiser's page without a code. It is for development only: never set it in Cloudflare.
 
 ## Working on the framework
 
@@ -144,7 +150,10 @@ The organiser's page is `organiser.html`, beside the quiz. It starts the countdo
 | `tools/` | The `quiz` commands and the build |
 | `tests/` | `npm run check` checks the types, `npm test` the rules |
 
-The game keeps itself, its voices and its pictures on the phone. After the first visit it opens and plays without a signal.
+The framework knows questions, answers, stories and a **board**: the picture that shows which questions are open, and lets one be picked. Its own board is a set of numbered tiles.
+A quiz may bring another one in `screens.ts`; `web/src/own.ts` says what each part is given and may do. The wheel belongs to Konark alone.
+
+The game keeps itself, its voices and its pictures on the phone. After the first visit it opens and plays without a signal (browsers allow this only on `https` or `localhost`).
 A new version replaces the old one only when all its parts have arrived.
 
 ## Thanks
