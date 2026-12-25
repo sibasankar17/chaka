@@ -221,7 +221,12 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #gate h1{font-size:clamp(25px,7.2vw,38px);margin:max(18px,env(safe-area-inset-top)) 14px 2px;line-height:1.3}
 #gate p{margin:0 14px;font-weight:700;font-size:clamp(16px,4.4vw,21px);line-height:1.5}
 #gatepic{overflow:visible;position:absolute;left:0;bottom:0;width:100%;height:auto;aspect-ratio:880/1536}#gate h1,#gate p{position:relative;z-index:1}#gate .all{transform-origin:440px 1130px}#gate .road{transform-origin:440px 1120px}#gate .l{transform-origin:296px 0}#gate .r{transform-origin:584px 0}#inside{position:absolute;inset:0;background:#9fc3f7 center bottom/cover no-repeat;opacity:0;pointer-events:none}#gate .lamp{animation:glow 1.8s ease-in-out infinite alternate}@keyframes glow{to{opacity:.35}}
-#gate .big{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;font-size:24px;padding-left:34px;padding-right:34px}
+#gate .big{position:absolute;left:50%;bottom:calc(38px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;font-size:28px;padding:15px 38px 13px;border-radius:22px;animation:press 3s 1s ease-in-out infinite}
+/* a hand comes and presses the button, which gives way and sends out a ring: that is all there is to do here */
+@keyframes press{0%,40%,62%,100%{transform:translateX(-50%)}20%{transform:translateX(-50%) scale(1.045)}48%{transform:translateX(-50%) scale(.94)}}
+#enter:before{content:"";position:absolute;inset:-3px;border:4px solid #fff6e2;border-radius:25px;opacity:0;pointer-events:none;animation:ring 3s 1s ease-out infinite}@keyframes ring{0%,47%{transform:none;opacity:0}50%{transform:none;opacity:1}85%,100%{transform:scale(1.16,1.5);opacity:0}}
+#enter .hand{position:absolute;left:87%;top:60%;width:56px;height:59px;fill:#a8683a;stroke:#fff6e2;stroke-width:7;stroke-linejoin:round;overflow:visible;pointer-events:none;animation:reach 3s 1s ease-in-out infinite both}@keyframes reach{0%,12%{transform:translate(26px,34px);opacity:0}30%{transform:translate(12px,14px);opacity:1}48%{transform:none;opacity:1}66%{transform:translate(8px,10px);opacity:1}84%,100%{transform:translate(26px,34px);opacity:0}}
+#gate #enter:active{animation:none;transform:translate(-50%,4px)}#gatepic{cursor:pointer}
 #cd{width:max-content;margin:8px auto 14px;text-align:center;background:#7a1630;color:#ffe7a8;border:4px solid #f3cf7e;border-radius:24px;padding:6px 26px 4px;white-space:nowrap;box-shadow:0 6px 0 #2a0611}#cd small{display:block;font-size:16px;font-weight:700}#cd b{display:block;font-size:40px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}#cd.last b{font-size:76px;line-height:1.15}
 #lobart{flex:1 1 0;min-height:0;position:relative;overflow:hidden;margin:20px -16px 0}
 /* the courtyard: everybody who has come lights a lamp */
@@ -285,7 +290,7 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper p,body.dawn #onpap
   <h1 id="gatet">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</h1>
   <p>ମା’ ରାମଚଣ୍ଡୀଙ୍କ ପୀଠ<br><span id="gatetime"></span></p>
   <svg id="gatepic" viewBox="0 0 880 1536" aria-hidden="true"></svg><div id="inside" aria-hidden="true"></div>
-  <button class="big" id="enter">ଭିତରକୁ ଆସନ୍ତୁ</button>
+  <button class="big" id="enter">ଭିତରକୁ ଆସନ୍ତୁ<svg class="hand" viewBox="-20 -14 190 200" aria-hidden="true"><g transform="translate(6 4) rotate(-24)"><path d="M-15 14a15 15 0 0 1 30 0V72q14-10 26 2 16-8 24 6 16-2 16 16v36q0 46-46 46H12q-24 0-36-24l-27-42q-7-14 6-21 13-5 30 16z"/></g></svg></button>
 </div>
 <div id="notice" role="status" hidden></div>
 <div id="prefs" role="dialog" aria-modal="true" aria-labelledby="prefst" hidden><div>
@@ -1198,13 +1203,14 @@ function gatePic(){
   // the wheel on the road gate: eight broad and eight thin spokes, as at Konark
   const small=`<g transform="translate(436 721.300)" stroke="#f1e0d0" fill="none"><circle r="35" fill="#a53a24" stroke="none"/><circle r="31.500" stroke-width="3.600"/>${Array.from({length:16},(_,i)=>`<path d="M0 -7V-30" stroke-width="${i%2?1.1:4}" transform="rotate(${i*22.5})"/>`).join("")}<circle r="7.500" fill="#f1e0d0" stroke="none"/><circle r="2.600" fill="#a53a24" stroke="none"/></g>`;
   return `<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9fc3f7"/><stop offset="1" stop-color="#9fc3f7" stop-opacity="0"/></linearGradient><g class="all">${img("gate")}${sky}<svg x="296" y="1030" width="288" height="205" viewBox="0 200 1024 1230" preserveAspectRatio="xMidYMax slice"><image href="${art("side")}" width="1024" height="1536"/></svg>${door("l",296)}${door("r",440)}<text x="440" y="871" text-anchor="middle" font-size="29" font-weight="800" fill="#ffe7a8">ମା’ ରାମଚଣ୍ଡୀ ପୀଠ</text></g><g class="road">${img("road")}${sky}${small}</g>`}
-function welcome(on){if(on)closeStory();else if(open("build"))carve();const g=$("gate");g.hidden=!on;for(const e of document.querySelectorAll("body>header,body>main,body>nav,#notice"))e.inert=on;if(on){clock();$("gatepic").innerHTML=gatePic();$("inside").style.backgroundImage=`url("${art("side")}")`;$("enter").focus({preventScroll:true})}stayAwake()}
+function welcome(on){if(on)closeStory();else if(open("build"))carve();const g=$("gate");g.hidden=!on;for(const e of document.querySelectorAll("body>header,body>main,body>nav,#notice"))e.inert=on;if(on){gateAt=Date.now();clock();$("gatepic").innerHTML=gatePic();$("inside").style.backgroundImage=`url("${art("side")}")`;$("enter").focus({preventScroll:true})}stayAwake()}
 // phone Back button and the title both lead back to the entrance
 addEventListener("popstate",e=>{const s=e.state||{};if(s.front){stopBand();$("roll").hidden=true;welcome(true)}else if(s.inside)welcome(false)});
 // from anywhere to the courtyard; from the courtyard to the entrance
 $("title").onclick=()=>$("home").click();
 $("home").onclick=()=>{if(!open("lobby")){const mid=open("build")&&!$("qpanel").hidden&&answers.some(a=>a!=null);show("lobby");if(mid)tease("back",3000);return}if((history.state||{}).inside)return history.back();history.replaceState({front:1},"");stopBand();welcome(true)};
-$("enter").onclick=e=>{if(e.isTrusted&&canFull&&store.get("full",false)&&!isFull())fill(true);history.pushState({inside:1},"");if(!open("scan"))show("lobby");conch(0);ghanta(.5,.12);if(e.isTrusted&&!talk){player.muted=true;player.src=bag.get("f/a2")||clip("f","a2");player.play().then(()=>{if(!talk)player.pause()},()=>{}).then(()=>player.muted=false)}$("gate").classList.add("in");setTimeout(()=>{welcome(false);$("gate").classList.remove("in");if(open("lobby")&&me().name&&canPlay())begin()},calm?300:5200)};   // somebody we know goes straight into the game
+let gateAt=0;$("gate").onclick=e=>{if($("gate").classList.contains("in")||!$("enter").contains(e.target)&&Date.now()-gateAt<800)return;   // the whole picture leads inside; a double tap on the home button does not
+  if(e.isTrusted&&canFull&&store.get("full",false)&&!isFull())fill(true);history.pushState({inside:1},"");if(!open("scan"))show("lobby");conch(0);ghanta(.5,.12);if(e.isTrusted&&!talk){player.muted=true;player.src=bag.get("f/a2")||clip("f","a2");player.play().then(()=>{if(!talk)player.pause()},()=>{}).then(()=>player.muted=false)}$("gate").classList.add("in");setTimeout(()=>{welcome(false);$("gate").classList.remove("in");if(open("lobby")&&me().name&&canPlay())begin()},calm?300:5200)};   // somebody we know goes straight into the game
 
 /* ---------- clock: India time from the server, so a wrong phone clock does no harm ---------- */
 let skew=0, lastSec=-1, asked=0;
