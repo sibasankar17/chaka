@@ -16,11 +16,11 @@
 
   const open = $derived(at("own"));
   // the wheel on show, and what the server says about it
-  const all = $derived(ON_TOGETHER && open ? myWheels() : []), mine = $derived(all[board.pick]), told = $derived(ON_TOGETHER && mine ? resultOf(mine.id) : null);
+  const all = $derived(ON_TOGETHER ? open ? myWheels() : [] : []), mine = $derived(ON_TOGETHER ? all[board.pick] : undefined), told = $derived(ON_TOGETHER ? mine ? resultOf(mine.id) : null : null);
   const answers: readonly Answer[] = $derived(ON_TOGETHER ? unpack(told?.answers ?? mine?.answers ?? "") : round.answers);
   const key: readonly Answer[] | null = $derived(ON_TOGETHER ? told && results.now?.key ? unpack(results.now.key) : null : openKey);
   const lamps = $derived(answers.map((a, q) => a !== null && a === key?.[q])), right = $derived(lamps.filter(Boolean).length);
-  const over = $derived(!ONLINE || event.view?.state === "revealed");
+  const over = $derived(ON_TOGETHER ? !ONLINE || event.view?.state === "revealed" : true);
 
   // turned by a finger it runs on, and the spoke that stops on top rings; a tap on a spoke brings its question
   let rot = $state(0), near = 0, lit = $state(-1), list = $state<HTMLElement>();

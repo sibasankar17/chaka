@@ -57,6 +57,10 @@ function handOver(first: Loaded): Plugin {
   };
 }
 
+/** The page's modules do nothing by being loaded that anybody would miss, so one that an option switched off, and nothing uses, is left out as a whole. */
+const onlyWhatIsUsed = (): Plugin => ({ name: "only-what-is-used", apply: "build",
+  transform: (code, id) => id.startsWith(resolve(web, "src")) && /[/](game|services|ui)[/][^?]*[.](ts|svelte)$/.test(id) ? { code, map: null, moduleSideEffects: false } : undefined });
+
 /** Writes sw.js with the list of everything the game needs to open without a signal, and a version made from its contents. */
 function offline(l: Loaded): Plugin {
   return { name: "offline", apply: "build", generateBundle: { order: "post", handler(_, bundle) {
@@ -87,7 +91,7 @@ export async function configFor(name: string, mode: string, quizzes?: string): P
     STORIES: l.quiz.questions.some(q => q.story), VOICES: !!l.quiz.voices, PICTURES: !!l.quiz.pictures, HOOKS: mode === "hooks" };
   return {
     root: web, base: "./", publicDir: existsSync(pub) ? pub : false, cacheDir: resolve(TOP, "node_modules/.vite", name),
-    plugins: [handOver(l), svelte({ configFile: resolve(TOP, "svelte.config.js") }), testServerOnly(), offline(l)],
+    plugins: [handOver(l), svelte({ configFile: resolve(TOP, "svelte.config.js") }), testServerOnly(), onlyWhatIsUsed(), offline(l)],
     // an option that is off is a constant false, and whatever hangs on it is left out of the page
     define: { ...Object.fromEntries(Object.entries(on).map(([k, v]) => ["ON_" + k, String(v)])),
       VOICE_V: JSON.stringify(Object.fromEntries([...stamps(pub, "voice/f", ".mp3", "f/"), ...stamps(pub, "voice/m", ".mp3", "m/"), ...stamps(pub, "snd", ".mp3")])),
