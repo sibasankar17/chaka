@@ -21,6 +21,9 @@ export default {
       "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "86400" } });
     if (!allowed(path, req)) return json({ error: "not_found" }, 404, cors);
     if (+(req.headers.get("content-length") || 0) > 20000) return json({ error: "too_big" }, 413, cors);
+    if (req.method === "POST" && !req.headers.has("content-length")) {      // its size was not told, so it is measured here
+      const text = await req.text(); if (text.length > 20000) return json({ error: "too_big" }, 413, cors); req = new Request(req.url, { method: "POST", headers: req.headers, body: text });
+    }
     const res = await env.GAME.get(env.GAME.idFromName("quiz")).fetch(req);
     if (res.status === 101) return res;
     const out = new Response(res.body, res);

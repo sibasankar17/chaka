@@ -51,6 +51,8 @@ export class Party {
   get round() { return this.get("round")!; }
   get start() { return +(this.get("start") || 0); }
   get count() { return this.order.length; }
+  /** How many wheels have come in this round, also those that were removed since. */
+  get arrived() { return +(this.get("phone") || 0); }
   get spins(): Spin[] { return JSON.parse(this.get("spins") || "[]"); }
   /** Something has been revealed: a spin or the results. It stays so until the reset, also if the spin is taken back. */
   get crossed() { return !!this.get("crossed") || this.spins.length > 0 || this.state === "revealed"; }
@@ -109,7 +111,7 @@ export class Party {
     if (!isPacked(answers, this.o.choices)) throw new Refuse("bad_answers");
     if (this.count >= LIMITS.wheels) throw new Refuse("full", 409);
     if (this.byWho.has(whoKey(name, village))) throw new Refuse("name_used", 409);
-    const no = +(this.get("phone") || 0) + 1, built = answers.replace(/-/g, "").length;
+    const no = this.arrived + 1, built = answers.replace(/-/g, "").length;
     const wheel: Wheel = { id: "P" + String(no).padStart(4, "0"), name, village, answers, token: this.o.token(), req: b.req, at: now,
       helped: Number.isInteger(b.helped) ? Math.min(built, Math.max(0, b.helped!)) : 0 };
     this.set("phone", String(no)); this.shelf.add(wheel);

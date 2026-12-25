@@ -9,5 +9,4 @@ export class Limiter {
     if (!h || h.until < now) { this.hits.set(key, { n: 1, until: now + ms }); return; }
     if (++h.n > max) throw new Refuse("slow_down", 429);
   }
-  over(key: string, max: number) { const h = this.hits.get(key); return !!h && h.until > Date.now() && h.n >= max; }
 }

@@ -43,7 +43,7 @@ export class EventServer extends DurableObject<Env> {
     super(ctx, env);
     const shelf = new SqlShelf(ctx.storage, whoKey), { wheels, meta } = shelf.load();
     this.party = new Party(shelf, wheels, meta, { choices: quiz.choices, groups: quiz.groups, places: quiz.places, key: () => this.key(), token: () => hex(16), random });
-    this.door = new Door(String(env.ADMIN_PIN || ""), this.party, this.limit);
+    this.door = new Door(String(env.ADMIN_PIN || ""), this.party);
     this.firsts = new Map(Object.entries(JSON.parse(meta.get("firsts") || "{}") as Record<string, string>));
     this.stats = this.counted();
   }
@@ -61,7 +61,7 @@ export class EventServer extends DurableObject<Env> {
       if (old === "state") return json(oldView(this.view()));
       const text = await req.text(); if (text.length > MESSAGE) throw new Refuse("too_big", 413);
       let body: unknown; try { body = JSON.parse(text); } catch { throw new Refuse("bad"); }
-      if (!old) return json([{ view: this.view() }, ...await this.inLine(() => this.all(body, { ip }))] satisfies Push[]);
+      if (!old) { const told = await this.inLine(() => this.all(body, { ip })); return json([{ view: this.view() }, ...told] satisfies Push[]); }
       // version 1: one address for each thing, and the PIN or pass in the header
       if (!body || typeof body !== "object") throw new Refuse("bad");
       const b = body as Data, pass = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
@@ -97,7 +97,7 @@ export class EventServer extends DurableObject<Env> {
     }
     if (what === "mine") return this.party.mine(d);
     if (what === "lamp") { if (seat) this.lamp(seat, d); return true; }
-    if (what === "firsts") { if (seat && d.round === this.party.round) this.first(seat, d); return true; }
+    if (what === "firsts") { if (d.round === this.party.round) this.first(d, seat, ip); return true; }
     throw new Refuse("bad");
   }
 
@@ -149,7 +149,7 @@ export class EventServer extends DurableObject<Env> {
   private view(): View { return this.party.view(Date.now(), { lobby: () => this.crowd(), stats: this.stats }); }
   private desk(): Desk {
     const { lobby: _, ...v } = this.view();
-    return { ...v, key: !!this.key(), screens: this.phones().length, lobby: this.crowd().n, started: Math.max(0, this.firsts.size - this.party.count), entries: this.party.entries(), typed: this.party.typed() };
+    return { ...v, key: !!this.key(), screens: this.phones().length, lobby: this.crowd().n, started: Math.max(0, this.firsts.size - this.party.arrived), entries: this.party.entries(), typed: this.party.typed() };
   }
 
   /** Tells every phone what has changed since the last time. */
@@ -202,7 +202,7 @@ export class EventServer extends DurableObject<Env> {
       catch (e) { const f = failure(e); list = (Array.isArray(d) ? d.slice(0, AT_ONCE) : [d]).map((c: Partial<Command> | null) => ({ re: Number(c?.id) || 0, ...f })); }
       // players' small news needs no reply
       for (const [i, r] of list.entries()) { const what = Array.isArray(d) ? (d[i] as Partial<Command> | null)?.do : ""; if ("ok" in r && (what === "lamp" || what === "firsts")) continue; send(w, JSON.stringify(r)); }
-    } else if (m.length <= 600) { if ("firsts" in d) this.first(w, d as Data); else if ("lobby" in d) this.lamp(w, d.lobby); }
+    } else if (m.length <= 600) { if ("firsts" in d) this.first(d as Data, w); else if ("lobby" in d) this.lamp(w, d.lobby); }
   }
   webSocketClose(w: WebSocket) { try { w.close(); } catch { /* already gone */ } this.left(w); }
   webSocketError(w: WebSocket) { this.left(w); }
@@ -229,11 +229,12 @@ export class EventServer extends DurableObject<Env> {
 
   /* ---------- how many others chose the same ---------- */
   /** A phone sends all its first answers each time, so nothing is lost when the signal comes and goes. */
-  private first(w: WebSocket, d: Data) {
+  private first(d: Data, w?: WebSocket, ip = "") {
     if (!isRunId(d.run) || !isPacked(d.firsts, this.quiz.choices)) return;
-    this.tick(); const s = this.seat(w), old = this.firsts.get(d.run);
-    if (s.sent >= 800 || this.party.state !== "open" || !old && (s.runs >= 30 || this.firsts.size >= LIMITS.wheels)) return;
-    this.sit(w, { sent: s.sent + 1, runs: s.runs + (old ? 0 : 1) });
+    this.tick(); const s = w && this.seat(w), old = this.firsts.get(d.run);
+    if (!s) this.limit.hit("firsts:" + ip, 600, 60000);           // a plain request
+    if (s && s.sent >= 800 || this.party.state !== "open" || !old && (s && s.runs >= 30 || this.firsts.size >= LIMITS.wheels)) return;
+    if (s) this.sit(w, { sent: s.sent + 1, runs: s.runs + (old ? 0 : 1) });
     const next = old ? mergeFirsts(old, d.firsts) : d.firsts; if (next === old) return;
     this.firsts.set(d.run, next); this.later("save"); this.later(this.quiz.others ? "stats" : "desk");
   }
