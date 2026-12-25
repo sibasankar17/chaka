@@ -64,7 +64,8 @@ document.querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>twice(b,b.datase
 function twice(b,now,go){if(now)return go();if(arm&&arm.b===b){clearTimeout(arm.t);b.textContent=arm.x;arm=null;return go()}
   if(arm){clearTimeout(arm.t);arm.b.textContent=arm.x}const x=b.textContent;b.textContent="Tap again to confirm";arm={b,x,t:setTimeout(()=>{b.textContent=x;arm=null},4000)}}
 $("rows").onclick=e=>{const b=e.target.closest("[data-id]");if(b)twice(b,false,()=>ask({do:"remove",id:b.dataset.id}))};
-$("spin").onclick=async()=>{const b=$("spin");b.disabled=true;const ok=await ask({do:"spin",n:data.spins.length});if(ok){const s=data.spins.at(-1);say(`Spinning… it will land on ${s.q+1}-${s.a} (${s.hits} wheels)`)}setTimeout(()=>b.disabled=false,ok?8000:800)};
+const KA=a=>"କଖଗଘ"["ABCD".indexOf(a)]||a;
+$("spin").onclick=async()=>{const b=$("spin");b.disabled=true;const ok=await ask({do:"spin",n:data.spins.length});if(ok){const s=data.spins.at(-1);say(`Spinning… it will land on ${s.q+1}-${KA(s.a)} (${s.hits} wheels)`)}setTimeout(()=>b.disabled=false,ok?8000:800)};
 let skew=0,late=0;const left=()=>data.start-(Date.now()+skew);
 function count(){if(!data)return;const on=!!data.start,s=Math.max(0,Math.ceil(left()/1000)),p=n=>String(n).padStart(2,"0");
   $("cdset").hidden=on;$("cdstop").hidden=!on;

@@ -435,7 +435,7 @@ const Q=[
 ["ଲୋକକଥା ଅନୁସାରେ କୋଣାର୍କ ମନ୍ଦିର କେତେ ଜଣ ବଢ଼େଇ ଗଢ଼ିଥିଲେ?","୧୦୦","୫୦୦","୧୦୦୦","୧୨୦୦"],
 ["ଲୋକକଥା ଅନୁସାରେ କୋଣାର୍କ ମନ୍ଦିରର ଦଧିନଉତି କିଏ ବସାଇଥିଲେ?","ଧର୍ମପଦ","ବିଶୁ ମହାରଣା","ଶିବେଇ ସାନ୍ତରା","ଇନ୍ଦ୍ରଦ୍ୟୁମ୍ନ"]
 ];
-const N=24, L="ABCD", COL=["#ff9d00","#d6246e","#0f8a4b","#5a50b8"], R=[195,255,315,375], BR=19, STEP=360/N;
+const N=24, L="ABCD", KA="କଖଗଘ", COL=["#ff9d00","#d6246e","#0f8a4b","#5a50b8"], R=[195,255,315,375], BR=19, STEP=360/N;
 const $=id=>document.getElementById(id), od=n=>String(n).replace(/\d/g,d=>"୦୧୨୩୪୫୬୭୮୯"[d]);
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let answers=Array(N).fill(null), cur=0, rot=0;
@@ -455,7 +455,7 @@ function wheelInner(ans,{plain=false,now=-1,lamps}={}){
     if(!plain){
       for(let a=0;a<4;a++){const on=ans[q]===a,dim=ans[q]!=null&&!on&&!me;
         s+=`<circle class="bead" cy="${-R[a]}" r="${on?25:dim?11:me?24:BR}" fill="${on?COL[a]:"#fff6e2"}" stroke="${me&&!on?COL[a]:"#2a0d0b"}" stroke-width="${on||me?5:3}"/>`;
-        if(!dim)s+=`<text y="${-R[a]+8}" text-anchor="middle" font-size="${on||me?26:21}" font-weight="800" fill="${on&&a?"#fff":"#2a0d0b"}">${L[a]}</text>`}
+        if(!dim)s+=`<text y="${-R[a]+8}" text-anchor="middle" font-size="${on||me?26:21}" font-weight="800" fill="${on&&a?"#fff":"#2a0d0b"}">${KA[a]}</text>`}
       s+=`<text y="${me?-406:-408}" text-anchor="middle" font-size="${me?36:26}" font-weight="800" fill="${me?"#ffb000":"#fff6e2"}" stroke="#4a0d1d" stroke-width="7" paint-order="stroke">${od(q+1)}</text>`;
       if(lamps&&lamps.has(q))s+=RIMLAMP;
       // tap areas: the number opens the question, each letter picks that answer
@@ -492,7 +492,7 @@ function luck(){
     rot=to;Promise.race([said,new Promise(r=>setTimeout(r,1500))]).then(()=>{lock=false;if(!open("build")||$("qpanel").hidden)return;ghanta(0,.12);go(q);say(`ପ୍ରଶ୍ନ ${od(q+1)} ଆସିଲା!`,2200)})})(t0)}
 function question(){
   const x=Q[cur];$("qn").textContent=od(cur+1);$("qt").textContent=x[0];leafArt();if(faded!==cur)faded=-1;const box=$("qt").parentNode;box.classList.remove("long");if($("qt").offsetHeight>box.clientHeight)box.classList.add("long");
-  $("opts").innerHTML=[0,1,2,3].map(a=>`<button class="opt ${answers[cur]===a?"on":answers[cur]==null&&guess[cur]===a?"guess":""}" data-a="${a}" style="--c:${COL[a]}" aria-pressed="${answers[cur]===a}"><span>${L[a]}</span>${x[a+1]}</button>`).join("");
+  $("opts").innerHTML=[0,1,2,3].map(a=>`<button class="opt ${answers[cur]===a?"on":answers[cur]==null&&guess[cur]===a?"guess":""}" data-a="${a}" style="--c:${COL[a]}" aria-pressed="${answers[cur]===a}"><span>${KA[a]}</span>${x[a+1]}</button>`).join("");
   if(storyOf!==cur)closeStory();$("leaf").classList.remove("call");
   if(carving!==cur)carve();else $("opts").classList.add("wait");
 }
@@ -618,7 +618,7 @@ document.querySelectorAll("[data-voice]").forEach(b=>b.onclick=()=>{store.set("v
 /* ---------- the help clock: stuck for a while, and the wheel makes a guess ---------- */
 let HELP=40;const spent=Array(N).fill(0), guess=Array(N).fill(null), helped=new Set();let hopping=0;
 function aid(){const on=open("build")&&!$("qpanel").hidden&&$("gate").hidden&&$("who").hidden&&$("prefs").hidden&&answers[cur]==null&&carved.has(cur),g=guess[cur];$("aid").classList.toggle("off",!on);if(!on||hopping)return on;
-  const left=Math.max(0,Math.ceil(HELP-spent[cur]));$("aidn").style.setProperty("--p",g!=null?100:left/HELP*100);$("aidn").textContent=g!=null?L[g]:od(left);$("aidt").textContent=g!=null?"ଚକର ଅନ୍ଦାଜ":"ସାହାଯ୍ୟ";return on}
+  const left=Math.max(0,Math.ceil(HELP-spent[cur]));$("aidn").style.setProperty("--p",g!=null?100:left/HELP*100);$("aidn").textContent=g!=null?KA[g]:od(left);$("aidt").textContent=g!=null?"ଚକର ଅନ୍ଦାଜ":"ସାହାଯ୍ୟ";return on}
 // a pure guess: nobody's phone knows the answers
 function wheelGuess(){const q=cur,two=last.filter(p=>p.q!==q).slice(-2),no=two.length===2&&two[0].a===two[1].a?two[0].a:-1,can=[0,1,2,3].filter(a=>a!==no),a=can[Math.random()*can.length|0],b=[...$("opts").children];
   hopping=1;$("aidt").textContent="ଚକ ଭାବୁଛି";let i=0;const end=calm?0:12+(a-12%4+4)%4;
@@ -744,7 +744,7 @@ function drawCard(x,marks=null,sheet=SHEET){ // marks: array of arrays of colour
   x.strokeStyle="#dcc18d";x.lineWidth=3;for(const r of [492,444]){x.beginPath();x.arc(500,500,r,0,7);x.stroke()}
   for(let q=0;q<N;q++){x.save();x.translate(500,500);x.rotate(rad(q*STEP));const w=q%3===0?15:5;x.fillStyle="#f3e3c2";x.beginPath();x.moveTo(-4,-140);x.lineTo(-w,-285);x.lineTo(-4,-398);x.lineTo(4,-398);x.lineTo(w,-285);x.lineTo(4,-140);x.fill();
     x.fillStyle=ink;x.font='800 27px "Baloo Bhaina 2","Nirmala UI",sans-serif';x.textAlign="center";x.fillText(od(q+1),0,-411);x.restore();
-    for(let a=0;a<4;a++){const [bx,by]=bpos(q,a);x.beginPath();x.arc(bx,by,BR,0,7);x.fillStyle="#fff";x.fill();x.strokeStyle="#8d7a5a";x.lineWidth=2;x.stroke();x.textAlign="center";x.fillStyle="#b9ab91";x.font="700 19px sans-serif";x.textBaseline="middle";x.fillText(L[a],bx,by+1);x.textBaseline="alphabetic"}}
+    for(let a=0;a<4;a++){const [bx,by]=bpos(q,a);x.beginPath();x.arc(bx,by,BR,0,7);x.fillStyle="#fff";x.fill();x.strokeStyle="#8d7a5a";x.lineWidth=2;x.stroke();x.textAlign="center";x.fillStyle="#b9ab91";x.font='700 21px "Baloo Bhaina 2","Nirmala UI",sans-serif';x.textBaseline="middle";x.fillText(KA[a],bx,by+4);x.textBaseline="alphabetic"}}
   rimBits(sheet).forEach((v,i)=>{x.save();x.translate(500,500);x.rotate(rad(i*STEP+STEP/2));if(v){x.fillStyle=ink;x.fillRect(-10,-478,20,20)}else{x.strokeStyle="#dcc18d";x.lineWidth=2;x.strokeRect(-9,-477,18,18)}x.restore()});
   x.fillStyle=ink;for(const [a,b] of FID)x.fillRect(a-35,b-35,70,70);x.fillRect(KEY[0][0]-14,KEY[0][1]-14,28,28);
   x.strokeStyle="#dcc18d";x.lineWidth=3;x.beginPath();x.arc(500,500,146,0,7);x.stroke();
@@ -753,7 +753,7 @@ function drawCard(x,marks=null,sheet=SHEET){ // marks: array of arrays of colour
 }
 /* ---------- printing: every sheet gets its own number, on both sides and in its QR ---------- */
 const TITLE="ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ";
-const qs=Q.map((x,i)=>`<section><b>${od(i+1)}. ${x[0]}</b><ol class="${x.slice(1).every(o=>o.length<9)?"short":""}">${[1,2,3,4].map(a=>`<li data-l="${L[a-1]}">${x[a]}</li>`).join("")}</ol></section>`).join("");
+const qs=Q.map((x,i)=>`<section><b>${od(i+1)}. ${x[0]}</b><ol class="${x.slice(1).every(o=>o.length<9)?"short":""}">${[1,2,3,4].map(a=>`<li data-l="${KA[a-1]}">${x[a]}</li>`).join("")}</ol></section>`).join("");
 async function sheets(from,n){
   const c=document.createElement("canvas");c.width=c.height=1700;const x=c.getContext("2d");x.scale(1.7,1.7);let s="";const urls=[];
   for(let i=from;i<from+n;i++){drawCard(x,null,i);const u=URL.createObjectURL(await new Promise(r=>c.toBlob(r)));urls.push(u);
@@ -820,7 +820,7 @@ async function runScan(){
   await new Promise(r=>setTimeout(r,350));let res;
   try{res=decode(c.getContext("2d",{willReadFrequently:true}).getImageData(0,0,c.width,c.height))}
   catch(e){$("scanbtns").hidden=false;const k=$("ask");k.hidden=false;k.innerHTML=`ଚାରି କୋଣର କଳା ଚିହ୍ନ ଦେଖାଯାଉନାହିଁ। ପୁଣି ଫଟୋ ଉଠାନ୍ତୁ।`;return null}
-  const x=o.getContext("2d"),ring=(q,a,col)=>{const [X,Y]=res.f(...bpos(q,a)),[X2,Y2]=res.f(...bpos(q,a).map((v,i)=>i?v:v+BR*1.7)),r=Math.hypot(X2-X,Y2-Y);x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=col;x.fill();x.lineWidth=r*.18;x.strokeStyle="#fff";x.stroke();x.fillStyle=a?"#fff":"#2a0d0b";x.font=`800 ${r*1.25}px sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(L[a],X,Y+r*.08)};
+  const x=o.getContext("2d"),ring=(q,a,col)=>{const [X,Y]=res.f(...bpos(q,a)),[X2,Y2]=res.f(...bpos(q,a).map((v,i)=>i?v:v+BR*1.7)),r=Math.hypot(X2-X,Y2-Y);x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=col;x.fill();x.lineWidth=r*.18;x.strokeStyle="#fff";x.stroke();x.fillStyle=a?"#fff":"#2a0d0b";x.font=`800 ${r*1.25}px "Baloo Bhaina 2","Nirmala UI",sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(KA[a],X,Y+r*.2)};
   for(let q=0;q<N;q++){if(id!==runId)return;const r=res.rows[q];if(r.s==="ok"){ring(q,r.a,COL[r.a]);veena(TUNE[q],0,.4)}await new Promise(r=>setTimeout(r,calm?0:75))}
   const out=res.rows.map(r=>r.a);
   for(let q=0;q<N;q++){const r=res.rows[q];if(r.s!=="ask")continue;const v=await askOne(q,r.maybe);if(id!==runId)return;out[q]=v;if(v!=null){ring(q,v,COL[v]);veena(TUNE[q],0,.4)}}
@@ -829,7 +829,7 @@ async function runScan(){
   k.scrollIntoView({block:"end",behavior:"smooth"});$("yes").onclick=()=>who({id:kid(res.id),src:"paper",ans:out});$("no").onclick=resetScan;return out;
 }
 function askOne(q,maybe){return new Promise(res=>{const k=$("ask");k.hidden=false;nudge();
-  k.innerHTML=`ପ୍ରଶ୍ନ ${od(q+1)}: କେଉଁଟି?<div class="center">${maybe.map(a=>`<button class="pick a${a}" style="--c:${COL[a]}" data-a="${a}">${L[a]}</button>`).join("")}<button class="pick none" data-a="">କିଛି ନୁହେଁ</button></div>`;
+  k.innerHTML=`ପ୍ରଶ୍ନ ${od(q+1)}: କେଉଁଟି?<div class="center">${maybe.map(a=>`<button class="pick a${a}" style="--c:${COL[a]}" data-a="${a}">${KA[a]}</button>`).join("")}<button class="pick none" data-a="">କିଛି ନୁହେଁ</button></div>`;
   k.scrollIntoView({block:"end",behavior:"smooth"});
   k.onclick=e=>{const b=e.target.closest(".pick");if(b){k.onclick=null;k.hidden=true;res(b.dataset.a===""?null:+b.dataset.a)}}})}
 function resetScan(){runId++;$("shot").hidden=$("over").hidden=$("ask").hidden=true;$("empty").hidden=$("scanbtns").hidden=false}
@@ -948,7 +948,7 @@ const spins=()=>ONLINE?(view&&view.spins)||[]:demoSpins;
 const sunAns=k=>{const a=Array(N).fill(null);spins().slice(0,k).forEach(s=>a[s.q]=L.indexOf(s.a));return a};
 function sunDraw(k){const s=spins()[k-1];$("sunwheel").innerHTML=svg(wheelInner(sunAns(k),{now:s?s.q:-1}),'aria-hidden="true"');$("sunwheel").style.transform=`rotate(${sunRot}deg)`}
 function sunTell(k){const s=spins()[k-1];
-  $("sunsay").innerHTML=s?`<b>${od(s.q+1)}-${s.a}</b><br>ଏହି ଗୋଲ ରଙ୍ଗ କରିଛନ୍ତି? ହାତ ଟେକନ୍ତୁ!<br>${od(s.hits)}ଟି ଚକକୁ +୧୦`:`ଚକ ଯେଉଁଠି ଅଟକିବ, ସେହି ଗୋଲକୁ +୧୦। କାଗଜ ହାତରେ ରଖନ୍ତୁ!`;
+  $("sunsay").innerHTML=s?`<b>${od(s.q+1)}-${KA[L.indexOf(s.a)]}</b><br>ଏହି ଗୋଲ ରଙ୍ଗ କରିଛନ୍ତି? ହାତ ଟେକନ୍ତୁ!<br>${od(s.hits)}ଟି ଚକକୁ +୧୦`:`ଚକ ଯେଉଁଠି ଅଟକିବ, ସେହି ଗୋଲକୁ +୧୦। କାଗଜ ହାତରେ ରଖନ୍ତୁ!`;
   const me=store.get("mine",[]).filter(m=>m.answers),won=s?me.filter(m=>m.answers[s.q]===s.a):[];
   if(s&&me.length)$("sunsay").innerHTML+=`<div class="${won.length?"got":"miss"}">${won.length?`ଆପଣ ପାଇଲେ! +${od(won.length*10)}${me.length>1?`<small>${won.map(m=>esc(m.name||m.id)).join(", ")}</small>`:""}`:`ଏଥର ନୁହେଁ…`}<small>ମୋଟ +${od(myCatch()*10)}</small></div>`;
   myCatch.now=won.length>0;
