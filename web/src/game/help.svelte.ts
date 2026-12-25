@@ -33,6 +33,8 @@ export function guess() {
 export function remind(i: number) { S.hush(); say(i === 5 ? firstLine(W.help.nudge[5]) : W.help.nudge[i], 5200); buzz(80); void S.speak("n" + (i + 1)); }
 
 let still = Date.now(), nudged = 0, where = "";
+/** Somebody is there: the reminders begin again. */
+export const stirred = () => { still = Date.now(); nudged = 0; };
 /** Where somebody may have stopped. */
 const place = () => document.hidden || ui.prefs || ui.gate || ui.form || ui.roll ? "" : at("build") ? ui.ready ? "ready" : "q" + round.cur : ON_TOGETHER && typing() ? "name" : "";
 function look() {
@@ -46,6 +48,6 @@ function look() {
 export function startHelp() {
   if (!ON_HELP) return;
   setInterval(() => { if (!counting() || narrator.talk || document.hidden || hop.on || round.guess[round.cur] != null) return; round.spent[round.cur] += .25; if (round.spent[round.cur] >= after.guess) guess(); }, 250);
-  for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => { still = Date.now(); nudged = 0; }, true);
+  for (const e of ["pointerdown", "keydown"]) addEventListener(e, stirred, true);
   setInterval(look, 1000);
 }
