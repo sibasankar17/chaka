@@ -23,7 +23,7 @@
     : s === "open" ? "Next: close it when everybody has finished."
     : s === "revealed" ? "Finished. Reset the quiz to play again."
     : !d.count ? n ? "No wheel is left. Reset the quiz to play again." : "No wheel has come in. Wait a little, or open the quiz again."
-    : next === "spin" ? `Next: spin the Sun wheel (${n} of about ${SPINS}).` : "Next: reveal the winners.") + missing + (d.key ? "" : " No answer key is set, so right answers get no points."));
+    : ON_SUNWHEEL && next === "spin" ? `Next: spin the Sun wheel (${n} of about ${SPINS}).` : "Next: reveal the winners.") + missing + (d.key ? "" : " No answer key is set, so right answers get no points."));
 
   function press(what: "open" | "close" | "reveal") { if (what === "open" && s === "waiting") void line.act(what); else line.twice(what, seen => line.act(what, {}, seen)); }
 
