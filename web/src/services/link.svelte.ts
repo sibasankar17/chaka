@@ -3,8 +3,8 @@
 import type { Command, Do, Joined, Push, Reply, View } from "../../../engine/protocol";
 import { SERVER, pause } from "./env";
 
-/** ok · error: the server said no · later: no connection, try again */
-export type Result<T> = { ok: T; error?: undefined; later?: undefined } | { error: string; ok?: undefined; later?: undefined } | { later: true; ok?: undefined; error?: undefined };
+/** ok · error: the server said no · later: no connection or a busy server, try again (`why`: what the server said, if it said anything) */
+export type Result<T> = { ok: T; error?: undefined; later?: undefined } | { error: string; ok?: undefined; later?: undefined } | { later: true; why?: string; ok?: undefined; error?: undefined };
 export interface Listener { view(v: View, joined?: Joined): void; note(text: string): void; opened(): void; desk?(d: object): void }
 /** The server, or the demo that stands in for it. */
 export interface Backend {
@@ -29,7 +29,7 @@ export class Link implements Backend {
 
   start(on: Listener) {
     this.on = on; this.connect();
-    setTimeout(() => { if (!this.known) void this.post([]); }, 5000);
+    setTimeout(() => { if (!this.known && !this.room) void this.post([]); }, 5000);
     addEventListener("online", () => { this.wait = 2000; this.connect(); });
     document.addEventListener("visibilitychange", () => this.wake());
   }
@@ -75,4 +75,4 @@ export class Link implements Backend {
     } catch { return { later: true }; }
   }
 }
-const verdict = <T>(d: Reply): Result<T> => "ok" in d ? { ok: d.ok as T } : d.status === 429 || d.status >= 500 ? { later: true } : { error: d.error };
+const verdict = <T>(d: Reply): Result<T> => "ok" in d ? { ok: d.ok as T } : d.status === 429 || d.status >= 500 ? { later: true, why: d.error } : { error: d.error };
