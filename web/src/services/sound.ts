@@ -106,4 +106,4 @@ export function procession(len: number) {
 export function stopBand() { if (!band || !ac) return; const g = band; band = null; g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .12); setTimeout(() => g.disconnect(), 900); }
 export const wheelDone = () => { ghanta(.1); [0, 2, 3, 5, 7].forEach((n, i) => veena(n, .15 + i * .13, .4)); };
 export const nudge = () => { veena(3, 0, .4); veena(1, .17, .4); };
-export const blessing = () => { conch(0); ghanta(.25, .13); flute([[3, .32], [4, .32], [5, .7], [4, .3], [3, .32], [2, .32], [3, 1.1]], 2.3); [2.3, 2.95, 3.6, 4.25].forEach((t, i) => { ge(t, .4); ta(t + .33, .2); gini(t, .05); }); };
+export const blessing = () => { conch(0); ghanta(.25, .13); flute([[3, .32], [4, .32], [5, .7], [4, .3], [3, .32], [2, .32], [3, 1.1]], 2.3); [2.3, 2.95, 3.6, 4.25].forEach(t => { ge(t, .4); ta(t + .33, .2); gini(t, .05); }); };

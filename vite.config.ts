@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, type Plugin, type PreviewServer, type ViteDevServer } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 
-const web = resolve(import.meta.dirname, "web"), pub = resolve(web, "public");
+const top = import.meta.dirname, web = resolve(top, "web"), pub = resolve(web, "public");
 // Voices and pictures carry a version made from their contents, so phones fetch again only what really changed.
 const stamp = (...lists: [string, RegExp][]) => {
   const h = createHash("sha1");
@@ -22,11 +22,24 @@ function offline(): Plugin {
   } };
 }
 
+/** Pages served from here never talk to the live game: a test server on the same host (QUIZ_SERVER_PORT), or demo mode. */
+function testServerOnly(): Plugin {
+  const use = (server: ViteDevServer | PreviewServer) => { server.middlewares.use((req, res, next) => {
+    if (req.url?.split("?")[0] !== "/config.js") return next();
+    const port = process.env.QUIZ_SERVER_PORT, api = port ? `http://${(req.headers.host ?? "localhost").replace(/:\d+$/, "")}:${port}` : "";
+    res.setHeader("content-type", "text/javascript"); res.setHeader("cache-control", "no-store"); res.end(`const API=${JSON.stringify(api)};\n`);
+  }); };
+  return { name: "test-server-only", apply: "serve", configureServer: use, configurePreviewServer: use };
+}
+
 export default defineConfig({
   root: web, base: "./",
-  plugins: [svelte(), offline()],
+  plugins: [svelte({ configFile: resolve(top, "svelte.config.js") }), testServerOnly(), offline()],
   define: { VOICE_V: stamp(["voice/f", /mp3$/], ["voice/m", /mp3$/], ["snd", /mp3$/]), ART_V: stamp(["art", /webp$/]) },
-  build: { outDir: resolve(import.meta.dirname, "dist"), emptyOutDir: true, target: "es2022", assetsInlineLimit: 0,
+  build: { outDir: resolve(top, "dist"), emptyOutDir: true, target: "es2022", assetsInlineLimit: 0,
     rolldownOptions: { input: [resolve(web, "index.html"), resolve(web, "organiser.html")] } },
-  server: { host: true, port: 5173, strictPort: true },
+  preview: { host: true, port: 8080, strictPort: true },
+  server: { host: true, port: 5173, strictPort: true,
+    // the dev server is open to the LAN: it hands out the game's own folders and nothing else
+    fs: { allow: ["web", "data", "engine", "node_modules"].map(d => resolve(top, d)) } },
 });
