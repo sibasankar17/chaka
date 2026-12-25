@@ -1,42 +1,154 @@
 # ଚକ · Chaka
 
-A quiz you play by building a Konark wheel: 24 questions, 24 spokes.
-Made for the ବଢ଼େଇକୁଳ ସୂତାରବଂଶ family gathering, 30 December 2026.
+A small framework for quizzes that are played by building a wheel: every question is a spoke.
+You write one file with questions; you get a web page for the phone that also works without a signal.
 
-**Play:** https://sibasankar17.github.io/chaka/
+It was made for the Konark quiz of a family gathering: 24 questions, 24 spokes, all in Odia.
+**Play it:** https://sibasankar17.github.io/chaka/
 
-- **Lobby:** write your name, light a lamp, wait together. Every phone starts at the same moment.
-- **Phone:** spin the wheel, tap an answer, roll it. Each question has a short story as a hint, to read or to hear.
-- **Paper:** print both sides, colour one circle per question, photograph the wheel.
-- **Konark:** every wheel is set into the Sun Temple.
+## Your first quiz
 
-Photos are read inside the browser and never leave the phone.
+You need [Node.js](https://nodejs.org) 22.12 or newer. Get the framework:
 
-## How it fits together
+```sh
+git clone https://github.com/sibasankar17/chaka.git
+cd chaka
+npm install
+```
 
-- Points: 1 for each spoke built, 1 for each right answer, 10 each time the Sun wheel stops on your circle.
-  Also: twin wheels (the two most alike, from different villages) and the village cup (best average).
-- The website is plain HTML and JavaScript. GitHub Pages serves the `main` branch as it is.
-- `server/` is a small Cloudflare Worker that saves wheels, marks them and updates every screen.
-- `config.js` holds the server's address. While it is empty the site runs as a demo: sample people, nothing saved.
-- `organiser.html` starts the countdown, opens and closes the quiz, reveals the winners and removes wrong entries. It needs the PIN.
-- The answers and the PIN are secrets in Cloudflare (`ANSWER_KEY`, `ADMIN_PIN`). They are never in this repository.
+Begin a quiz. Its name may have small letters, digits and `-`:
+
+```sh
+npm run quiz -- new capitals
+```
+
+Open `quizzes/capitals/questions.md` and replace everything in it with your own questions:
+
+```markdown
+# Capitals
+
+1. What is the capital of France?
+- Lyon
+- Paris *
+- Nice
+> A tower of iron stands there. It was built for a fair in 1889 and should have been taken down after 20 years.
+
+2. What is the capital of Japan?
+- Tokyo *
+- Kyoto
+
+3. What is the capital of Australia?
+- Sydney
+- Melbourne
+- Perth
+- Canberra *
+> Two big cities both wanted to be the capital. So a new one was built between them.
+```
+
+- 3 to 40 questions, each with 2 to 4 answers.
+- `*` marks the right answer.
+- `>` begins a short story that helps to find it. You may leave it out.
+
+Look for mistakes. Each one is shown with its file and line:
+
+```sh
+npm run quiz -- check capitals
+```
+
+Play it at the address that is shown. When you save `questions.md`, the page changes at once. `Ctrl+C` ends it:
+
+```sh
+npm run quiz -- dev capitals
+```
+
+Make the finished page, and look at it:
+
+```sh
+npm run quiz -- build capitals --show
+```
+
+The page is in `dist/capitals/`. Copy this folder to any web host; it needs no server of its own.
+The right answers are inside the page: fine for fun, not for prizes.
+
+## More than questions
+
+Everything else has a default. To change it, put these beside `questions.md`:
+
+| File | What it is for |
+|---|---|
+| `quiz.ts` | Options, words in another language, colours of the page, voices, pictures |
+| `look.ts` | Your own sounds, wheel and colours |
+| `screens.ts` | Your own entrance, and a place where all finished wheels stand together |
+| `public/` | Files for the page: `voice/f/01.mp3`, `voice/m/01.mp3`, `art/*.webp`, `snd/*.mp3` |
+
+A small `quiz.ts`:
+
+```ts
+import type { QuizFile } from "../../engine/quiz";
+
+export default {
+  options: { help: true },
+  words: { start: { enter: "Let's go" } },
+} satisfies QuizFile;
+```
+
+| Option | What it does |
+|---|---|
+| `help` | After a while the wheel makes a guess |
+| `together` | Everybody plays the same event, with an organiser. Needs the server |
+| `secret` | Only the server knows the right answers. Then `questions.md` must not have a `*` |
+| `sunwheel` | A wheel is spun at the end for extra points |
+| `groups` | Teams, for example villages |
+| `others` | Tells how many others chose the same answer |
+| `twice` | The numbers of questions where the story comes after the answer, and the answer may be changed. Needs `secret` |
+
+`secret`, `sunwheel`, `groups` and `others` need `together`. A combination that does not work is named by `check`. All words are in `engine/words.ts`. `quizzes/rivers/` is the smallest example, `quizzes/konark/` uses everything.
 
 ## Voices
 
-The stories in `voice/` were made with [Indic Tiny TTS: Odia](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-odia)
-by sulabhkatiyar (CC BY 4.0), trained on the Rasa voices of AI4Bharat. The words are in `stories.js`.
-To use a family member's voice instead, replace `voice/f/01.mp3` to `24.mp3` (or `voice/m/`).
+```sh
+npm run quiz -- voice capitals
+```
 
-The wheel prompts use the same Odia model. Their text is in `LUCK` in `index.html`.
-The wood, chisel and bell effects in `snd/` were generated with Sound.
-The game caches the effects with the voices and synthesises
-the cues while the recordings are unavailable.
+writes `lines.json`: every sentence that can be spoken, by the name of its clip. Have them read by a voice model or by somebody you know,
+and choose the best try for each one. Then bring the clips in, as a ZIP file or a folder:
 
-## Weak signal
+```sh
+npm run quiz -- voice capitals clips.zip
+```
 
-`sw.js` keeps the game on the phone and the page fetches the voices in the background. After that it opens, starts at
-zero, plays and speaks without a signal; the finished wheel is sent when the signal returns.
-The font in `font/` is Baloo Bhaina 2 by Ek Type (SIL Open Font License 1.1).
+- Finished clips are called `voice/f/01.mp3` (female) and `voice/m/01.mp3` (male).
+- The folder of our voice notebook (`state.json` and `takes/`) is understood too. It has several tries for each sentence, and only a chosen one is taken.
+  With `--take=1` the first try is taken wherever nobody has chosen.
+- A clip whose sentence has changed since is left out, and you are told.
 
-The pictures in `art/` (stories, lobby, the entrance and temple on the welcome screen, and the carving on the wheel) were generated with OpenAI's image tool in Codex.
+## Playing together
+
+`server/` is a small Cloudflare Worker that keeps the event, marks the wheels and updates every screen.
+
+1. Set `together: true` in `quiz.ts`.
+2. Copy `server.ts` and `wrangler.jsonc` from `quizzes/konark/` into the folder of your quiz. In `wrangler.jsonc`, write your own name for the Worker, and in `ORIGINS` the address of your web page.
+3. Deploy the Worker from the folder of your quiz. In Cloudflare, add the secret `ADMIN_PIN` (8 or more characters) and, with `secret: true`, `ANSWER_KEY` (one letter for each question, `A` to `D`). Never write them into a file here.
+4. Write the address of the Worker into `public/config.js` of your quiz: `const API="https://…";`. While it is empty, the page shows a demo with made-up people.
+
+The organiser's page is `organiser.html`, beside the quiz. It starts the countdown, closes the quiz and shows the winners.
+
+## Working on the framework
+
+| Folder | What is in it |
+|---|---|
+| `quizzes/` | One folder for each quiz. Nothing outside it knows any of them |
+| `engine/` | The rules, without a browser or a server |
+| `web/` | The page (Svelte) and its offline worker `sw.js` |
+| `server/` | The event server |
+| `tools/` | The `quiz` commands and the build |
+| `tests/` | `npm run check` checks the types, `npm test` the rules |
+
+The game keeps itself, its voices and its pictures on the phone. After the first visit it opens and plays without a signal.
+A new version replaces the old one only when all its parts have arrived.
+
+## Thanks
+
+- The voices of the Konark quiz were made with [Indic Tiny TTS: Odia](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-odia) by sulabhkatiyar (CC BY 4.0), trained on the Rasa voices of AI4Bharat.
+- Its font is Baloo Bhaina 2 by Ek Type (SIL Open Font License 1.1).
+- Its pictures were made with OpenAI's image tool in Codex, and its sounds of wood, stone and bell with Sound.
