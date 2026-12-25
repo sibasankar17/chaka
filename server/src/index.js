@@ -1,0 +1,172 @@
+// Chaka quiz server: saves wheels, marks them, and keeps every screen up to date.
+// One Durable Object holds the whole event, so two entries can never race each other.
+import { DurableObject } from "cloudflare:workers";
+
+const QUESTIONS = 24, MAX_ENTRIES = 3000, MAX_SCREENS = 600, TOP = 8;
+const json = (data, status = 200) => new Response(JSON.stringify(data), {
+  status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+});
+class Refuse extends Error { constructor(code, status = 400) { super(code); this.code = code; this.status = status; } }
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url), origin = req.headers.get("origin") || "";
+    const allowed = (env.ORIGINS || "").split(",").map(s => s.trim()).includes(origin);
+    if (!url.pathname.startsWith("/api/")) return new Response("Chaka quiz server is running.\n");
+    if (!allowed) return json({ error: "origin" }, 403);
+    const cors = { "access-control-allow-origin": origin, "vary": "origin" };
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors,
+      "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "86400" } });
+    const res = await env.GAME.get(env.GAME.idFromName("2026")).fetch(req);
+    if (res.status === 101) return res;
+    const out = new Response(res.body, res);
+    for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
+    return out;
+  },
+};
+
+// Names keep Odia joiners; control characters and extra spaces go.
+const clean = v => typeof v === "string" ? v.normalize("NFC").replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim() : "";
+const same = s => s.toLowerCase().replace(/[\u200b-\u200d.\s]/g, "");
+const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, "0")).join("");
+
+export class Game extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS entries (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, village TEXT NOT NULL, who TEXT NOT NULL UNIQUE, src TEXT NOT NULL,
+      answers TEXT NOT NULL, token TEXT NOT NULL, req TEXT NOT NULL UNIQUE, at INTEGER NOT NULL)`);
+    this.sql.exec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+    this.hits = new Map();
+  }
+  get(k, d) { const r = this.sql.exec("SELECT v FROM meta WHERE k=?", k).toArray(); return r.length ? r[0].v : d; }
+  set(k, v) { this.sql.exec("INSERT INTO meta VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", k, String(v)); }
+
+  async fetch(req) {
+    try {
+      const path = new URL(req.url).pathname.slice(5), ip = req.headers.get("cf-connecting-ip") || "local";
+      if (path === "live") return this.screen(req);
+      if (path === "state" && req.method === "GET") return json(this.view());
+      if (req.method !== "POST") throw new Refuse("not_found", 404);
+      const text = await req.text();
+      if (text.length > 6000) throw new Refuse("too_big", 413);
+      let body; try { body = JSON.parse(text); } catch { throw new Refuse("bad"); }
+      if (!body || typeof body !== "object") throw new Refuse("bad");
+      if (path === "join") return this.join(body, ip);
+      if (path === "mine") return json(this.mine(body));
+      if (path === "admin") return await this.admin(body, req, ip);
+      throw new Refuse("not_found", 404);
+    } catch (e) {
+      if (e instanceof Refuse) return json({ error: e.code }, e.status);
+      console.error(e.stack || e);
+      return json({ error: "server" }, 500);
+    }
+  }
+
+  // A whole venue can share one address, so the limit only stops floods.
+  limit(key, max, ms) {
+    const now = Date.now(), h = this.hits.get(key);
+    if (this.hits.size > 5000) this.hits.clear();
+    if (!h || h.until < now) { this.hits.set(key, { n: 1, until: now + ms }); return; }
+    if (++h.n > max) throw new Refuse("slow_down", 429);
+  }
+
+  join(b, ip) {
+    const reqId = typeof b.req === "string" && /^[0-9a-f-]{16,40}$/.test(b.req) ? b.req : null;
+    if (!reqId) throw new Refuse("bad");
+    const old = this.sql.exec("SELECT id, token FROM entries WHERE req=?", reqId).toArray()[0];
+    if (old) return json({ ...old, view: this.view() });          // a retry gets the same answer
+    this.limit("join:" + ip, 120, 60000);
+    if (this.get("state", "waiting") !== "open") throw new Refuse("not_open", 409);
+    const name = clean(b.name), village = clean(b.village);
+    if (!name || !village || name.length > 40 || village.length > 40 || !same(name) || !same(village)) throw new Refuse("bad_name");
+    if (typeof b.answers !== "string" || !new RegExp(`^[ABCD-]{${QUESTIONS}}$`).test(b.answers)) throw new Refuse("bad_answers");
+    if (this.sql.exec("SELECT COUNT(*) n FROM entries").one().n >= MAX_ENTRIES) throw new Refuse("full", 409);
+    let id;
+    if (b.src === "paper") {
+      if (typeof b.sheet !== "string" || !/^K\d{4}$/.test(b.sheet) || +b.sheet.slice(1) < 1 || +b.sheet.slice(1) > 4095) throw new Refuse("bad_sheet");
+      id = b.sheet;
+      if (this.sql.exec("SELECT 1 FROM entries WHERE id=?", id).toArray().length) throw new Refuse("sheet_used", 409);
+    } else if (b.src === "phone") {
+      const n = +this.get("phone", 0) + 1; id = "P" + String(n).padStart(4, "0");
+    } else throw new Refuse("bad");
+    const who = same(name) + "|" + same(village);
+    if (this.sql.exec("SELECT 1 FROM entries WHERE who=?", who).toArray().length) throw new Refuse("name_used", 409);
+    const token = hex(16);
+    if (b.src === "phone") this.set("phone", +id.slice(1));
+    this.sql.exec("INSERT INTO entries VALUES (?,?,?,?,?,?,?,?,?)", id, name, village, who, b.src, b.answers, token, reqId, Date.now());
+    const view = this.view();
+    this.tell({ ...view, joined: { id, name } });
+    return json({ id, token, view }, 201);
+  }
+
+  key() { const k = String(this.env.ANSWER_KEY || "").replace(/[^A-Da-d]/g, "").toUpperCase(); return k.length === QUESTIONS ? k : null; }
+  // Marked when needed, never stored: correcting the key corrects every score.
+  ranked() {
+    const key = this.key(); if (!key) return null;
+    const all = this.sql.exec("SELECT id, name, village, src, answers, at FROM entries").toArray()
+      .map(e => ({ ...e, score: [...e.answers].reduce((s, a, i) => s + (a === key[i] ? 1 : 0), 0) }))
+      .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
+    let rank = 0; all.forEach((e, i) => { if (!i || e.score < all[i - 1].score) rank = i + 1; e.rank = rank; });
+    return all;
+  }
+
+  // What anybody may see. Scores appear only once the organiser reveals them.
+  view() {
+    const state = this.get("state", "waiting"), v = {
+      state, count: this.sql.exec("SELECT COUNT(*) n FROM entries").one().n,
+      villages: this.sql.exec("SELECT village v, COUNT(*) n FROM entries GROUP BY village ORDER BY n DESC, v LIMIT 7").toArray(),
+      recent: this.sql.exec("SELECT name, src FROM entries ORDER BY at DESC, rowid DESC LIMIT 6").toArray(),
+    };
+    if (state === "revealed") v.top = (this.ranked() || []).slice(0, TOP).map(({ id, name, village, src, score, rank }) => ({ id, name, village, src, score, rank }));
+    return v;
+  }
+
+  mine(b) {
+    if (!Array.isArray(b.list) || b.list.length > 60) throw new Refuse("bad");
+    const all = this.get("state", "waiting") === "revealed" ? this.ranked() : null, by = new Map((all || []).map(e => [e.id, e])), out = [];
+    for (const m of b.list) {
+      if (!m || typeof m.id !== "string" || typeof m.token !== "string") continue;
+      const e = this.sql.exec("SELECT id, name FROM entries WHERE id=? AND token=?", m.id, m.token).toArray()[0];
+      if (e) { const r = by.get(e.id); out.push(r ? { ...e, score: r.score, rank: r.rank } : e); }
+    }
+    return { mine: out, of: this.sql.exec("SELECT COUNT(*) n FROM entries").one().n };
+  }
+
+  async admin(b, req, ip) {
+    const pin = String(this.env.ADMIN_PIN || ""), given = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
+    if (pin.length < 8) throw new Refuse("no_pin", 503);
+    const lock = "pin:" + ip, h = this.hits.get(lock);
+    if (h && h.until > Date.now() && h.n >= 10) throw new Refuse("slow_down", 429);
+    const dig = s => crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)), [x, y] = await Promise.all([dig(pin), dig(given)]);
+    if (!crypto.subtle.timingSafeEqual(x, y)) { this.limit(lock, 1e9, 600000); throw new Refuse("wrong_pin", 401); }
+
+    const states = { open: "open", close: "closed", reveal: "revealed" };
+    if (states[b.do]) {
+      if (b.do === "reveal" && !this.key()) throw new Refuse("no_key", 409);
+      this.set("state", states[b.do]); this.tell(this.view());
+    } else if (b.do === "remove") {
+      if (!this.sql.exec("DELETE FROM entries WHERE id=? RETURNING id", String(b.id)).toArray().length) throw new Refuse("not_found", 404);
+      this.tell(this.view());
+    } else if (b.do === "reset") {
+      if (b.confirm !== "DELETE ALL") throw new Refuse("confirm");
+      this.ctx.storage.transactionSync(() => { this.sql.exec("DELETE FROM entries"); this.sql.exec("DELETE FROM meta"); });
+      this.tell(this.view());
+    } else if (b.do !== "list") throw new Refuse("bad");
+    const all = this.ranked() || this.sql.exec("SELECT id, name, village, src, answers, at FROM entries ORDER BY at").toArray();
+    return json({ ...this.view(), key: !!this.key(), screens: this.ctx.getWebSockets().length, entries: all });
+  }
+
+  screen(req) {
+    if (req.headers.get("upgrade") !== "websocket") throw new Refuse("not_found", 404);
+    if (this.ctx.getWebSockets().length >= MAX_SCREENS) throw new Refuse("full", 503);
+    const pair = new WebSocketPair();
+    this.ctx.acceptWebSocket(pair[1]);
+    pair[1].send(JSON.stringify(this.view()));
+    return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+  tell(v) { const s = JSON.stringify(v); for (const w of this.ctx.getWebSockets()) try { w.send(s); } catch {} }
+  webSocketMessage() {}
+  webSocketClose(w) { try { w.close(); } catch {} }
+}

@@ -1,7 +1,13 @@
-# Allow-list: only the files the website needs are ever committed.
+# Allow-list: only the files the website and its server need are ever committed.
 /*
 !/.gitignore
 !/.nojekyll
 !/README.md
 !/index.html
+!/organiser.html
+!/config.js
 !/qr-v3.js
+!/server/
+/server/*
+!/server/wrangler.jsonc
+!/server/src/

@@ -69,7 +69,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .fields{display:flex;gap:4cqw;font-size:3.4cqw;font-weight:700;margin:2cqw 0 1cqw}
 .fields span{flex:1;border-bottom:.3cqw dotted #555;padding-bottom:.4cqw}
 .fields span.id{flex:0 0 auto;border:0}
-.sheet canvas{width:100%;display:block}
+.sheet img{width:100%;display:block}
 
 /* scan */
 .photo{position:relative;width:min(100%,460px,48vh);margin:10px auto;border-radius:18px;overflow:hidden;background:var(--deep);border:6px solid var(--stone)}
@@ -115,6 +115,14 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
 .chips button{background:var(--stone);color:var(--ink);font-weight:700;border-radius:20px;padding:7px 15px;min-height:42px}
 
+#notice{max-width:760px;margin:4px auto 8px;padding:8px 16px;background:#ffe08a;color:var(--ink);border-radius:14px;text-align:center;font-weight:700;font-size:17px}
+#notice .ghost{background:var(--ink);color:#fff;margin-left:8px}
+#werr{background:#ffd9d2;border-radius:12px;padding:8px 12px;font-weight:700;margin:0 0 12px}
+#late{background:#ffe08a;color:var(--ink);border-radius:14px;padding:8px 16px;font-weight:700;margin:0}
+#mine{text-align:center;font-weight:700;margin:14px 0}
+#mine>span{display:inline-block;background:var(--ivory);color:var(--ink);border-radius:16px;padding:8px 16px;margin:4px;font-size:20px}
+.nums label{font-weight:700;text-align:center}.nums input{display:block;width:150px;margin:4px auto 0;font:inherit;font-size:22px;font-weight:700;text-align:center;border:3px solid var(--stone2);border-radius:14px;padding:6px;background:#fff;color:var(--ink)}
+.online #autofill,.online #sample,.online #tryscan,.online #add,.online #reveal,.online .demo{display:none!important}
 /* leaderboard */
 .villages{list-style:none;margin:14px auto;padding:0;max-width:820px}
 .villages li{display:grid;grid-template-columns:minmax(90px,150px) 1fr;align-items:center;gap:12px;font-weight:700;font-size:20px;margin:8px 0}
@@ -154,7 +162,7 @@ nav .en{display:block;font-size:13px;margin-top:5px}
   @page{margin:8mm}
   body{background:#fff;padding:0}
   body>*:not(main),main>*:not(#paper),#paper>*:not(.sheets),.side{display:none!important}
-  .view{padding:0}.sheets{display:block}.sheet{width:190mm;box-shadow:none;margin:0 auto;break-inside:avoid}.face:first-child{break-after:page}
+  .view{padding:0}.sheets{display:block}.sheet{width:190mm;box-shadow:none;margin:0 auto;break-inside:avoid}.face:not(:last-child){break-after:page}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
@@ -163,6 +171,7 @@ nav .en{display:block;font-size:13px;margin-top:5px}
 <svg class="frieze" id="edge" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
 <header><b>ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</b><button id="mute" aria-label="Sound on or off">🔔</button></header>
 
+<div id="notice" role="status" hidden></div>
 <main>
   <section class="view" id="build">
     <div class="rise" id="wheelbox"></div>
@@ -197,21 +206,8 @@ nav .en{display:block;font-size:13px;margin-top:5px}
       <button class="big" id="tryscan">📷 ଦେଖନ୍ତୁ<span class="en">Watch a paper go in</span></button>
       <button class="big alt" id="print">ପ୍ରିଣ୍ଟ<span class="en">Print both sides</span></button>
     </div>
-    <div class="sheets">
-      <div class="face"><p class="side">ସାମ୍ନା <span class="en">Front</span></p><div class="sheet"><div>
-        <h2>ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</h2>
-        <p>ମା’ ରାମଚଣ୍ଡୀଙ୍କ ପୀଠ · ୩୦.୧୨.୨୦୨୬, ବୁଧବାର · <b>K0042</b></p>
-        <div class="qs" id="qs"></div>
-        <p><b>ପଛ ପଟର ଚକରେ ଉତ୍ତର ରଙ୍ଗ କରନ୍ତୁ।</b> Colour your answers on the wheel, on the back.</p>
-      </div></div></div>
-      <div class="face"><p class="side">ପଛ <span class="en">Back</span></p><div class="sheet"><div>
-        <h2>ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</h2>
-        <div class="fields"><span>ନାମ :</span><span>ଗ୍ରାମ :</span><span class="id">K0042</span></div>
-        <canvas id="card" width="2000" height="2000"></canvas>
-        <p><b>ପ୍ରତି ପ୍ରଶ୍ନ ପାଇଁ ଗୋଟିଏ ଗୋଲ ରଙ୍ଗ କରନ୍ତୁ।</b> Colour one circle for each question.</p>
-        <p>ମଝିରେ ଥିବା QR ସ୍କାନ୍ କରନ୍ତୁ, ତା’ପରେ ଚକର ଫଟୋ ଉଠାନ୍ତୁ। Scan the centre, then photograph the wheel.</p>
-      </div></div></div>
-    </div>
+    <div class="center nums"><label>ପ୍ରଥମ ନମ୍ବର <span class="en">First sheet no.</span><input type="number" id="pfrom" min="1" max="4095" value="1"></label><label>କେତେ? <span class="en">How many (up to 50)</span><input type="number" id="pmany" min="1" max="50" value="1"></label></div>
+    <div class="sheets" id="sheets"></div>
   </section>
 
   <section class="view" id="scan" hidden>
@@ -245,6 +241,7 @@ nav .en{display:block;font-size:13px;margin-top:5px}
       <h1 id="racetitle"></h1>
       <span class="demo">ନମୁନା ସ୍କୋର · demo scores</span>
       <div id="lanes"></div>
+      <div id="mine" hidden></div>
       <div class="center"><button class="big alt" id="back" hidden>ପୁଣି<span class="en">Back to villages</span></button></div>
     </div>
   </section>
@@ -255,11 +252,14 @@ nav .en{display:block;font-size:13px;margin-top:5px}
   <label>ନାମ <span class="en">Name</span><input id="wname" maxlength="40" required></label>
   <label>ଗ୍ରାମ <span class="en">Village</span><input id="wvill" maxlength="40" required></label>
   <div class="chips" id="wchips"></div>
-  <div class="center" style="margin:0"><button class="big">ଚକ ଗଡ଼ାନ୍ତୁ<span class="en">Roll it</span></button><button type="button" class="ghost" id="wcancel">← ପଛକୁ</button></div>
+  <p class="en" style="margin:-8px 0 12px">ଏହି ନାମ ବଡ଼ ସ୍କ୍ରିନରେ ଦେଖାଯିବ। This name will show on the big screen.</p>
+  <p id="werr" role="alert" hidden></p>
+  <div class="center" style="margin:0"><button class="big" id="wgo">ଚକ ଗଡ଼ାନ୍ତୁ<span class="en">Roll it</span></button><button type="button" class="ghost" id="wcancel">← ପଛକୁ</button></div>
 </form></div>
 <div id="roll" hidden>
   <div id="rollwheel"></div>
   <h1 style="margin:0">ଆପଣଙ୍କ ଚକ କୋଣାର୍କରେ ଲାଗିଲା!<br><span class="en">Your wheel is now part of Konark</span></h1>
+  <p id="late" hidden>ଇଣ୍ଟରନେଟ୍ ନାହିଁ। ଏହି ଫୋନରେ ରଖାଗଲା। <span class="en">No internet: saved on this phone, and sent when it is back.</span></p>
   <div class="center" style="margin:4px"><button class="big" id="torath">କୋଣାର୍କ ଦେଖନ୍ତୁ<span class="en">See Konark</span></button><button class="big alt" id="nextpaper" hidden>📄 ପର କାଗଜ<span class="en">Next paper</span></button></div>
 </div>
 <canvas id="petals" hidden></canvas>
@@ -272,10 +272,11 @@ nav .en{display:block;font-size:13px;margin-top:5px}
   <button data-v="board">ବିଜେତା<span class="en">Winners</span></button>
 </nav>
 
+<script src="config.js"></script>
 <script src="qr-v3.js"></script>
 <script>
 "use strict";
-// Private preview. No answer key in this file: marking belongs on the server.
+// No answer key in this file: the server marks the wheels.
 const Q=[
 ["ପୁରୀ ଶ୍ରୀଜଗନ୍ନାଥ ମନ୍ଦିରର ନିର୍ମାଣ କାର୍ଯ୍ୟ କେଉଁ ରାଜା ଆରମ୍ଭ କରିଥିଲେ?","କପିଳେନ୍ଦ୍ରଦେବ","ଅନନ୍ତବର୍ମା ଚୋଡ଼ଗଙ୍ଗଦେବ","ଅନଙ୍ଗଭୀମଦେବ","ଯଯାତି କେଶରୀ"],
 ["ଶ୍ରୀଜଗନ୍ନାଥ ମନ୍ଦିର ଅନ୍ୟ କେଉଁ ନାମରେ ପରିଚିତ?","ବଡ଼ ସହର","ବଡ଼ କ୍ଷେତ୍ର","ବଡ଼ ଦେଉଳ","ବଡ଼ ମନ୍ଦିର"],
@@ -353,7 +354,7 @@ let lock=false;
 // Answering the question on show moves on to the next one. Tapping a letter on another spoke
 // brings that question up with the choice made, so nobody answers something they haven't read.
 function choose(q,a){
-  const here=q===cur&&!$("qpanel").hidden;answers[q]=a;tok(300+q*22);finish(false);go(q);if(!here)return;lock=true;
+  const here=q===cur&&!$("qpanel").hidden;answers[q]=a;store.set("draft",answers);tok(300+q*22);finish(false);go(q);if(!here)return;lock=true;
   setTimeout(()=>{lock=false;const n=answers.findIndex((v,i)=>v==null&&i>cur),m=n<0?answers.indexOf(null):n;
     if(m<0){finish(true);bell()}else go(m)},calm?150:480)}
 $("opts").onclick=e=>{const b=e.target.closest(".opt");if(b&&!lock)choose(cur,+b.dataset.a)};
@@ -422,7 +423,20 @@ function drawCard(x,marks=null,sheet=SHEET){ // marks: array of arrays of colour
   const m=qrMatrix(SITE+"?s="+kid(sheet)),k=6,o=500-m.length*k/2;x.fillStyle=ink;m.forEach((r,j)=>r.forEach((v,i)=>{if(v)x.fillRect(o+i*k,o+j*k,k,k)}));
   if(marks)marks.forEach((row,q)=>row.forEach(a=>{const [bx,by]=bpos(q,a);x.strokeStyle="#23407f";x.lineWidth=6;x.lineCap=x.lineJoin="round";x.beginPath();for(let i=0;i<9;i++){const yy=-15+i*3.8,ww=Math.sqrt(Math.max(0,300-yy*yy))*(.8+Math.random()*.3);x.lineTo(bx+(i%2?ww:-ww),by+yy+Math.random()*2)}x.stroke()}));
 }
-$("print").onclick=()=>window.print();
+/* ---------- printing: every sheet gets its own number, on both sides and in its QR ---------- */
+const TITLE="ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ";
+const qs=Q.map((x,i)=>`<section><b>${od(i+1)}. ${x[0]}</b><ol class="${x.slice(1).every(o=>o.length<9)?"short":""}">${[1,2,3,4].map(a=>`<li data-l="${L[a-1]}">${x[a]}</li>`).join("")}</ol></section>`).join("");
+async function sheets(from,n){
+  const c=document.createElement("canvas");c.width=c.height=1700;const x=c.getContext("2d");x.scale(1.7,1.7);let s="";const urls=[];
+  for(let i=from;i<from+n;i++){drawCard(x,null,i);const u=URL.createObjectURL(await new Promise(r=>c.toBlob(r)));urls.push(u);
+    s+=`<div class="face"><p class="side">ସାମ୍ନା <span class="en">Front</span></p><div class="sheet"><div><h2>${TITLE}</h2><p>ମା’ ରାମଚଣ୍ଡୀଙ୍କ ପୀଠ · ୩୦.୧୨.୨୦୨୬, ବୁଧବାର · <b>${kid(i)}</b></p><div class="qs">${qs}</div><p><b>ପଛ ପଟର ଚକରେ ଉତ୍ତର ରଙ୍ଗ କରନ୍ତୁ।</b> Colour your answers on the wheel, on the back.</p></div></div></div>
+<div class="face"><p class="side">ପଛ <span class="en">Back</span></p><div class="sheet"><div><h2>${TITLE}</h2><div class="fields"><span>ନାମ :</span><span>ଗ୍ରାମ :</span><span class="id">${kid(i)}</span></div><img src="${u}" alt="Answer wheel ${kid(i)}"><p><b>ପ୍ରତି ପ୍ରଶ୍ନ ପାଇଁ ଗୋଟିଏ ଗୋଲ ରଙ୍ଗ କରନ୍ତୁ।</b> Colour one circle for each question.</p><p>ମଝିରେ ଥିବା QR ସ୍କାନ୍ କରନ୍ତୁ, ତା’ପରେ ଚକର ଫଟୋ ଉଠାନ୍ତୁ। Scan the centre, then photograph the wheel.</p></div></div></div>`}
+  const old=[...$("sheets").querySelectorAll("img")].map(i=>i.src);$("sheets").innerHTML=s;old.forEach(u=>URL.revokeObjectURL(u));
+  await Promise.all([...$("sheets").querySelectorAll("img")].map(i=>i.decode()));
+}
+const nums=()=>{const f=Math.min(4095,Math.max(1,$("pfrom").value|0||1)),n=Math.min(50,4096-f,Math.max(1,$("pmany").value|0||1));$("pfrom").value=f;$("pmany").value=n;return [f,n]};
+$("print").onclick=async()=>{const b=$("print");b.disabled=true;const [f,n]=nums();await sheets(f,n);b.disabled=false;window.print();$("pfrom").value=Math.min(4095,f+n);store.set("nextsheet",$("pfrom").value|0);await sheets(f,1)};
+
 
 /* ---------- photo reader ---------- */
 function homog(s,d){const M=[];for(let i=0;i<4;i++){const [x,y]=s[i],[u,v]=d[i];M.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v])}
@@ -496,44 +510,97 @@ $("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)r
   const k=Math.min(1,1300/Math.max(im.naturalWidth,im.naturalHeight)),c=$("shot");c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext("2d",{willReadFrequently:true}).drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);runScan()};
 $("ghostwheel").innerHTML=wheelInner(Array(N).fill(null),{plain:true});
 
-/* ---------- everyone in the game (sample people; nothing is saved yet) ---------- */
+/* ---------- everyone in the game ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"), pick=a=>a[Math.random()*a.length|0];
+const ONLINE=!!API;document.body.classList.toggle("online",ONLINE);
 const VILL=["ରାମପୁର","ଗୋପାଳପୁର","ନୂଆଗାଁ","ବଡ଼ଗାଁ"], NAMES=["ସୁନୀତା","ରମେଶ","ମମତା","ବିକାଶ","ଲକ୍ଷ୍ମୀ","ପ୍ରକାଶ","ସସ୍ମିତା","ଦୀପକ","ଅନିତା","ମନୋଜ","ପୂଜା","ସଞ୍ଜୟ","ଗୀତା","ଅଶୋକ","ରୀନା","କୈଳାସ","ସରିତା","ଜଗଦୀଶ"];
 let phoneId=501, sampleId=601;
-const demoScore=()=>9+Math.floor(Math.random()*14);   // the real score will come from the server
+const demoScore=()=>9+Math.floor(Math.random()*14);   // demo mode only; real scores come from the server
 const sampleP=(name=pick(NAMES))=>({id:kid(sampleId++),name,village:pick(VILL),src:pick(["phone","paper"]),score:demoScore()});
-const people=NAMES.slice(0,9).map(sampleP);
-let pending=null, queue=[];
+const people=ONLINE?[]:NAMES.slice(0,9).map(sampleP);
+let pending=null, queue=[], view=null;
+
+/* ---------- talking to the server ---------- */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("chaka-"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("chaka-"+k,JSON.stringify(v))}catch{}}};
+const uid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const WHY={not_open:"କୁଇଜ୍ ଖୋଲା ନାହିଁ। The quiz isn't open right now.",name_used:"ଏହି ନାମ ଆଗରୁ ଅଛି। ପୂରା ନାମ ଲେଖନ୍ତୁ। This name is already in the game. Please write the full name.",
+  sheet_used:"ଏହି କାଗଜ ଆଗରୁ ଯୋଡ଼ି ହୋଇସାରିଛି। This sheet is already in the game.",bad_name:"ନାମ ଓ ଗ୍ରାମ ଲେଖନ୍ତୁ। Please write a name and village.",full:"ଖେଳ ପୂର୍ଣ୍ଣ। The game is full."};
+const why=c=>WHY[c]||"ଯୋଡ଼ି ହେଲା ନାହିଁ। It could not be added. Ask a volunteer.";
+// {ok} · {error} = the server said no · {later} = no connection, try again
+async function call(path,body){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),r=await fetch(API+"/api/"+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:c.signal}:{signal:c.signal});
+  const d=await r.json();clearTimeout(t);return r.ok?{ok:d}:r.status===429||r.status>=500?{later:true}:{error:d.error}}catch{return {later:true}}}
+const remember=(e,d)=>{store.set("mine",[...store.get("mine",[]).filter(m=>m.id!==d.id),{id:d.id,token:d.token}].slice(-60))};
+let flushing=false;
+async function flush(){if(!ONLINE||flushing)return;flushing=true;
+  for(const e of store.get("outbox",[])){const r=await call("join",e);if(r.later)break;
+    store.set("outbox",store.get("outbox",[]).filter(x=>x.req!==e.req));
+    if(r.ok){remember(e,r.ok);apply(r.ok.view)}else store.set("refused",[...store.get("refused",[]),{name:e.name,why:r.error}])}
+  flushing=false;notice()}
+function notice(){if(!ONLINE)return;const n=store.get("outbox",[]).length,bad=store.get("refused",[]),b=$("notice");let s="";
+  if(bad.length)s=bad.map(x=>`<b>${esc(x.name)}:</b> ${why(x.why)}`).join("<br>")+` <button class="ghost" id="seen">ଠିକ୍ ଅଛି OK</button>`;
+  else if(n)s=`${od(n)}ଟି ଚକ ଇଣ୍ଟରନେଟ୍ ଆସିଲେ ଯିବ। <span class="en">${n} saved on this phone, waiting for internet. Keep this page open.</span>`;
+  else if(view&&view.state==="waiting")s=`କୁଇଜ୍ ଶୀଘ୍ର ଆରମ୍ଭ ହେବ। <span class="en">The quiz opens soon.</span>`;
+  else if(view&&view.state==="closed")s=`କୁଇଜ୍ ସରିଛି। ଫଳ ଶୀଘ୍ର ଆସିବ। <span class="en">The quiz is closed. Results are coming soon.</span>`;
+  else if(view&&view.state==="revealed")s=`ଫଳ ବାହାରିଛି! <span class="en">The results are out: tap ବିଜେତା</span>`;
+  b.hidden=!s;b.innerHTML=s;if($("seen"))$("seen").onclick=()=>{store.set("refused",[]);notice()}}
+let ws=null,wait=2000;
+function connect(){if(!ONLINE||ws||document.hidden)return;ws=new WebSocket(API.replace(/^http/,"ws")+"/api/live");
+  ws.onmessage=e=>{wait=2000;try{apply(JSON.parse(e.data))}catch{}};
+  ws.onclose=()=>{ws=null;setTimeout(connect,wait*(.7+Math.random()*.6));wait=Math.min(60000,wait*1.7)}}
+const open=v=>!$(v).hidden;
+function apply(v){const was=view;view=v;notice();const mine=v.joined&&store.get("mine",[]).some(m=>m.id===v.joined.id);
+  if(open("konark")&&v.joined&&!mine)arrive(v.joined);else if(!working&&!waiting.length&&!queue.length)settleCount();
+  if(was&&was.state!==v.state&&(v.state==="revealed"||was.state==="revealed")){if(open("konark")&&v.state==="revealed")return show("board");if(open("board"))return live()}
+  if(open("board")&&!$("live").hidden)villages()}
+async function showMine(){const l=store.get("mine",[]),b=$("mine");b.hidden=true;if(!ONLINE||!l.length||!view||view.state!=="revealed")return;
+  const r=await call("mine",{list:l});if(!r.ok)return;const m=r.ok.mine.filter(x=>x.rank);if(!m.length)return;b.hidden=false;
+  b.innerHTML=`<h1>ଆପଣଙ୍କ ଚକ <span class="en">Your wheels</span></h1>`+m.map(x=>`<span>${esc(x.name)} <b>${od(x.score)}/୨୪</b> <span class="en">rank ${x.rank} of ${r.ok.of}</span></span>`).join("")}
 
 function who(p){
-  if(people.some(x=>x.id===p.id)){const k=$("ask");k.hidden=false;k.innerHTML=`ଏହି କାଗଜ ଆଗରୁ ଯୋଡ଼ି ହୋଇସାରିଛି। <span class="en">Sheet ${esc(p.id)} is already in the game.</span>`;$("scanbtns").hidden=false;bell();return}
-  pending=p;$("wname").value="";$("wvill").value="";
-  $("wchips").innerHTML=[...new Set(people.map(x=>x.village))].slice(0,6).map(v=>`<button type="button">${esc(v)}</button>`).join("");
+  if(!ONLINE&&people.some(x=>x.id===p.id)){const k=$("ask");k.hidden=false;k.innerHTML=why("sheet_used");$("scanbtns").hidden=false;bell();return}
+  pending={...p,req:uid()};$("wname").value="";$("wvill").value=p.src==="paper"?store.get("village",""):"";$("werr").hidden=true;
+  const names=ONLINE?(view?view.villages.map(x=>x.v):[]):people.map(x=>x.village);
+  $("wchips").innerHTML=[...new Set(names)].slice(0,7).map(v=>`<button type="button">${esc(v)}</button>`).join("");
   $("who").hidden=false;$("wname").focus();
 }
 $("wchips").onclick=e=>{const b=e.target.closest("button");if(b)$("wvill").value=b.textContent};
 $("wcancel").onclick=()=>{$("who").hidden=true;pending=null};
-$("whoform").onsubmit=e=>{e.preventDefault();const name=$("wname").value.trim(),village=$("wvill").value.trim();if(!name||!village||!pending)return;
-  const p={id:pending.id,src:pending.src,name,village,score:demoScore(),me:true},ans=pending.ans;pending=null;people.push(p);queue.push(p);
-  if(p.src==="phone"){phoneId++;answers.fill(null);finish(false);paint();go(0)}
-  $("who").hidden=true;$("nextpaper").hidden=p.src!=="paper";roll(ans)};
+$("whoform").onsubmit=async e=>{e.preventDefault();const name=$("wname").value.trim(),village=$("wvill").value.trim(),q=pending;if(!name||!village||!q||q.busy)return;
+  let p={id:q.id,src:q.src,name,village,score:demoScore()},late=false;
+  if(ONLINE){
+    q.busy=true;$("wgo").disabled=true;$("werr").hidden=true;
+    const entry={req:q.req,src:q.src,sheet:q.src==="paper"?q.id:undefined,name,village,answers:q.ans.map(a=>a==null?"-":L[a]).join("")},r=await call("join",entry);
+    q.busy=false;$("wgo").disabled=false;if(pending!==q)return;
+    if(r.error){$("werr").textContent=why(r.error);$("werr").hidden=false;bell();return}
+    if(r.later){late=true;store.set("outbox",[...store.get("outbox",[]).filter(x=>x.req!==entry.req),entry])}
+    else{p.id=r.ok.id;remember(entry,r.ok);queue.push(p);apply(r.ok.view)}
+    if(q.src==="paper")store.set("village",village);notice();
+  }else{people.push(p);queue.push(p)}
+  pending=null;
+  if(q.src==="phone"){phoneId++;answers.fill(null);store.set("draft",null);finish(false);paint();go(0)}
+  $("who").hidden=true;$("nextpaper").hidden=q.src!=="paper";$("late").hidden=!late;roll(q.ans)};
 $("nextpaper").onclick=()=>{$("roll").hidden=true;show("scan")};
 $("tryscan").onclick=()=>{show("scan");$("sample").click()};
-$("qs").innerHTML=Q.map((x,i)=>`<section><b>${od(i+1)}. ${x[0]}</b><ol class="${x.slice(1).every(o=>o.length<9)?"short":""}">${[1,2,3,4].map(a=>`<li data-l="${L[a-1]}">${x[a]}</li>`).join("")}</ol></section>`).join("");
 
 /* ---------- leaderboard ---------- */
 const mini=`<svg viewBox="-500 -500 1000 1000" aria-hidden="true">${wheelInner([],{plain:true})}</svg>`;
-let raceId=0;
-function live(){
-  raceId++;$("live").hidden=false;$("race").hidden=true;
-  const m={};people.forEach(p=>m[p.village]=(m[p.village]||0)+1);const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,7),max=rows[0][1];
-  $("villages").innerHTML=rows.map(([v,n])=>`<li><span>${esc(v)}</span><div class="rope" data-p="${n/max}"><i style="--p:0"></i>${mini}<b>${od(n)}</b></div></li>`).join("");
+let raceId=0, raced=false;
+function villages(){
+  let rows,last;
+  if(ONLINE){rows=(view?view.villages:[]).map(x=>[x.v,x.n]);last=view?view.recent:[]}
+  else{const m={};people.forEach(p=>m[p.village]=(m[p.village]||0)+1);rows=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,7);last=people.slice(-6).reverse()}
+  const max=rows.length?rows[0][1]:1;
+  $("villages").innerHTML=rows.map(([v,n])=>`<li><span>${esc(v)}</span><div class="rope" data-p="${n/max}"><i style="--p:0"></i>${mini}<b>${od(n)}</b></div></li>`).join("")||`<li style="display:block;text-align:center">ପ୍ରଥମ ଚକ ଆପଣ ଗଢ଼ନ୍ତୁ! <span class="en">Be the first to build a wheel</span></li>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".rope").forEach(r=>{r.firstChild.style.setProperty("--p",r.dataset.p);r.children[1].style.transform=`rotate(${r.dataset.p*540}deg)`})));
-  $("fresh").innerHTML=people.slice(-6).reverse().map(p=>`<span>${p.src==="paper"?"📄":"📱"} ${esc(p.name)}</span>`).join("");
+  $("fresh").innerHTML=last.map(p=>`<span>${p.src==="paper"?"📄":"📱"} ${esc(p.name)}</span>`).join("");
+}
+function live(back){
+  raceId++;$("mine").hidden=true;if(ONLINE&&back!==true&&view&&view.state==="revealed"&&view.top&&view.top.length)return reveal();
+  $("live").hidden=false;$("race").hidden=true;villages();
 }
 const ranked=l=>l.map(p=>({...p,rank:1+l.filter(o=>o.score>p.score).length})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
 function reveal(){
-  const id=++raceId,top=ranked(people).slice(0,8),max=top[0].score,order=top.slice().sort(()=>Math.random()-.5);
+  const id=++raceId,top=ONLINE?view.top:ranked(people).slice(0,8),max=top[0].score,order=top.slice().sort(()=>Math.random()-.5);
   $("live").hidden=true;$("race").hidden=false;$("back").hidden=true;scrollTo(0,0);
   $("racetitle").innerHTML=`ଚକ ଦୌଡ଼! <span class="en">The wheel race</span>`;
   $("lanes").innerHTML=order.map(p=>`<div class="lane" data-id="${esc(p.id)}"><div class="rk"></div><div><div class="nm">${esc(p.name)}<small>${esc(p.village)} ${p.src==="paper"?"📄":"📱"}</small></div><div class="track"><div class="rw">${mini}</div></div></div><div class="sc">୦</div></div>`).join("");
@@ -551,9 +618,9 @@ function crown(top,el){
   top.forEach(p=>{const e=el.get(p.id);e.classList.remove("stopped");e.classList.add("r"+p.rank);e.querySelector(".rk").textContent=p.rank===1?"👑":od(p.rank);box.append(e)});
   if(!calm)el.forEach((e,k)=>{const d=was.get(k)-e.getBoundingClientRect().top;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:900,easing:"cubic-bezier(.3,1.3,.5,1)"})});
   $("racetitle").innerHTML=`👑 ${top.filter(p=>p.rank===1).map(p=>esc(p.name)).join(" · ")} <span class="en">wins!</span>`;
-  $("back").hidden=false;conch(0);[0,.3,.45,.75,1.05,1.2,1.5].forEach(drum);petals();
+  $("back").hidden=false;showMine();conch(0);[0,.3,.45,.75,1.05,1.2,1.5].forEach(drum);petals();
 }
-$("reveal").onclick=reveal;$("back").onclick=live;
+$("reveal").onclick=reveal;$("back").onclick=()=>live(true);
 
 /* ---------- Konark (shared screen: never shows anybody's answers) ---------- */
 const SIDE=12, SLOT=i=>140+i*83.6;   // Konark has 24 wheels: 12 on each side of the temple
@@ -573,7 +640,8 @@ const slots=[...document.querySelectorAll(".slot")];
 function place(){const on=count-side*SIDE;slots.forEach((g,i)=>g.setAttribute("visibility",i<on?"visible":"hidden"));
   $("sun").style.transform=`translateY(${330-(count?((count-1)%24+1)/24:0)*230}px)`;$("count").textContent=od(count);
   $("men").style.transform=`translateX(${SLOT(Math.min(SIDE-1,Math.max(0,on)))}px)`}
-side=Math.max(0,Math.ceil(count/SIDE)-1);
+const settle=()=>{side=Math.max(0,Math.ceil(count/SIDE)-1);place()};settle();
+function settleCount(n=0){if(ONLINE&&view){count=Math.max(0,view.count-n);settle()}}
 function arrive(p){waiting.push(p);work()}
 function work(){if(working||!waiting.length)return;working=true;const p=waiting.shift(),D=calm?1:waiting.length>2?320:1100;
   if(count>=(side+1)*SIDE){side++;place()}
@@ -585,15 +653,18 @@ function work(){if(working||!waiting.length)return;working=true;const p=waiting.
     count++;const on=count-side*SIDE;slots[on-1].setAttribute("visibility","visible");g.remove();$("count").textContent=od(count);
     $("men").classList.remove("hit");void $("men").getBoundingClientRect();$("men").classList.add("hit");[0,.2,.4].forEach(chisel);
     if(on===SIDE){conch(.5);petals()}
-    setTimeout(()=>{t.remove();if(on<SIDE)place();else $("sun").style.transform=`translateY(${330-((count-1)%24+1)/24*230}px)`;working=false;work()},calm?1:waiting.length>2?150:750)})(t0)}
+    setTimeout(()=>{t.remove();if(on<SIDE)place();else $("sun").style.transform=`translateY(${330-((count-1)%24+1)/24*230}px)`;working=false;if(waiting.length)work();else if(ONLINE&&view&&count!==view.count)settleCount()},calm?1:waiting.length>2?150:750)})(t0)}
 $("add").onclick=()=>{const p=sampleP();people.push(p);arrive(p)};
 
 /* ---------- views ---------- */
-function show(v){for(const s of ["build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;if(v==="board")live();else raceId++;if(v==="konark"){place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(null,"","#"+v)}
+function show(v){for(const s of ["build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;if(v==="board")live();else raceId++;if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(null,"","#"+v)}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
-const card=()=>{const x=$("card").getContext("2d");x.setTransform(2,0,0,2,0,0);drawCard(x)};
+const card=()=>sheets(1,1);
+$("pfrom").value=store.get("nextsheet",1); // never print the same number twice from this browser
+{const d=store.get("draft",null);if(Array.isArray(d)&&d.length===N)answers=d.map(a=>[0,1,2,3].includes(a)?a:null)}
 paint();go(0);place();card();document.fonts&&document.fonts.load('800 27px "Baloo Bhaina 2"',"୧").then(card,()=>{});
 const h=location.hash.slice(1);show(["build","paper","scan","konark","board"].includes(h)?h:new URLSearchParams(location.search).has("s")?"scan":"build");
+if(ONLINE){call("state").then(r=>{if(r.ok&&!view)apply(r.ok)});connect();flush();setInterval(()=>{if(store.get("outbox",[]).length)flush()},20000);addEventListener("online",()=>{wait=2000;connect();flush()});document.addEventListener("visibilitychange",()=>{if(!document.hidden){connect();flush()}})}
 </script>
 </body>
 </html>

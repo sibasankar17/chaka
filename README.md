@@ -9,7 +9,12 @@ Made for the ବଢ଼େଇକୁଳ ସୂତାରବଂଶ family gathering,
 - **Paper:** print both sides, colour one circle per question, photograph the wheel.
 - **Konark:** every wheel is set into the Sun Temple.
 
-Preview version: names and scores are samples, and nothing is saved or sent anywhere.
 Photos are read inside the browser and never leave the phone.
 
-Plain HTML and JavaScript with no build step. GitHub Pages serves the `main` branch as it is.
+## How it fits together
+
+- The website is plain HTML and JavaScript. GitHub Pages serves the `main` branch as it is.
+- `server/` is a small Cloudflare Worker that saves wheels, marks them and updates every screen.
+- `config.js` holds the server's address. While it is empty the site runs as a demo: sample people, nothing saved.
+- `organiser.html` opens and closes the quiz, reveals the winners and removes wrong entries. It needs the PIN.
+- The answers and the PIN are secrets in Cloudflare (`ANSWER_KEY`, `ADMIN_PIN`). They are never in this repository.
