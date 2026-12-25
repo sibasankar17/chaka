@@ -1,5 +1,6 @@
 // Whoever talks to the server in these tests: over the socket, or by plain requests with the same content.
 import { ORIGIN, PORT, http, wait } from "./box";
+import { codeAt, secretOf, stepAt } from "../../server/src/totp";
 import type { Desk, Joined, JoinReply, MineReply, Push, Reply, View } from "../../engine/protocol";
 
 /** Everything the server has said to anybody, to look for what must never be in it. Kept in memory only. */
@@ -58,14 +59,23 @@ export class Post implements Line {
   close() {}
 }
 
+let last = 0;
+/** A code that has not been used yet. The server takes one step before and after the present one; after that this waits for the next. */
+export async function freshCode(secret: string) {
+  last = Math.max(last + 1, stepAt(Date.now()) - 1); while (last > stepAt(Date.now()) + 1) await wait(500); return codeAt(secretOf(secret)!, last);
+}
+const passes = new Map<string, string>();
 /** The organiser: knows what the page shows, and says so with every button, as the page does. */
 export class Organiser {
   pass = ""; desk!: Desk;
-  constructor(readonly line: Line, private readonly pin: string) {}
+  constructor(readonly line: Line, private readonly secret: string) {}
   get seen() { return { round: this.desk.round, state: this.desk.state, spins: this.desk.spins.length }; }
+  /** "login" always makes a new pass with a code; any other command without a pass takes the last one that was made with this secret. */
   async say(what: string, data: object = {}, seen: object = this.desk ? this.seen : {}): Promise<Said> {
-    const r = await this.line.ask(what, { pass: this.pass || this.pin, seen, ...data });
-    if (r.ok?.entries) this.desk = r.ok; if (r.ok?.pass) this.pass = r.ok.pass; return r;
+    if (what === "login") data = { code: await freshCode(this.secret), ...data };
+    else if (!this.pass) { this.pass = passes.get(this.secret) ?? ""; if (!this.pass || (await this.line.ask("desk", { pass: this.pass })).error) await this.do("login"); }
+    const r = await this.line.ask(what, { pass: this.pass, seen, ...data });
+    if (r.ok?.entries) this.desk = r.ok; if (r.ok?.pass) passes.set(this.secret, this.pass = r.ok.pass); return r;
   }
   /** Must work. */
   async do(what: string, data: object = {}) { const r = await this.say(what, data); if (r.error) throw new Error(`${what}: ${word(r)}`); return this.desk; }

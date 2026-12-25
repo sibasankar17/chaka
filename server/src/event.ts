@@ -45,7 +45,7 @@ export class EventServer extends DurableObject<Env> {
     super(ctx, env);
     const shelf = new SqlShelf(ctx.storage, whoKey), { entries, meta } = shelf.load();
     this.party = new Party(shelf, entries, meta, { choices: quiz.choices, groups: quiz.groups, places: quiz.places, key: () => this.key(), token: () => hex(16), random });
-    this.door = new Door(String(env.ADMIN_PIN || ""), this.party);
+    this.door = new Door(String(env.ADMIN_TOTP || ""), this.party);
     this.firsts = new Map(Object.entries(JSON.parse(meta.get("firsts") || "{}") as Record<string, string>));
     this.stats = this.counted();
   }
@@ -64,7 +64,7 @@ export class EventServer extends DurableObject<Env> {
       const text = await req.text(); if (text.length > MESSAGE) throw new Refuse("too_big", 413);
       let body: unknown; try { body = JSON.parse(text); } catch { throw new Refuse("bad"); }
       if (!old) { const told = await this.inLine(() => this.all(body, { ip })); return json([{ view: this.view() }, ...told] satisfies Push[]); }
-      // version 1: one address for each thing, and the PIN or pass in the header
+      // version 1: one address for each thing, and the pass (or the code) in the header
       if (!body || typeof body !== "object") throw new Refuse("bad");
       const b = body as Data, pass = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
       if (old === "join" && b.src !== "phone") throw new Refuse("bad");
@@ -106,14 +106,14 @@ export class EventServer extends DurableObject<Env> {
   /* ---------- the organiser ---------- */
   /** `careful`: the command says what its page showed, and is refused if that is no longer so. */
   private async organise(what: string, d: Data, { ip, seat }: Caller, careful = false) {
-    const now = Date.now(), p = this.party, mark = await this.door.check(String(d.pass ?? ""), ip, now); let pass: string | undefined;
+    const now = Date.now(), p = this.party, mark = what === "login" ? "" : await this.door.check(String(d.pass ?? ""), now); let pass: string | undefined;
     if (!(DOOR as readonly string[]).includes(what) && careful) {
       const seen = (d.seen && typeof d.seen === "object" ? d.seen : {}) as Partial<Seen>;
       p.expect(STEERS.has(what) ? { state: seen.state ?? "none" as Seen["state"], spins: seen.spins ?? -1, round: seen.round } : { round: seen.round });
     }
     switch (what) {
       case "desk": break;
-      case "login": pass = await this.door.signIn(now); break;
+      case "login": pass = await this.door.signIn(String(d.code ?? d.pass ?? ""), ip, now); break;
       case "logout": this.door.signOut(mark, !!d.all, now); for (const w of d.all ? this.desks() : seat ? [seat] : []) this.sit(w, { desk: false }); return { bye: true };
       case "open": p.open(); break;
       case "close": p.close(); break;
@@ -189,7 +189,7 @@ export class EventServer extends DurableObject<Env> {
     this.ctx.acceptWebSocket(server, [tag]);
     server.serializeAttachment({ ip, lamps: 0, sent: 0, runs: 0 } satisfies Seat);
     if (tag !== "desk") { const v = this.shown ? { ...this.shown, now: Date.now() } : this.view(); send(server, JSON.stringify(tag === "v2" ? { view: v } : oldView(v))); this.later("desk"); }
-    else if (open) void this.inLine(async () => { const pass = await this.door.letIn(Date.now()); this.sit(server, { desk: true }); send(server, JSON.stringify({ desk: { ...this.desk(), pass } } satisfies Push)); });
+    else if (open) void this.inLine(async () => { const pass = await this.door.open(Date.now()); this.sit(server, { desk: true }); send(server, JSON.stringify({ desk: { ...this.desk(), pass } } satisfies Push)); });
     return new Response(null, { status: 101, webSocket: client });
   }
   private phones() { return this.ctx.getWebSockets().filter(w => !this.ctx.getTags(w).includes("desk")); }

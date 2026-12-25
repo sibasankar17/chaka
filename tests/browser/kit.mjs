@@ -7,8 +7,8 @@ export const DIR = process.env.RUN_DIR; if (!DIR) { console.error("RUN_DIR is mi
 export const PORT = { dev: 5173, rivers: 5174, app: 8080, v1: 8081, hooks: 8082, server: 8787, v1server: 8788 };
 export const at = port => `http://localhost:${port}`;
 export const Z = ms => new Promise(r => setTimeout(r, ms));
-/** The test server's made-up key and PIN. Never printed. */
-export const secrets = () => { const s = readFileSync("/srv/quiz/worker/.dev.vars", "utf8"); return { pin: s.match(/ADMIN_PIN="?([^"\n]+)/)[1], key: s.match(/ANSWER_KEY="?([A-D]+)/)[1] }; };
+/** The test server's made-up key and authenticator secret. Never printed. */
+export const secrets = () => { const s = readFileSync("/srv/quiz/worker/.dev.vars", "utf8"); return { totp: s.match(/ADMIN_TOTP="?([A-Z2-7]+)/)[1], key: s.match(/ANSWER_KEY="?([A-D]+)/)[1] }; };
 
 /** How long a step may wait for something that should already be there. A story or a race that really takes longer names its own `timeout`. */
 const WAIT = 4000;

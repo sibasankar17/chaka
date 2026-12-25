@@ -1,6 +1,6 @@
 {
   // Cloudflare Worker for the Konark quiz. In Cloudflare, set the root directory to "quizzes/konark".
-  // Two secrets are added in the dashboard, never here: ANSWER_KEY and ADMIN_PIN.
+  // Two secrets are added in the dashboard, never here: ANSWER_KEY and ADMIN_TOTP (npm run quiz -- totp).
   "name": "chaka",
   "main": "server.ts",
   "compatibility_date": "2026-12-01",

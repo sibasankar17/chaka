@@ -11,7 +11,7 @@ export interface Shelf {
   /** All or nothing. */
   rename(list: readonly Entry[]): void;
   remove(id: string): void;
-  /** Forget every entry, and every setting except the villages and who is signed in. */
+  /** Forget every entry, and every setting that is not in KEPT. */
   clear(): void;
   set(k: string, v: string | null): void;
 }
@@ -24,7 +24,8 @@ export interface Setup {
 }
 export class Refuse extends Error { constructor(readonly code: string, readonly status = 400) { super(code); } }
 
-const KEPT = new Set(["places", "passes"]);
+/** Settings that outlive a round: the villages, and all that belongs to signing in. */
+export const KEPT: readonly string[] = ["places", "passes", "step", "wrong"];
 
 export class Party {
   private readonly byId = new Map<string, Entry>();
@@ -92,7 +93,7 @@ export class Party {
   stopCountdown() { this.set("start", null); }
   reset() {
     this.shelf.clear();
-    for (const k of [...this.meta.keys()]) if (!KEPT.has(k)) this.meta.delete(k);
+    for (const k of [...this.meta.keys()]) if (!KEPT.includes(k)) this.meta.delete(k);
     this.order = []; this.late.clear(); this.byId.clear(); this.byReq.clear(); this.byWho.clear(); this.changed();
     this.set("round", this.o.token());
   }

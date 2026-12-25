@@ -8,8 +8,9 @@ import { Link } from "../services/link.svelte";
 
 const PASS = quiz.storage + "organiser", ARMED = 5000, WITHOUT_SOCKET = 5000, SILENCE = 30000, SHOWN = 6000;
 const SAY: Record<string, string> = {
-  wrong_pin: "That PIN is not right.", signed_out: "Please enter the PIN again.", slow_down: "Too many tries. Wait 10 minutes.",
-  no_pin: "ADMIN_PIN is missing in Cloudflare, or shorter than 8 characters.", bad_time: "That time has already passed, or is too far away.",
+  wrong_code: "That code is not right, or it is an old one. Each code works only once: wait for the next one in the app.", signed_out: "Please sign in again.",
+  slow_down: "Too many wrong codes. Wait up to an hour. Whoever is signed in stays signed in.",
+  no_secret: "ADMIN_TOTP is missing in Cloudflare, or is not a proper setup key. Make one with: npm run quiz -- totp", bad_time: "That time has already passed, or is too far away.",
   cannot_count: "The countdown works only before the quiz opens.", not_closed: "Close the quiz first.",
   stale: "Something has changed in the meantime, so nothing was done. Look again, then tap once more.",
   already_spun: "The page was out of date. Look again, then try once more.", enough: "That was the last spin.", empty: "There is nothing to spin for yet.",
@@ -37,7 +38,7 @@ class Line {
 
   start() {
     if (!SERVER) return;
-    // a server in development sends a pass with its first news, so nobody has to type a PIN there
+    // a server in development sends a pass with its first news, so nobody has to type a code there
     this.link.start({ view: () => {}, note: () => {}, opened: () => void this.look(), desk: news => { const { pass, ...d } = news as Desk; if (pass) this.keep(pass); this.take(d, true); } });
     // news comes over the socket; only a phone that has none asks for it. A long silence can mean that nothing happens, that the
     // line is dead, or that somebody signed out everywhere: then it asks too
@@ -63,8 +64,8 @@ class Line {
   }
   /** Looks how things stand, without disturbing a message or a button. */
   look() { return this.pass ? this.send("desk", {}, true) : Promise.resolve(false); }
-  private async send(what: Do, more: object, quiet = false, pin?: string): Promise<boolean> {
-    if (!quiet) this.say(""); const used = pin ?? this.pass;
+  private async send(what: Do, more: object, quiet = false): Promise<boolean> {
+    if (!quiet) this.say(""); const used = this.pass;
     const r = await this.link.ask<Desk & { bye?: true }>(what, { ...more, pass: used });
     if (r.ok) {
       const { pass, bye, ...d } = r.ok; if (bye) return true;
@@ -80,9 +81,9 @@ class Line {
   }
   act(what: Do, more: object = {}, seen = this.seen) { return this.send(what, { ...more, seen }); }
 
-  async signIn(pin: string) {
+  async signIn(code: string) {
     if (!SERVER) { this.say("The quiz server is not connected yet."); return false; }
-    return this.send("login", {}, false, pin);
+    return this.send("login", { code });
   }
   /** This browser forgets its pass even if the server cannot be told. */
   async signOut() { await this.send("logout", {}); this.leave(); this.say("Signed out."); }

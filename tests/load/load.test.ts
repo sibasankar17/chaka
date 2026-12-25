@@ -55,7 +55,7 @@ class Player {
 
 beforeAll(() => box.start()); afterAll(() => box.end());
 it(`${N} phones`, async () => {
-  const o = new Organiser(new Post("10.3.0.1"), secrets().pin); await o.do("login"); await o.fresh(); const start = await count(), T0 = Date.now(), all = Array.from({ length: N }, (_, i) => new Player(i));
+  const o = new Organiser(new Post("10.3.0.1"), secrets().totp); await o.do("login"); await o.fresh(); const start = await count(), T0 = Date.now(), all = Array.from({ length: N }, (_, i) => new Player(i));
   say(`all ${N} connect at once: ${stat(await Promise.all(all.map(p => p.connect())))}; tried again ${all.reduce((s, p) => s + p.again, 0)} times`);
   for (const p of all) p.greet(); for (let i = 0; i < 60 && !all.every(p => p.view!.lobby?.n === N); i++) await wait(500); expect(all.every(p => p.view!.lobby?.n === N)).toBe(true); say(`lobby: every phone sees ${N} lamps`);
   const at = Date.now() + 8000; await o.do("desk"); await o.do("countdown", { at }); await wait(at - Date.now()); for (let i = 0; i < 60 && !all.every(p => p.opened); i++) await wait(250); expect(all.every(p => p.opened >= at)).toBe(true); say(`start by itself: ${stat(all.map(p => p.opened - at))} after zero`);

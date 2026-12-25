@@ -8,8 +8,8 @@ import { request } from "node:http";
 export const PORT = 8791, ORIGIN = "http://localhost:5173";
 const APP = process.cwd(), DEV = 1000, UNIT = `quiz-test-${PORT}`, KONARK = join(APP, "quizzes/konark"), VARS = "/srv/quiz/worker/.dev.vars", FIRST = "/srv/quiz/v1/server";
 export const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
-/** The container's made-up key and PIN. Never print them. */
-export const secrets = () => { const s = readFileSync(VARS, "utf8"); return { pin: s.match(/ADMIN_PIN="?([^"\n]+)/)![1], key: s.match(/ANSWER_KEY="?([A-D]+)/)![1] }; };
+/** The container's made-up key and authenticator secret; `pin` is that of the server of version 1. Never print them. */
+export const secrets = () => { const s = readFileSync(VARS, "utf8"); return { pin: readFileSync(join(FIRST, ".dev.vars"), "utf8").match(/ADMIN_PIN="?([^"\n]+)/)![1], totp: s.match(/ADMIN_TOTP="?([A-Z2-7]+)/)![1], key: s.match(/ANSWER_KEY="?([A-D]+)/)![1] }; };
 
 export class Box {
   private readonly dir = mkdtempSync("/tmp/quiz-server-"); readonly state = join(this.dir, "state/v3/do/chaka-Game");
@@ -26,7 +26,7 @@ export class Box {
     const dir = first ? join(this.dir, "v1") : this.dir;
     if (first && !existsSync(dir)) { mkdirSync(dir); chownSync(dir, DEV, DEV); for (const f of ["wrangler.jsonc", "src"]) symlinkSync(join(FIRST, f), join(dir, f)); }
     const file = join(dir, ".dev.vars"); rmSync(file, { force: true });
-    if (vars) { writeFileSync(file, Object.entries({ ...vars, ORIGINS: ORIGIN }).map(([k, v]) => `${k}=${v}\n`).join("")); chmodSync(file, 0o600); chownSync(file, DEV, DEV); } else symlinkSync(VARS, file);
+    if (vars) { writeFileSync(file, Object.entries({ ...vars, ORIGINS: ORIGIN }).map(([k, v]) => `${k}=${v}\n`).join("")); chmodSync(file, 0o600); chownSync(file, DEV, DEV); } else symlinkSync(first ? join(FIRST, ".dev.vars") : VARS, file);
     this.stop();                                             // one that a stopped run has left behind
     execFileSync("systemd-run", ["-q", "--collect", "-p", "MemoryMax=1500M", "-p", "RuntimeMaxSec=1500", `--unit=${UNIT}`, `--uid=${DEV}`, `--gid=${DEV}`, `--working-directory=${dir}`, "--setenv=HOME=/home/dev", "--setenv=CI=1", "--setenv=WRANGLER_SEND_METRICS=false", "--setenv=X_LOCAL_OBSERVABILITY=false", `--setenv=PATH=${process.env.PATH}`,
       join(APP, "node_modules/.bin/wrangler"), "dev", "--config", "wrangler.jsonc", "--local", "--ip", "0.0.0.0", "--port", String(PORT), "--inspector-port", "9291", "--persist-to", join(this.dir, "state"), "--show-interactive-dev-session=false"]);

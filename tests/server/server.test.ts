@@ -1,14 +1,16 @@
 // The server as it really runs, over the socket and by plain requests. Rules by their number in the spec.
+import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { Box, ORIGIN, http, secrets, wait } from "./box";
-import { Organiser, Phone, Post, hangUp, heard, own, post, wheel, word, type Line } from "./phone";
+import { Organiser, Phone, Post, freshCode, hangUp, heard, own, post, wheel, word, type Line } from "./phone";
+import { newSecret } from "../../tools/totp";
 import { DOOR, PLAYER, STEERING, CARE } from "../../engine/protocol";
 
-const { pin, key } = secrets(), box = new Box(), AAA = "A".repeat(24), has = (o: unknown, secret: string) => JSON.stringify(o).includes(secret);   // never shows the secret itself
-const organiser = async (line: Line = new Post()) => { const o = new Organiser(line, pin); await o.do("desk"); return o; };
+const { totp, key } = secrets(), box = new Box(), AAA = "A".repeat(24), has = (o: unknown, secret: string) => JSON.stringify(o).includes(secret);   // never shows the secret itself
+const organiser = async (line: Line = new Post()) => { const o = new Organiser(line, totp); await o.do("desk"); return o; };
 const ways: [string, () => Promise<Line>][] = [["socket", () => Phone.call()], ["POST", async () => new Post()]];
 /** The object goes to sleep by itself after ten seconds without a message; its sockets stay open. */
 const sleep = () => wait(12500);
@@ -20,13 +22,13 @@ beforeAll(() => box.start());
 afterEach(() => { hangUp(); });
 afterAll(() => {
   const log = box.log(); box.end();
-  expect(heard.length).toBeGreaterThan(1000); expect(heard.some(t => t.includes(pin))).toBe(false); expect(log.includes(pin) || log.includes(key)).toBe(false);
+  expect(heard.length).toBeGreaterThan(1000); expect(heard.some(t => t.includes(totp))).toBe(false); expect(log.includes(totp) || log.includes(key)).toBe(false);
 });
 
 describe.each(ways)("every command over %s", (way, call) => {
   it("a whole event: ORG-1 ORG-4 ORG-5 ORG-6 ORG-7 EVT-1 EVT-4 EVT-7 KEY-2 CMD-4", async () => {
     const used = new Set<string>(), line = await call(), ask = (what: string, d?: unknown) => { used.add(what); return line.ask(what, d); };
-    const o = new Organiser({ way, view: line.view, ask, close() {} }, pin), screen = await Phone.call();
+    const o = new Organiser({ way, view: line.view, ask, close() {} }, totp), screen = await Phone.call();
     await o.do("login"); expect(o.pass).toMatch(/^s:[0-9a-f]{64}$/); await o.fresh();
     expect(o.desk).toMatchObject({ state: "waiting", key: true, count: 0, entries: [], spins: [] }); expect(o.desk.screens).toBeGreaterThan(0);
     // places, note
@@ -126,7 +128,7 @@ describe("the one address", () => {
     expect(p.got).toHaveLength(1); expect(Object.keys(p.got[0].patch).sort()).toEqual(["count", "now", "recent", "villages"]);
     // thirty wheels in the same moment are told of together, the last twelve by name: a thousand phones could not take one message for each
     p.got.length = p.joined.length = 0; await Promise.all(Array.from({ length: 30 }, () => post([{ id: 1, do: "join", data: wheel(o.desk.round) }]))); await p.until(() => p.view.count === 31); expect(p.got.length).toBeLessThanOrEqual(3); expect(p.joined.length).toBeGreaterThanOrEqual(12); expect(new Set(p.joined.map(j => j.id)).size).toBe(p.joined.length);
-    const s = new Organiser(page, pin); await s.do("login"); page.got.length = 0; await post([{ id: 1, do: "join", data: wheel(o.desk.round) }]); await page.until(() => page.desk?.count === 32, 5000);
+    const s = new Organiser(page, totp); await s.do("login"); page.got.length = 0; await post([{ id: 1, do: "join", data: wheel(o.desk.round) }]); await page.until(() => page.desk?.count === 32, 5000);
     for (let i = 0; i < 5; i++) await post([{ id: 1, do: "join", data: wheel(o.desk.round) }]); await page.until(() => page.desk?.count === 37, 6000); expect(page.got.length).toBeLessThanOrEqual(3);
     await s.do("logout"); page.got.length = 0; await post([{ id: 1, do: "join", data: wheel(o.desk.round) }]); await wait(5000); expect(page.got).toEqual([]);
   });
@@ -143,7 +145,7 @@ describe("wheels", () => {
     // the same wheel with a corrected name
     const y = wheel(o.desk.round, AAA, { name: "twin", village: "puri" }); expect(word(await p.ask("join", y))).toBe("name_used 409"); expect(word(await p.ask("join", { ...y, name: "Twin two" }))).toBe("ok");
     // a double tap on the Sun wheel
-    await o.do("desk"); await o.do("close"); const seen = o.seen, tap = () => o.line.ask("spin", { pass: pin, seen, n: 0 }), taps = await Promise.all([tap(), tap(), tap()]); expect(taps.map(word).sort()).toEqual(["ok", "stale 409", "stale 409"]); await o.do("desk"); expect(o.desk.spins).toHaveLength(1);
+    await o.do("desk"); await o.do("close"); const seen = o.seen, tap = () => o.line.ask("spin", { pass: o.pass, seen, n: 0 }), taps = await Promise.all([tap(), tap(), tap()]); expect(taps.map(word).sort()).toEqual(["ok", "stale 409", "stale 409"]); await o.do("desk"); expect(o.desk.spins).toHaveLength(1);
   });
   it("the reply was lost: the phone asks again and learns what became of its wheel, LATE-6", async () => {
     const o = await organiser(); await o.fresh(true); const w = wheel(o.desk.round), p = await Phone.call();
@@ -179,7 +181,7 @@ describe("wheels", () => {
 
 describe("the key", () => {
   it("before the reveal nobody gets it, whatever they send: KEY-2 KEY-4", async () => {
-    const o = await organiser(), page = await Phone.call("/api?desk"), p = await Phone.call(), old = await Phone.call("/api/live"); await new Organiser(page, pin).do("login"); await o.fresh(true); const from = heard.length;
+    const o = await organiser(), page = await Phone.call("/api?desk"), p = await Phone.call(), old = await Phone.call("/api/live"); await new Organiser(page, totp).do("login"); await o.fresh(true); const from = heard.length;
     const a = await p.ask("join", wheel(o.desk.round, AAA)), look = async () => { const r = [await p.ask("mine", own(a.ok)), (await post([{ id: 1, do: "mine", data: own(a.ok) }])).body[1], { ok: (await post(own(a.ok), undefined, "/api/mine")).body }]; for (const x of r) { expect(Object.keys(x.ok).sort()).toEqual(["mine", "of"]); expect(Object.keys(x.ok.mine[0]).sort()).toEqual(["id", "name", "place"]); } };
     await look(); await o.do("desk"); await o.do("close"); await look(); await o.spin(); await look(); await wait(4500); await o.do("reveal"); await p.until(() => p.view.top); await old.until(() => old.view.top); await wait(4500);
     expect(heard.slice(from).some(t => t.includes(key))).toBe(false); expect(old.got.length).toBeGreaterThan(3);
@@ -188,33 +190,37 @@ describe("the key", () => {
     expect((await p.ask("mine", own(a.ok))).ok.key === key).toBe(true); await o.do("close"); await look();          // closed again for a tie: hidden again
   });
   it("without a key, or with one of the wrong length, everything works and right answers earn nothing: PTS-3", async () => {
-    const made = "not the pin " + Math.random(); for (const more of [{}, { ANSWER_KEY: "ABC" }] as Record<string, string>[]) {
-      await box.restart(false, { ADMIN_PIN: made, ...more }); const o = new Organiser(new Post(), made); await o.fresh(true); expect(o.desk.key).toBe(false); const p = await Phone.call(), a = await p.ask("join", wheel(o.desk.round)); await o.do("desk"); await o.do("close"); await o.do("reveal");
+    const made = newSecret(); for (const more of [{}, { ANSWER_KEY: "ABC" }] as Record<string, string>[]) {
+      await box.restart(false, { ADMIN_TOTP: made, ...more }); const o = new Organiser(new Post(), made); await o.fresh(true); expect(o.desk.key).toBe(false); const p = await Phone.call(), a = await p.ask("join", wheel(o.desk.round)); await o.do("desk"); await o.do("close"); await o.do("reveal");
       const m = (await p.ask("mine", own(a.ok))).ok; expect("key" in m).toBe(false); expect(m.mine[0]).toMatchObject({ right: 0, score: 30, own: 6 }); }
   });
-  it("no_pin without a long enough PIN; a new PIN ends every pass: ORG-1", async () => {
-    const made = "another one " + Math.random(); await box.restart(false, { ADMIN_PIN: made }); const o = new Organiser(new Post(), made); await o.do("login");
-    for (const vars of [{}, { ADMIN_PIN: "1234567" }] as Record<string, string>[]) { await box.restart(false, vars); for (const line of [new Post(), await Phone.call()]) expect(word(await line.ask("desk", { pass: "1234567" }))).toBe("no_pin 503"); }
+  it("no_secret without a proper secret; a new one ends every pass: ORG-1", async () => {
+    const made = newSecret(); await box.restart(false, { ADMIN_TOTP: made }); const o = new Organiser(new Post(), made); await o.do("login");
+    for (const vars of [{}, { ADMIN_TOTP: made.slice(0, 16) }, { ADMIN_TOTP: made.slice(1) + "1" }] as Record<string, string>[]) { await box.restart(false, vars); for (const line of [new Post(), await Phone.call()]) for (const [what, data] of [["login", { code: "000000" }], ["login", {}], ["desk", { pass: o.pass }]] as const) expect(word(await line.ask(what, data))).toBe("no_secret 503"); }
     await box.restart(); expect(word(await o.say("desk"))).toBe("signed_out 401");
   });
 });
 
 describe("the organiser's door", () => {
   it("ten passes at most, for 14 days; one or all can be signed out: ORG-1", async () => {
-    const o = await organiser(), pass = async () => { const x = new Organiser(new Post(), pin); await x.do("login"); return x; }, first = await pass(), all = []; for (let i = 0; i < 10; i++) all.push(await pass());
+    // eleven codes would take minutes, so ten passes are put into the database, and one is made with a code
+    await box.restart(); const mark = (pass: string) => createHash("sha256").update(pass + "|" + totp).digest("hex"), all = Array.from({ length: 10 }, () => { const x = new Organiser(new Post(), totp); x.pass = "s:" + randomBytes(32).toString("hex"); return x; }), first = all.shift()!;
+    await (await organiser()).fresh(); box.stop(); database(db => db.prepare("INSERT INTO meta VALUES ('passes', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(JSON.stringify([first, ...all].map(x => ({ m: mark(x.pass), until: Date.now() + 14 * 864e5 - 1000 }))))); await box.start();
+    expect(word(await first.say("desk"))).toBe("ok"); const o = new Organiser(new Post(), totp); await o.do("login"); all.push(o);
     expect(word(await first.say("desk"))).toBe("signed_out 401"); expect(word(await all[0].say("desk"))).toBe("ok"); expect((await all[1].say("logout")).ok).toEqual({ bye: true }); expect(word(await all[1].say("desk"))).toBe("signed_out 401"); expect(word(await all[2].say("desk"))).toBe("ok");
     await o.fresh(); expect(word(await all[3].say("desk"))).toBe("ok");                                    // EVT-6
-    const hashes = (box.stop(), database(db => (db.prepare("SELECT v FROM meta WHERE k='passes'").get() as { v: string }).v)); expect(hashes.includes(all[3].pass) || hashes.includes(all[3].pass.slice(2)) || hashes.includes(pin)).toBe(false); expect(JSON.parse(hashes).every((p: any) => p.until - Date.now() > 13.9 * 864e5 && p.until - Date.now() <= 14 * 864e5)).toBe(true);
+    const hashes = (box.stop(), database(db => (db.prepare("SELECT v FROM meta WHERE k='passes'").get() as { v: string }).v)); expect(hashes.includes(all[3].pass) || hashes.includes(all[3].pass.slice(2)) || hashes.includes(totp)).toBe(false); expect(JSON.parse(hashes).every((p: any) => p.until - Date.now() > 13.9 * 864e5 && p.until - Date.now() <= 14 * 864e5)).toBe(true);
     database(db => db.prepare("UPDATE meta SET v=? WHERE k='passes'").run(JSON.stringify(JSON.parse(hashes).map((p: any, i: number) => i ? p : { ...p, until: Date.now() - 1 })))); await box.start();   // fourteen days later for one of them
     const left = (await Promise.all(all.map(x => x.say("desk")))).map(word); expect(left.filter(w => w === "ok")).toHaveLength(8);
     await all[5].say("logout", { all: true }); for (const x of all) expect(word(await x.say("desk"))).toBe("signed_out 401");
   });
-  it("ten wrong PINs, then ten minutes' wait, also if the server has slept meanwhile: 7.4", async () => {
-    const thief = "10.0.9.1", guess = async (pass: string, ip = thief) => word((await post([{ id: 1, do: "desk", data: { pass } }], ip)).body[1]), o = await organiser(new Post(thief)); await o.do("login");
-    for (let i = 0; i < 10; i++) expect(await guess("guess " + i)).toBe("wrong_pin 401"); expect(await guess("guess")).toBe("slow_down 429"); expect(await guess(pin)).toBe("slow_down 429"); expect(await guess("guess", "10.0.9.2")).toBe("wrong_pin 401"); expect(word(await o.say("desk"))).toBe("ok");
-    await sleep(); expect(await guess(pin)).toBe("slow_down 429"); await box.restart(); expect(await guess(pin)).toBe("slow_down 429"); box.stop();
-    database(db => { const { v } = db.prepare("SELECT v FROM meta WHERE k='wrong'").get() as { v: string }, l = JSON.parse(v); expect(v).not.toContain("10.0.9"); expect(Math.abs(l[0].until - Date.now() - 600000)).toBeLessThan(60000); db.prepare("UPDATE meta SET v=? WHERE k='wrong'").run(JSON.stringify(l.map((g: any) => ({ ...g, until: Date.now() - 1 })))); });
-    await box.start(); expect(await guess(pin)).toBe("ok");
+  it("a code works once; wrong ones are counted for each address and for all together, also over sleep, restart and a new round: 7.4", async () => {
+    const guess = async (code: string, ip: string) => word((await post([{ id: 1, do: "login", data: { code } }], ip)).body[1]), thief = "10.0.9.1", o = await organiser(new Post(thief)), good = await freshCode(totp), bad = String((+good + 500000) % 1000000).padStart(6, "0");
+    expect(await guess(good, thief)).toBe("ok"); for (const c of [good, bad, "", "12345", bad]) expect(await guess(c, thief)).toBe("wrong_code 401");
+    const next = await freshCode(totp); expect(await guess(next, thief)).toBe("slow_down 429"); await sleep(); expect(await guess(next, thief)).toBe("slow_down 429"); expect(word(await o.say("desk"))).toBe("ok");
+    for (let i = 0; i < 15; i++) expect(await guess(bad, "10.0.8." + Math.floor(i / 4))).toBe("wrong_code 401"); expect(await guess(next, "10.0.7.1")).toBe("slow_down 429"); await o.fresh(); await box.restart(); expect(await guess(next, "10.0.7.1")).toBe("slow_down 429"); expect(word(await o.say("desk"))).toBe("ok"); box.stop();
+    database(db => { const { v } = db.prepare("SELECT v FROM meta WHERE k='wrong'").get() as { v: string }, l = JSON.parse(v) as { w: string; until: number }[]; expect(v).not.toMatch(/10\.0\.[789]/); expect(Math.abs(l.find(g => g.w === "*")!.until - Date.now() - 3600000)).toBeLessThan(120000); db.prepare("UPDATE meta SET v=? WHERE k='wrong'").run(JSON.stringify(l.map(g => ({ ...g, until: Date.now() - 1 })))); });
+    await box.start(); expect(await guess(await freshCode(totp), thief)).toBe("ok");
   });
 });
 
@@ -229,7 +235,7 @@ describe("sleeping and waking", () => {
     await box.restart(); await o.do("desk"); expect(o.desk).toMatchObject({ count: 3, state: "closed", spins }); expect(o.desk.entries.filter(e => e.guest)).toHaveLength(1);
   });
   it("lamps and the organiser's page live on through a sleep: ORG-9 LOB-3", async () => {
-    const o = await organiser(); await o.fresh(); const p = await Phone.call(), page = await Phone.call("/api?desk"); await new Organiser(page, pin).do("login"); p.tell("lamp", { name: "Night", village: "Puri" }); await p.until(() => p.view.lobby?.n === 1); await wait(4500);
+    const o = await organiser(); await o.fresh(); const p = await Phone.call(), page = await Phone.call("/api?desk"); await new Organiser(page, totp).do("login"); p.tell("lamp", { name: "Night", village: "Puri" }); await p.until(() => p.view.lobby?.n === 1); await wait(4500);
     await sleep(); page.got.length = 0; const q = await Phone.call(); expect(q.view.lobby).toMatchObject({ n: 1, names: ["Night"] }); await page.until(() => page.desk?.lobby === 1 && page.got.length, 6000); q.tell("lamp", { name: "Owl", village: "Puri" }); await p.until(() => p.view.lobby?.n === 2); expect(p.view.lobby!.names).toEqual(["Owl", "Night"]);
     q.close(); await p.until(() => p.view.lobby?.n === 1);
   });

@@ -9,11 +9,13 @@
 
   const STATE = { waiting: "Not open yet", open: "Open: people can join", closed: "Closed: nobody can begin", revealed: "Winners are showing" };
   const TABS = [["run", "Run"], ...(ON_GROUPS ? [["places", "Villages"]] : []), ["entries", Up(T.many)], ["more", "Steps"]];
-  let tab = $state("run"), pin = $state("");
+  let tab = $state("run"), code = $state(""), busy = $state(false);
   const d = $derived(line.data);
   const facts = $derived(d ? [[d.count, T.many], [d.screens, "phones"], [d.lobby, "in the lobby"], ...(ON_DRAW ? [[d.spins.length, "drawn"]] : [])] : []);
 
-  async function enter(e: SubmitEvent) { e.preventDefault(); if (await line.signIn(pin.trim())) pin = ""; }
+  /** The sixth digit sends it by itself. The field is empty again afterwards, because a code works only once. */
+  async function enter() { if (busy || code.length < 6) return; busy = true; await line.signIn(code); busy = false; code = ""; }
+  function typed(e: Event & { currentTarget: HTMLInputElement }) { code = e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 6); void enter(); }
   function to(t: string) { tab = t; scrollTo(0, 0); }
 
   // the screen stays on while the organiser is at work
@@ -29,9 +31,9 @@
   <h1 id="title" hidden={!!d}>{quiz.title} · Organiser</h1>
   <p id="msg" role="status" hidden={!line.message}><button type="button" onclick={() => line.say("")}>{line.message}</button></p>
   {#if !line.pass}
-    <form class="card" id="login" onsubmit={enter}><label for="pin">Organiser PIN</label>
-      <div class="row"><input id="pin" type="password" autocomplete="current-password" required bind:value={pin}><button class="go">Enter</button></div>
-      <p>This browser then stays signed in for 14 days.</p></form>
+    <form class="card" id="login" onsubmit={e => { e.preventDefault(); void enter(); }}><label for="code">Code from your authenticator app</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6 digits" required readonly={busy} value={code} oninput={typed}>
+      <p>It is sent by itself with the sixth digit. This browser then stays signed in for 14 days.</p></form>
   {:else if !d}
     <div class="card" id="wait"><p>{line.lost ? "No connection to the quiz server. It is tried again and again." : "Looking for the quiz server…"}</p></div>
   {/if}

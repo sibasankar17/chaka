@@ -1,6 +1,6 @@
 // What is kept in the database, and nothing else. It is read once, when the object wakes up; after that the game is
 // answered from memory. The tables are those of v1.0, so either version can follow the other.
-import type { Shelf, Entry } from "../../engine/party";
+import { KEPT, type Shelf, type Entry } from "../../engine/party";
 
 const TABLES = [
   `CREATE TABLE IF NOT EXISTS entries (id TEXT PRIMARY KEY, name TEXT NOT NULL, village TEXT NOT NULL, who TEXT NOT NULL UNIQUE, src TEXT NOT NULL,
@@ -30,7 +30,7 @@ export class SqlShelf implements Shelf {
   remove(id: string) { this.sql.exec("DELETE FROM entries WHERE id=?", id); }
   clear() {
     this.storage.transactionSync(() => {
-      this.sql.exec("DELETE FROM entries"); this.sql.exec("DELETE FROM live"); this.sql.exec("DELETE FROM meta WHERE k NOT IN ('places', 'passes')");
+      this.sql.exec("DELETE FROM entries"); this.sql.exec("DELETE FROM live"); this.sql.exec(`DELETE FROM meta WHERE k NOT IN (${KEPT.map(() => "?").join()})`, ...KEPT);
     });
   }
   set(k: string, v: string | null) {

@@ -1,8 +1,9 @@
-// The commands of a developer: npm run quiz -- new | check | dev | build | voice <name>
+// The commands of a developer: npm run quiz -- new | check | dev | build | voice <name> · totp
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { build, createServer, preview } from "vite";
 import { TOP, loadQuiz, type Loaded } from "./load";
+import { totp } from "./totp";
 import { bringVoices, spokenLines, toJson } from "./voice";
 
 const HELP = `npm run quiz -- new <name>            a new quiz: quizzes/<name>/questions.md with an example
@@ -10,7 +11,8 @@ npm run quiz -- check <name>          finds mistakes and says where they are
 npm run quiz -- dev <name>            play it; saving questions.md updates the page
 npm run quiz -- build <name>          the finished page in dist/<name>/, for any web host (--show: look at it)
 npm run quiz -- voice <name>          writes lines.json: every sentence that can be spoken
-npm run quiz -- voice <name> <zip>    brings finished clips into the quiz (--take=1: the first try where nobody has chosen)`;
+npm run quiz -- voice <name> <zip>    brings finished clips into the quiz (--take=1: the first try where nobody has chosen)
+npm run quiz -- totp                  a new setup key for the organiser's authenticator app (ADMIN_TOTP); it is saved nowhere`;
 const say = (text: string) => console.log(text), some = (list: string[], n = 12) => list.slice(0, n).join(" ") + (list.length > n ? ` and ${list.length - n} more` : "");
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
@@ -22,6 +24,7 @@ const wrong = (text: string) => { console.error(text); return 1; };
 
 export async function run(words: readonly string[]): Promise<number> {
   const flags = words.filter(w => w.startsWith("--")), [what, name, ...paths] = words.filter(w => !w.startsWith("--")), allowed = { build: /^--show$/, voice: /^--take=[1-9]$/ }[what ?? ""];
+  if (what === "totp" && words.length === 1) { say(totp()); return 0; }
   if (!what || !/^(new|check|dev|build|voice)$/.test(what)) { (what ? console.error : say)(HELP); return what ? 1 : 0; }
   const odd = flags.find(f => !allowed?.test(f)) ?? (what === "voice" ? undefined : paths[0]);
   if (!name) return wrong(`Which quiz? For example: npm run quiz -- ${what} ${what === "new" ? "capitals" : readdirSync(resolve(TOP, "quizzes"))[0] ?? "capitals"}`);

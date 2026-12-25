@@ -12,7 +12,7 @@ input:focus-visible,textarea:focus-visible{outline:4px solid #5a50b8;outline-off
 .card{background:var(--paper);color:var(--ink);border-radius:18px;padding:16px;margin:0 0 14px}.card>p{margin:0 0 12px}.card>p.under{margin:10px 0 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}.row{display:flex;gap:10px;align-items:center}.row input{flex:1;min-width:0}.between{justify-content:space-between}.between h2{margin:0}
 .acts button{min-height:56px}.acts button.go{order:-1;grid-column:1/-1;min-height:72px;font-size:22px}
-#hint{font-weight:600}#login .row{margin-top:6px}#login>p{margin:10px 0 0}#wait>p{margin:0}#cdat{margin-top:4px}#find{margin:10px 0 0}#placeform>button{margin-top:10px}#typedbox p{margin:16px 0 0;font-weight:600}
+#hint{font-weight:600}#code{margin-top:6px;font-size:26px;letter-spacing:.2em;text-align:center}#code::placeholder{letter-spacing:0;font-size:19px}#login>p{margin:10px 0 0}#wait>p{margin:0}#cdat{margin-top:4px}#find{margin:10px 0 0}#placeform>button{margin-top:10px}#typedbox p{margin:16px 0 0;font-weight:600}
 
 /* always in sight: how things stand at the top, the four tabs at the bottom, news just over them */
 #top{position:sticky;top:0;z-index:2;margin:-12px -12px 12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--bar);border-bottom:2px solid var(--edge)}

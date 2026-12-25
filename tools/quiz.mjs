@@ -1,4 +1,4 @@
-// npm run quiz -- new | check | dev | build | voice <name>. The commands are in commands.ts; Vite reads TypeScript for us.
+// npm run quiz -- new | check | dev | build | voice <name> · totp. The commands are in commands.ts; Vite reads TypeScript for us.
 import { runnerImport } from "vite";
 
 // before anything is read: reading TypeScript would otherwise set it to "development", and the finished page would be a slow one without its worker

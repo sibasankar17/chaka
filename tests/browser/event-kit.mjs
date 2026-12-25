@@ -4,7 +4,7 @@ import { WORDS as W } from "../../quizzes/konark/words.ts";
 
 export { W };
 export const GAME = at(process.env.QUIZ_AT || PORT.hooks), API = process.env.API_AT || at(PORT.server), N = 24;
-export const { pin: PIN, key: KEY } = secrets();
+export const { key: KEY } = secrets();
 export const uid = () => crypto.randomUUID();
 export const od = n => String(n).replace(/\d/g, c => "୦୧୨୩୪୫୬୭୮୯"[c]);
 /** Waits until something is so; it says what it was waiting for. */
@@ -27,7 +27,8 @@ export class Player extends Line {
 /** The organiser: every command says what was seen before, as the page does. */
 export class Organiser extends Line {
   pass = "";
-  static async here() { const o = await new Organiser().call("?desk"); const r = await o.ask("login", { pass: PIN }); if (r.error) throw new Error("login: " + r.error); o.pass = r.ok.pass; o.desk = r.ok; return o; }
+  /** The test server hands out a pass by itself (OPEN_DESK). */
+  static async here() { const o = await new Organiser().call("?desk"); o.pass = await until("a pass", () => o.desk?.pass); return o; }
   async do(what, data = {}) {
     if (what !== "desk") await this.do("desk"); const d = this.desk;
     const r = await this.ask(what, { pass: this.pass, seen: { round: d.round, state: d.state, spins: d.spins.length }, ...data }); if (r.error) throw new Error(`${what}: ${r.error}`);
