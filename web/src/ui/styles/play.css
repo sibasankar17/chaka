@@ -23,7 +23,7 @@
 .q{margin:0;font-size:calc(var(--q)*var(--fit,1));overflow-wrap:anywhere;font-weight:700;line-height:1.35;border:solid #0000;border-width:0 2px;text-wrap:pretty}
 .q i,#hint,.opt span{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:19px;line-height:1}
 .q i{background:var(--red);color:#fff}
-#leaf{position:relative;overflow:hidden;min-height:0;border-radius:14px;cursor:pointer;color:var(--leafink);background:var(--leaf);border:2px solid var(--leafline)}
+#leaf{position:relative;overflow:hidden;min-height:0;border-radius:14px;cursor:pointer;color:var(--leafink);background:var(--leafback);border:2px solid var(--leafline)}
 #leaf>*{position:relative}#leafart{background:right bottom/cover no-repeat;position:absolute!important;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .35s}#leaf.on #leafart{opacity:0}
 #hint{background:var(--hint);color:#fff;padding:0}#hint svg{width:18px;height:18px;fill:currentColor}
 #hint .stop,#leaf.now #hint .play,#leaf.read #hint .play,#leaf:not(.read) #hint .page{display:none}#leaf.now #hint .stop{display:block}

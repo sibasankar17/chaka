@@ -4,7 +4,7 @@
   --A:#f5a83a; --B:#c8456b; --C:#2b8a57; --D:#4a62b8;
   --glow:#ffd27a; --lit:#ffb84a; --press:#ffc673; --line:#c3d8de; --line2:#d3e2e6; --sub:#48626c; --shade:#a86a12; --pale:#ffe3a6; --brown:#2c6b80; --hint:#2c6b80;
   --saying:#ffe2a6; --dim:#a3875a; --guess:#e9edf8; --ring:#d3e2e6; --off:#a3b5bc; --good:#ffefc4; --bad:#ffd9d2; --night:#0a1c23; --cream:#fff3d6; --wheel:#1a4553;
-  --leaf:linear-gradient(100deg,#e3efe9,#f1f7f2 30%,#e6f0ea); --leafline:#9dbfb2; --leafink:#17332b; --halo:#eef5f0;
+  --leafback:linear-gradient(100deg,#e3efe9,#f1f7f2 30%,#e6f0ea); --leafline:#9dbfb2; --leafink:#17332b; --halo:#eef5f0;
   --petals:#ffb84a,#f5a83a,#ffd27a,#c8456b; --sky:linear-gradient(#143642,#22606f 60%,#3a8494); --font:system-ui,"Segoe UI",Roboto,"Noto Sans",sans-serif;
   --D0:min(116vw,56vh); --bar:60px;
 }
