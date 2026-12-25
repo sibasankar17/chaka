@@ -17,7 +17,7 @@ export default {
     const cors = { "access-control-allow-origin": origin, "vary": "origin" };
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors,
       "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "86400" } });
-    const res = await env.GAME.get(env.GAME.idFromName("2026")).fetch(req);
+    const res = await env.GAME.get(env.GAME.idFromName("quiz")).fetch(req);
     if (res.status === 101) return res;
     const out = new Response(res.body, res);
     for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
@@ -42,10 +42,23 @@ export class Game extends DurableObject {
   }
   get(k, d) { const r = this.sql.exec("SELECT v FROM meta WHERE k=?", k).toArray(); return r.length ? r[0].v : d; }
   set(k, v) { this.sql.exec("INSERT INTO meta VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", k, String(v)); }
+  unset(k) { this.sql.exec("DELETE FROM meta WHERE k=?", k); }
+
+  // The countdown opens the quiz by itself, whether or not the organiser's phone is on.
+  due() {
+    const at = +this.get("start", 0);
+    if (!at || Date.now() < at) return false;
+    this.unset("start"); this.set("state", "open"); return true;
+  }
+  async alarm() {
+    if (this.due()) return this.tell(this.view());
+    const at = +this.get("start", 0); if (at) await this.ctx.storage.setAlarm(at);
+  }
 
   async fetch(req) {
     try {
       const path = new URL(req.url).pathname.slice(5), ip = req.headers.get("cf-connecting-ip") || "local";
+      if (this.due()) this.tell(this.view());
       if (path === "live") return this.screen(req);
       if (path === "state" && req.method === "GET") return json(this.view());
       if (req.method !== "POST") throw new Refuse("not_found", 404);
@@ -156,6 +169,7 @@ export class Game extends DurableObject {
   // What anybody may see. Scores appear only once the organiser reveals them.
   view() {
     const state = this.get("state", "waiting"), v = {
+      now: Date.now(), start: +this.get("start", 0) || null,
       state, count: this.sql.exec("SELECT COUNT(*) n FROM entries").one().n,
       villages: this.sql.exec("SELECT village v, COUNT(*) n FROM entries GROUP BY village ORDER BY n DESC, v LIMIT 7").toArray(),
       recent: this.sql.exec("SELECT name, src FROM entries ORDER BY at DESC, rowid DESC LIMIT 6").toArray(),
@@ -191,7 +205,15 @@ export class Game extends DurableObject {
     if (states[b.do]) {
       if (b.do === "open" && this.spins().length) throw new Refuse("spun", 409); // nobody joins after seeing a spin
       if (b.do === "reveal") this.awards();
+      this.unset("start"); await this.ctx.storage.deleteAlarm();
       this.set("state", states[b.do]); this.tell(this.view());
+    } else if (b.do === "countdown") {
+      const at = Math.round(b.at), now = Date.now(), st = this.get("state", "waiting");
+      if (!(at > now + 3000 && at < now + 400 * 864e5)) throw new Refuse("bad_time");
+      if (st === "open" || st === "revealed" || this.spins().length) throw new Refuse("cannot_count", 409);
+      this.set("state", "waiting"); this.set("start", at); await this.ctx.storage.setAlarm(at); this.tell(this.view());
+    } else if (b.do === "stop_countdown") {
+      this.unset("start"); await this.ctx.storage.deleteAlarm(); this.tell(this.view());
     } else if (b.do === "spin") {
       this.spin(b.n); this.tell(this.view());
     } else if (b.do === "remove") {
@@ -200,6 +222,7 @@ export class Game extends DurableObject {
       this.tell(this.view());
     } else if (b.do === "reset") {
       if (b.confirm !== "DELETE ALL") throw new Refuse("confirm");
+      await this.ctx.storage.deleteAlarm();
       this.ctx.storage.transactionSync(() => { this.sql.exec("DELETE FROM entries"); this.sql.exec("DELETE FROM meta"); });
       this.tell(this.view());
     } else if (b.do !== "list") throw new Refuse("bad");

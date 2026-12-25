@@ -31,7 +31,11 @@ td:nth-child(2){white-space:normal;min-width:110px}td button{min-height:38px;pad
 <div id="desk" hidden>
   <div class="card"><p class="now" id="now"></p><p id="facts" style="margin:0 0 14px"></p>
     <div class="row"><button data-do="open">Open the quiz</button><button data-do="close" class="quiet">Close the quiz</button><button id="spin">☀️ Spin the Sun wheel</button><button data-do="reveal">Reveal the winners</button><button data-do="list" class="quiet">Refresh</button></div></div>
-  <div class="card"><p class="now">On the day</p><ol style="margin:0;padding-left:22px"><li>Open the quiz. Everyone builds a wheel.</li><li>Close it. Ask everyone to keep the game open on their phone.</li><li>Spin the Sun wheel about 5 times. It turns on every phone together. Call it out too, for people with paper: “Who coloured 7-B? Hands up!”</li><li>Reveal the winners. If there is a tie at the top, close, spin once more, reveal again.</li></ol></div>
+  <div class="card"><p class="now">Start countdown</p><p id="cdnow" style="margin:0 0 10px"></p>
+    <div class="row" id="cdset"><button data-min="1" class="quiet">1 min</button><button data-min="5" class="quiet">5 min</button><button data-min="10" class="quiet">10 min</button><button data-min="30" class="quiet">30 min</button>
+      <label style="flex:1 1 100%">Or pick the day and time<input type="datetime-local" id="cdat" style="margin-top:4px"></label><button id="cdgo">Start countdown</button></div>
+    <button id="cdstop" class="danger" hidden>Stop countdown</button></div>
+  <div class="card"><p class="now">On the day</p><ol style="margin:0;padding-left:22px"><li><a href="./#paper" target="_blank" rel="noopener">Print the paper sheets</a>, all from this one browser.</li><li>Start the countdown, or tap Open. Everyone builds a wheel.</li><li>Close it. Ask everyone to keep the game open on their phone.</li><li>Spin the Sun wheel about 5 times. It turns on every phone together. Call it out too, for people with paper: “Who coloured 7-B? Hands up!”</li><li>Reveal the winners. If there is a tie at the top, close, spin once more, reveal again.</li></ol></div>
   <div class="card"><div class="row" style="justify-content:space-between"><p class="now">Entries</p><button class="quiet" id="csv">Download list</button></div>
     <input id="find" placeholder="Find a name, village or number" aria-label="Find" style="margin:10px 0"><div class="wrap"><table><thead><tr><th>No.</th><th>Name</th><th>Village</th><th>Points</th><th>Sun</th><th>Rank</th><th>Empty</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
   <div class="card"><p class="now">Start again</p><p style="margin:0 0 10px">Deletes every entry. Use it after practice, before the real quiz. Type DELETE ALL to confirm.</p>
@@ -43,12 +47,12 @@ td:nth-child(2){white-space:normal;min-width:110px}td button{min-height:38px;pad
 "use strict";
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let pin="",data=null,arm=null;
-const SAY={wrong_pin:"That PIN is not right.",slow_down:"Too many tries. Wait 10 minutes.",no_pin:"ADMIN_PIN is missing in Cloudflare, or shorter than 8 characters.",not_closed:"Close the quiz first, then spin.",already_spun:"That spin already happened. Tap Refresh.",enough:"That was the last spin.",empty:"There is nothing to spin for yet.",spun:"The Sun wheel has already been spun, so nobody new can join. To practise again, delete all entries.",not_found:"That entry is already gone."};
+const SAY={wrong_pin:"That PIN is not right.",slow_down:"Too many tries. Wait 10 minutes.",no_pin:"ADMIN_PIN is missing in Cloudflare, or shorter than 8 characters.",bad_time:"That time has already passed, or is too far away.",cannot_count:"The countdown works only before the quiz opens.",not_closed:"Close the quiz first, then spin.",already_spun:"That spin already happened. Tap Refresh.",enough:"That was the last spin.",empty:"There is nothing to spin for yet.",spun:"The Sun wheel has already been spun, so nobody new can join. To practise again, delete all entries.",not_found:"That entry is already gone."};
 const STATE={waiting:"Not open yet",open:"Open: people can join",closed:"Closed: nobody can join",revealed:"Winners are showing"};
 const say=t=>{$("msg").textContent=t;$("msg").hidden=!t};
 async function ask(body){say("");
   try{const r=await fetch(API+"/api/admin",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+pin},body:JSON.stringify(body)}),d=await r.json();
-    if(!r.ok){say(SAY[d.error]||"Something went wrong ("+d.error+").");return false}data=d;draw();return true}
+    if(!r.ok){say(SAY[d.error]||"Something went wrong ("+d.error+").");return false}data=d;skew=d.now-Date.now();draw();count();return true}
   catch{say("No connection to the quiz server.");return false}}
 function draw(){$("login").hidden=true;$("desk").hidden=false;$("now").textContent=STATE[data.state];
   $("facts").textContent=`${data.count} wheels · ${data.screens} phones connected · ${data.spins.length} Sun spins`+(data.key?"":" · No answer key: right answers get no points");rows()}
@@ -61,6 +65,15 @@ function twice(b,now,go){if(now)return go();if(arm&&arm.b===b){clearTimeout(arm.
   if(arm){clearTimeout(arm.t);arm.b.textContent=arm.x}const x=b.textContent;b.textContent="Tap again to confirm";arm={b,x,t:setTimeout(()=>{b.textContent=x;arm=null},4000)}}
 $("rows").onclick=e=>{const b=e.target.closest("[data-id]");if(b)twice(b,false,()=>ask({do:"remove",id:b.dataset.id}))};
 $("spin").onclick=async()=>{const b=$("spin");b.disabled=true;const ok=await ask({do:"spin",n:data.spins.length});if(ok){const s=data.spins.at(-1);say(`Spinning… it will land on ${s.q+1}-${s.a} (${s.hits} wheels)`)}setTimeout(()=>b.disabled=false,ok?8000:800)};
+let skew=0,late=0;const left=()=>data.start-(Date.now()+skew);
+function count(){if(!data)return;const on=!!data.start,s=Math.max(0,Math.ceil(left()/1000)),p=n=>String(n).padStart(2,"0");
+  $("cdset").hidden=on;$("cdstop").hidden=!on;
+  $("cdnow").textContent=on?`The quiz opens by itself in ${s>=86400?Math.floor(s/86400)+" d ":""}${p(Math.floor(s/3600)%24)}:${p(Math.floor(s/60)%60)}:${p(s%60)} (${new Date(data.start).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})})`:"Off. When you start it, every phone counts down and the quiz opens by itself at zero.";
+  if(on&&left()<-1200&&Date.now()-late>4000){late=Date.now();ask({do:"list"})}}
+setInterval(count,250);
+document.querySelectorAll("[data-min]").forEach(b=>b.onclick=()=>ask({do:"countdown",at:Date.now()+skew+b.dataset.min*60000}));
+$("cdgo").onclick=()=>{const t=new Date($("cdat").value).getTime();if(!t)return say("Pick the day and time first.");ask({do:"countdown",at:t})};
+$("cdstop").onclick=()=>twice($("cdstop"),false,()=>ask({do:"stop_countdown"}));
 $("find").oninput=rows;$("sure").oninput=()=>$("reset").disabled=$("sure").value!=="DELETE ALL";
 $("reset").onclick=async()=>{if(await ask({do:"reset",confirm:$("sure").value})){$("sure").value="";$("reset").disabled=true;say("All entries deleted. The quiz is not open.")}};
 $("csv").onclick=()=>{const c=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
