@@ -14,7 +14,7 @@
 
 <div id="roll" hidden={!ui.roll}>
   {#if ui.roll}<Whole answers={ui.roll.answers as Answer[]} where="sent" />{/if}
-  <h1>{R.placed}</h1>
+  {#if !ui.roll?.kept}<h1>{R.placed}</h1>{/if}
   {#if !ui.roll?.guest}
     {#if ON_DRAW}<p id="rollsun">{W.sun.roll}{#if own}{" "}{W.sun.yours[0]}{num(own.q + 1)}{W.sun.yours[1]}{letter(own.a)}{W.sun.yours[2]}<b>+{num(POINTS.sun)}</b>!{/if}</p>{/if}
     <p>{R.then}</p>

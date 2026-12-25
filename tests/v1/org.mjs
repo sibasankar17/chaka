@@ -13,7 +13,7 @@ const ready = async state => {
   if (!p.url().includes("organiser")) await p.goto(OR + "/organiser.html"); await p.locator("#login, #desk").first().waitFor(); if (await p.locator("#login").isVisible()) await enter();
   if (await p.evaluate(s => data.state === s && data.places.length === 8, state)) return;
   await p.click('[data-to="run"]'); await two("#reset"); await p.click('[data-to="places"]'); await p.fill("#places", LIST); await p.click("#placeform > button"); await Z(700); await p.click('[data-to="run"]');
-  if (state === "waiting") return; await p.click('[data-do="open"]'); await Z(700); await wheels(); await p.waitForFunction(() => data.count === 3, null, { timeout: 6000 }); if (state === "closed") await two('[data-do="close"]');
+  if (state === "waiting") return; await two('[data-do="open"]'); await Z(700); await wheels(); await p.waitForFunction(() => data.count === 3, null, { timeout: 6000 }); if (state === "closed") await two('[data-do="close"]');
 };
 const hx = () => [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, "0")).join(""), join = (name, village) => fetch(API + "/api/join", { method: "POST", headers: { origin: OR, "content-type": "application/json" }, body: JSON.stringify({ req: hx(), src: "phone", name, village, answers: "ABCD".repeat(6), helped: 0 }) }).then(r => r.json());
 const wheels = async () => { await join("ଏକ", "ରାମପୁର"); await join("ଦୁଇ", "ରାମ ପୁର"); await join("ତିନି", "Rampur"); };
@@ -28,7 +28,7 @@ await part("phone-villages", async () => { await ready("waiting"); const g = awa
 await part("phone-message", async () => { await ready("waiting"); const g = await player();
   await p.click('[data-to="run"]'); await p.fill("#note", "ଖାଇବା ପରେ ଖେଳ ଆରମ୍ଭ ହେବ!"); await p.click("#noteform button"); await Z(700); ok("phone: message on it", (await g.locator("#say").textContent()).includes("ଖାଇବା") && await g.locator("#say").isVisible()); await pic(g, "o3"); });
 await part("wheels", async () => {
-  await ready("waiting"); await p.click('[data-to="run"]'); await p.click('[data-do="open"]'); await Z(700); await wheels(); await Z(5600); ok("list refreshes by itself", (await p.locator("#rows li").count()) === 3);
+  await ready("waiting"); await p.click('[data-to="run"]'); await two('[data-do="open"]'); await Z(700); await wheels(); await Z(5600); ok("list refreshes by itself", (await p.locator("#rows li").count()) === 3);
   await p.click('[data-to="places"]'); await p.locator("#typed button").first().click(); await p.fill("#evill", "ରାମପୁର"); await p.click('#editform [value="ok"]'); await Z(900); ok("village renamed on its wheels", await p.evaluate(() => data.typed.length === 2), JSON.stringify(await p.evaluate(() => data.typed)));
   await p.click('[data-to="entries"]'); await p.locator("#rows [data-e]").first().click(); await p.fill("#ename", "ନୂଆ ନାମ"); await p.click('#editform [value="ok"]'); await Z(900); ok("name edited", await p.evaluate(() => data.entries.some(e => e.name === "ନୂଆ ନାମ")), await msg());
   await Z(6200); await pic(p, "o7"); await p.click('[data-to="run"]'); await two('[data-do="close"]'); ok("closed", await p.evaluate(() => data.state === "closed"), await msg());

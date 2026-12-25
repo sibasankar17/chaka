@@ -15,6 +15,8 @@ export interface Backend {
   /** Needs no answer, and is not kept: the current state is told again after reconnecting. */
   tell(what: Do, data: unknown): void;
   ask<T>(what: Do, data: unknown): Promise<Result<T>>;
+  /** A state that came with a reply. */
+  take(v: View): void;
   /** Something should have happened by now: ask what the state is. */
   refresh(): void;
 }
@@ -63,8 +65,8 @@ export class Link implements Backend {
     else if ("note" in d) this.on.note(d.note);
     else if ("desk" in d) this.on.desk?.(d.desk);
   }
-  /** A plain request may be answered later than the line: an older state never replaces a newer one. */
-  private take(v: View, joined?: Joined) { if (this.view && v.now < this.view.now) return; this.view = v; this.known = true; this.on.view(v, joined); }
+  /** Every state comes in here, also one that stands in a reply. A plain request may be answered later than the line: an older state never replaces a newer one. */
+  take(v: View, joined?: Joined) { if (this.view && v.now < this.view.now) return; this.view = v; this.known = true; this.on.view(v, joined); }
 
   tell(what: Do, data: unknown) { if (this.linked) this.ws!.send(JSON.stringify([{ id: ++this.calls, do: what, data } satisfies Command])); }
   async ask<T>(what: Do, data: unknown): Promise<Result<T>> {

@@ -151,7 +151,7 @@ export class EventServer extends DurableObject<Env> {
   private view(): View { return this.party.view(Date.now(), { lobby: () => this.crowd(), stats: this.stats }); }
   private desk(): Desk {
     const { lobby: _, ...v } = this.view();
-    return { ...v, key: !!this.key(), screens: this.phones().length, lobby: this.crowd().n, started: Math.max(0, this.firsts.size - this.party.arrived), entries: this.party.entries(), typed: this.party.typed() };
+    return { ...v, key: !!this.key(), screens: this.phones().length, lobby: this.crowd().n, started: Math.max(0, this.firsts.size - this.party.arrived), crossed: this.party.crossed, entries: this.party.entries(), typed: this.party.typed() };
   }
 
   /** Tells every phone what has changed since the last time. */

@@ -26,7 +26,7 @@ export class Demo implements Backend {
   private news(joined?: Joined) { this.on.view(this.view(), joined); }
 
   start(on: Listener) { this.on = on; this.news(); on.opened(); }
-  wake() {} tell() {} refresh() {}
+  wake() {} tell() {} refresh() {} take(v: View) { this.on.view(v); }
   async ask<T>(what: Do, data: unknown): Promise<Result<T>> {
     try {
       if (what === "mine") { const { key, ...r } = this.party.mine(data as MineBody); return { ok: (ON_SECRET ? r : { ...r, key }) as T }; }   // made-up answers are never shown as right

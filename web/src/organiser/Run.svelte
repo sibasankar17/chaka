@@ -12,20 +12,20 @@
   const language = new Intl.DisplayNames("en", { type: "language" }).of(quiz.page.lang);
   const s = $derived(d.state), n = $derived(d.spins.length);
   const can = $derived({
-    open: (s === "waiting" || s === "closed") && !n, close: s === "open" || s === "revealed", reveal: (s === "open" || s === "closed") && d.count > 0,
+    open: (s === "waiting" || s === "closed") && !d.crossed, close: s === "open" || s === "revealed", reveal: (s === "open" || s === "closed") && d.count > 0,
     spin: ON_DRAW && s === "closed" && d.count > 0, unspin: ON_DRAW && s === "closed" && n > 0,
   });
-  const next = $derived(s === "waiting" ? "open" : s === "open" ? "close" : s !== "closed" ? "" : !d.count ? "open" : can.spin && n < SPINS ? "spin" : "reveal");
+  const next = $derived(s === "waiting" ? "open" : s === "open" ? "close" : s !== "closed" ? "" : !d.count ? d.crossed ? "" : "open" : can.spin && n < SPINS ? "spin" : "reveal");
   /** Somebody who had begun before the close can still send the answers, and it counts until something has been revealed. */
-  const missing = $derived(s === "closed" && !n && d.started
+  const missing = $derived(s === "closed" && !d.crossed && d.started
     ? ` About ${d.started} ${d.started === 1 ? "person has" : "people have"} started but not sent their ${T.one}. It still counts until ${ON_DRAW ? "the first spin" : "the reveal"}.` : "");
   const hint = $derived((s === "waiting" ? d.start ? "The countdown is running." : "Next: start the countdown or open the quiz."
     : s === "open" ? "Next: close it when everybody has finished."
     : s === "revealed" ? "Finished. Reset the quiz to play again."
-    : !d.count ? n ? `No ${T.one} is left. Reset the quiz to play again.` : `No ${T.one} has come in. Wait a little, or open the quiz again.`
+    : !d.count ? d.crossed ? `No ${T.one} is left. Reset the quiz to play again.` : `No ${T.one} has come in. Wait a little, or open the quiz again.`
     : ON_DRAW && next === "spin" ? `Next: spin ${T.draw} (${n} of about ${SPINS}).` : "Next: reveal the winners.") + missing + (d.key ? "" : " No answer key is set, so right answers get no points."));
 
-  function press(what: "open" | "close" | "reveal") { if (what === "open" && s === "waiting") void line.act(what); else line.twice(what, seen => line.act(what, {}, seen)); }
+  const press = (what: "open" | "close" | "reveal") => line.twice(what, seen => line.act(what, {}, seen));
 
   /* ---------- the draw: every phone shows it together, so the next spin waits until it has stopped ---------- */
   let turning = $state(false);

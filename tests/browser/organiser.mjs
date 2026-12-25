@@ -37,7 +37,7 @@ const second = async () => signIn(other ??= await phone(null, { name: "second" }
 /** A new round, whatever the part before left behind. */
 async function fresh(open = false) {
   await signIn(p); await twice(p, "#reset"); await p.waitForFunction(() => data.state === "waiting" && !data.count && !data.start);
-  if (open) { await p.click('[data-do="open"]'); await p.waitForFunction(() => data.state === "open"); }
+  if (open) { await twice(p, '[data-do="open"]'); await p.waitForFunction(() => data.state === "open"); }
 }
 
 await part("sign-in", async () => {
@@ -59,7 +59,7 @@ await part("steps", async () => {
   await p.click("#cdgo"); await says("no day picked", p, "Pick the day"); await p.fill("#cdat", "2020-01-01T10:00"); await p.click("#cdgo"); await says("a time that has passed is refused", p, "already passed");
   const day = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10); await p.fill("#cdat", day + "T10:30"); await p.click("#cdgo"); await so("a picked time is read in the quiz's own country, whatever the phone's zone", p, t => data.start === t, Date.parse(day + "T10:30Z") - 330 * 60000); await so("and shown so", p, () => /1 d |2 d /.test(document.getElementById("cdnow").textContent) && document.getElementById("cdnow").textContent.includes("10:30 am"));
   const a = await Player.call(), b = await Player.call(); a.tell("lamp", { name: "Asha", village: "Puri" }); await so("ORG-4 phones and lobby", p, () => data.screens === 2 && data.lobby === 1 && /0wheels2phones1in the lobby0drawn/.test(document.getElementById("facts").textContent), null, 7000);
-  await p.click('[data-do="open"]'); await so("opens at once", p, () => data.state === "open"); await big("ORG-2 open: close", p, '[data-do="close"]'); await a.join("Asha", "Puri"); await b.join("Bina", "Puri", "BBBB" + "-".repeat(20));
+  await p.click('[data-do="open"]'); await Z(400); ok("ORG-3 one tap does not open", await p.evaluate(() => data.state === "waiting")); await p.click('[data-do="open"]'); await so("two taps open", p, () => data.state === "open"); await big("ORG-2 open: close", p, '[data-do="close"]'); await a.join("Asha", "Puri"); await b.join("Bina", "Puri", "BBBB" + "-".repeat(20));
   await p.click('[data-do="close"]'); await Z(700); ok("ORG-3 one tap does not close", await p.evaluate(() => data.state === "open") && (await p.locator('[data-do="close"]').textContent()).includes("again")); await pic(p, "run-sure"); await so("the button calms down after 5 seconds", p, () => document.querySelector('[data-do="close"]').textContent === "Close the quiz", null, 6500);
   await twice(p, '[data-do="close"]'); await so("two taps close", p, () => data.state === "closed" && data.count === 2); await big("ORG-2 closed: spin", p, "#spin"); await hints("ORG-2 about five", p, "(0 of about 5)");
   await p.click("#spin"); await so("spun, and locked while it turns", p, () => data.spins.length === 1 && document.getElementById("spin").disabled); await says("where it lands", p, "it will land on"); await pic(p, "run-spun");
@@ -133,14 +133,14 @@ await part("news", async () => {
 
 await part("no-socket", async () => {
   await fresh(); const c = await phone(null, { name: "nosocket" }); await c.addInitScript(() => { window.WebSocket = class { constructor() { setTimeout(() => this.onclose?.(), 30); } send() {} close() {} }; }); await signIn(c); ok("signed in by plain requests", true);
-  await c.click('[data-do="open"]'); await so("commands work by plain requests", c, () => data.state === "open"); const a = await Player.call(); await a.join("Asha", "Puri"); await so("without a socket it asks by itself", c, () => data.count === 1, null, 7000); await twice(c, '[data-do="close"]'); await so("closed", c, () => data.state === "closed"); await so("the other page hears it over its socket", p, () => data.state === "closed", null, 6000); a.ws.close(); await c.close();
+  await twice(c, '[data-do="open"]'); await so("commands work by plain requests", c, () => data.state === "open"); const a = await Player.call(); await a.join("Asha", "Puri"); await so("without a socket it asks by itself", c, () => data.count === 1, null, 7000); await twice(c, '[data-do="close"]'); await so("closed", c, () => data.state === "closed"); await so("the other page hears it over its socket", p, () => data.state === "closed", null, 6000); a.ws.close(); await c.close();
 });
 
 await part("dead-line", async () => {
   await fresh(); const c = await phone(null, { name: "deadline" }); let dead = false; c.errsExpected = true;      // a request without a network is an error in the browser's log
   await c.routeWebSocket(/\/api/, w => { if (dead) return w.close(); const s = w.connectToServer(); w.onMessage(m => { if (!dead) s.send(m); }); s.onMessage(m => { if (!dead) w.send(m); }); }); await c.route(/:\d+\/api$/, r => dead ? r.abort() : r.continue()); await signIn(c);
-  dead = true; await c.click('[data-do="open"]'); await says("CMD-5 the page says that it did not work", c, "No connection", 14000); await so("and that it has no signal", c, () => document.getElementById("now").textContent.includes("no signal")); await pic(c, "no-signal"); dead = false; await so("the line comes back by itself", c, () => !document.getElementById("now").textContent.includes("no signal"), null, 20000);
-  await Z(1500); ok("CMD-5 the command is not repeated by itself", await c.evaluate(() => data.state === "waiting") && await p.evaluate(() => data.state === "waiting")); await c.click('[data-do="open"]'); await so("pressed again, it works", c, () => data.state === "open"); await c.close();
+  dead = true; await twice(c, '[data-do="open"]'); await says("CMD-5 the page says that it did not work", c, "No connection", 14000); await so("and that it has no signal", c, () => document.getElementById("now").textContent.includes("no signal")); await pic(c, "no-signal"); dead = false; await so("the line comes back by itself", c, () => !document.getElementById("now").textContent.includes("no signal"), null, 20000);
+  await Z(1500); ok("CMD-5 the command is not repeated by itself", await c.evaluate(() => data.state === "waiting") && await p.evaluate(() => data.state === "waiting")); await twice(c, '[data-do="open"]'); await so("pressed again, it works", c, () => data.state === "open"); await c.close();
 });
 
 await part("fits", async () => {

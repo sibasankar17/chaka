@@ -29,9 +29,10 @@ export interface MyResult extends Partial<Marks> { id: string; name: string; pla
 export interface MineReply { mine: MyResult[]; of: number; key?: string }
 
 export interface DeskEntry extends Marks { id: string; name: string; village: string; answers: string; at: number; helped: number; guest?: true }
-/** What the organiser sees. `lobby` is only the number of lamps here; `started`: about how many people have begun an entry and not sent it. */
+/** What the organiser sees. `lobby` is only the number of lamps here; `started`: about how many people have begun an entry and not sent it.
+ *  `crossed`: a spin or the right answers have been seen, so what comes now is a guest, even if that was taken back. */
 export interface Desk extends Omit<View, "lobby"> {
-  key: boolean; screens: number; lobby: number; started: number; entries: DeskEntry[]; typed: { v: string; n: number }[]; pass?: string;
+  key: boolean; screens: number; lobby: number; started: number; crossed: boolean; entries: DeskEntry[]; typed: { v: string; n: number }[]; pass?: string;
 }
 
 /* ---------- one endpoint: a list of commands goes up, news comes down ---------- */

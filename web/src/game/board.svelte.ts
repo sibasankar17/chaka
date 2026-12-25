@@ -7,7 +7,7 @@ import { ONLINE, buzz, calm } from "../services/env";
 import { sounds } from "../services/sound";
 import { bandStop } from "../services/audio";
 import { at, petals } from "./state.svelte";
-import { askMine, event, myEntries, sent } from "./event.svelte";
+import { askMine, contest, event, myEntries } from "./event.svelte";
 import { show } from "./flow.svelte";
 
 let answer = $state.raw<MineReply | null>(null);
@@ -39,7 +39,7 @@ export function live(back = !ONLINE): void {
 /* ---------- the draw ---------- */
 export const marked = (k: number): Answer[] => { const a: Answer[] = Array(N).fill(null); for (const s of spins().slice(0, k)) a[s.q] = letterOf(s.a); return a; };
 /** What this phone has to do with the latest spin. */
-export const hitBy = (k: number) => { const s = spins()[k - 1], own = sent.now.filter(m => m.answers); return { own, won: s ? own.filter(m => m.answers[s.q] === s.a) : [] }; };
+export const hitBy = (k: number) => { const s = spins()[k - 1], own = contest(); return { own, won: s ? own.filter(m => m.answers[s.q] === s.a) : [] }; };
 export function sunView(): void {
   if (!ON_DRAW) return live(); sunNo++; raceNo++; board.part = "sun"; const k = spins().length; if (k > board.shown) return sunTurn();
   board.shown = board.drawn = k; board.telling = true; if (k) board.rot = -spins()[k - 1].q * STEP;
@@ -68,13 +68,19 @@ export function reveal() {
       l.v = Math.min(l.p.score, s);
       if (s >= l.p.score - .001 && !l.stopped) { l.stopped = true; if (l.p.score < max) sounds.note([0, 2, 3][Math.floor(Math.random() * 3)], 0, .45); }
     }
-    if (t < 1) requestAnimationFrame(step); else setTimeout(() => { if (id === raceNo) crown(top, id); }, quick ? 0 : 500);
+    if (t < 1) requestAnimationFrame(step); else setTimeout(() => { if (id === raceNo) crown(event.view?.top ?? top, id); }, quick ? 0 : 500);
   };
   step(performance.now());
 }
+const placed = (top: readonly Winner[]): Lane[] => top.map(p => ({ p, v: p.score, stopped: false }));
 function crown(top: readonly Winner[], id: number) {
-  board.lanes = top.map(p => ({ p, v: p.score, stopped: false })); board.over = true; board.raced = true; bandStop(); if (!board.again) { sounds.blessing(); petals(); }
+  board.lanes = placed(top); board.over = true; board.raced = true; bandStop(); if (!board.again) { sounds.blessing(); petals(); }
   void askMine().then(() => { if (id === raceNo && at("board") && myEntries().length) board.mine = true; });
+}
+/** The organiser has put a name right, or taken an entry out, while the winners are on show: no second race for that. */
+export function corrected() {
+  const top = event.view?.top; if (board.part !== "race" || !board.over || !top) return;
+  board.lanes = placed(top); void askMine();
 }
 /** Demo mode: the organiser's buttons. */
 export const demoSpin = () => { demo?.spin(); if (at("board") && board.part !== "sun") sunView(); };

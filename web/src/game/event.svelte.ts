@@ -12,7 +12,7 @@ import { say } from "./say.svelte";
 import { announce, hush } from "./story.svelte";
 import * as P from "./play.svelte";
 import { mine as firstAnswers, newRun } from "./others.svelte";
-import { board, live, results, reveal, sunView } from "./board.svelte";
+import { board, corrected, live, results, reveal, sunView } from "./board.svelte";
 import { enter, openGate, show } from "./flow.svelte";
 
 /* ---------- what is kept on the phone. In demo mode what was sent is only in memory ---------- */
@@ -28,25 +28,26 @@ export const queue: Joined[] = [];
 export const place = { arrive: (_: Joined) => {}, settle: () => {} };
 
 /* ---------- the server's word ---------- */
-let view = $state.raw<View | null>(null), skew = 0;
+const HALF_DAY = 432e5, seen = () => store.get("seen", null);
+/** What was last heard, if that is not too long ago: it stands in until the server speaks. */
+const last = () => { const s = seen(); return s && Date.now() - s.at <= HALF_DAY ? s : null; };
+let view = $state.raw<View | null>(null), skew = (ON_TOGETHER && last()?.skew) || 0;
 export const event = { get view() { return view; } };
-const boot = Date.now(), HALF_DAY = 432e5;
+const boot = Date.now();
 export const now = () => Date.now() + skew;
 /** The clock as shown: changes once a second. */
 export const time = $state({ now: Date.now(), left: 0 });
-const seen = () => store.get("seen", null);
 
 /** Normally the server says when it starts. Without a signal the phone goes by what it last heard, and by the countdown it already has. */
 export function canPlay(): boolean {
   if (!ONLINE) return true; void time.now;
-  const old = view ? null : seen(); if (!view && (!old || Date.now() - old.at > HALF_DAY)) return Date.now() - boot > 15000;
-  const v = view ?? old!; if (!view && v.state === "waiting" && !v.start) return false;
-  return v.state === "open" || v.state === "waiting" && !!v.start && !backend.linked && Date.now() + (view ? skew : old!.skew) > v.start + 1500;
+  const v = view ?? last(); if (!v) return Date.now() - boot > 15000;
+  return v.state === "open" || v.state === "waiting" && !!v.start && !backend.linked && now() > v.start + 1500;
 }
 /** Closed, but nothing has been revealed yet: what is finished can still be sent. */
 export const canRoll = () => canPlay() || !!view && view.state === "closed" && !view.spins.length && P.done() === N;
 /** The moment of the start, or 0. */
-export const counting = () => ONLINE && view?.state === "waiting" && view.start || 0;
+export const counting = () => { const v = ONLINE ? view ?? last() : null; return v?.state === "waiting" && v.start || 0; };
 
 /** A new round: the answers of the old one are forgotten, sent or in the making. What was not sent yet is refused by the server, and that is said. */
 function forget() {
@@ -67,7 +68,8 @@ function apply(v: View, joined?: Joined) {
     const closed = ui.gate; tick(); if (closed && was.start) enter(); else if (!closed) sounds.call(0);
     if (person.now.name) setTimeout(() => { if (!ui.gate && at("lobby") && canPlay()) play(); }, closed ? 2700 : 1100);
   }
-  hold(); if (at("own") && (turned || !myEntries().length)) board.own();
+  const fixed = !!was && !turned && v.state === "revealed" && (was.count !== v.count || JSON.stringify(was.top) !== JSON.stringify(v.top));      // by the organiser
+  hold(); if (at("own") && (turned || fixed || !myEntries().length)) board.own();
   if (!was || n < board.shown) board.shown = n;
   const own = joined && sent.now.some(m => m.id === joined.id); if (at("place") && joined && !own) place.arrive(joined); else place.settle();
   const news = !!was && (n > board.shown || turned && v.state === "revealed");
@@ -75,7 +77,7 @@ function apply(v: View, joined?: Joined) {
   if (news && !at("board") && !ui.form) { ui.roll = null; show("board"); return; }                                  // every phone sees the spin together
   if (was && turned && v.state === "waiting" && (at("board") || at("own") || at("place")) && !ui.form) { ui.roll = null; show("lobby"); return; }
   if (at("board")) {                                                                                                // the demo's own buttons stand on that page
-    const old = was?.spins.length ?? 0; if (!ONLINE && turned && v.state === "revealed") reveal(); else if (ONLINE && turned || n < old) live(); else if (n > old) sunView();
+    const old = was?.spins.length ?? 0; if (!ONLINE && turned && v.state === "revealed") reveal(); else if (ONLINE && turned || n < old) live(); else if (n > old) sunView(); else if (fixed) corrected();
   }
   else if (n > board.shown) setTimeout(() => { if (!at("board")) board.shown = Math.max(board.shown, Math.min(n, view?.spins.length ?? 0)); }, 7000);
 }
@@ -107,7 +109,7 @@ export async function askMine() {
   const l = sent.now; if (!ONLINE || !l.length || view?.state !== "revealed") return;
   const r = await backend.ask<MineReply>("mine", { list: l.map(({ id, token }) => ({ id, token })) }); if (!r.ok || (view as View | null)?.state !== "revealed") return;
   results.now = r.ok; const by = new Map(r.ok.mine.map(m => [m.id, m]));
-  sent.now = sent.now.flatMap(m => { const x = by.get(m.id); return x ? [{ ...m, place: x.place }] : l.includes(m) ? [] : [m]; });      // what the server no longer knows is forgotten
+  sent.now = sent.now.flatMap(m => { const x = by.get(m.id); return x ? [{ ...m, name: x.name, place: x.place }] : l.includes(m) ? [] : [m]; });      // the organiser may have corrected the name; what the server no longer knows is forgotten
 }
 
 /* ---------- sending what is finished ---------- */
@@ -147,13 +149,15 @@ export async function send() {
   form.busy = true; form.why = ""; form.sending = p.req; outbox.now = [...outbox.now.filter(e => e.req !== p.req), entry]; refused.now = refused.now.filter(r => r.entry?.req !== p.req);
   const r = await backend.ask<JoinReply>("join", entry); form.busy = false; form.sending = "";
   if (!r.later) outbox.now = outbox.now.filter(e => e.req !== p.req);
-  if (r.ok) { remember(entry, r.ok); queue.push({ id: r.ok.id, name }); } else if (r.error && p.again) refused.now = [...refused.now, { name, why: r.error, entry }];
+  if (r.ok) { remember(entry, r.ok); queue.push({ id: r.ok.id, name }); } else if (r.error && (p.again || pending !== p)) refuse(entry, r.error);
   if (pending !== p) return;                                                     // a new round has begun meanwhile
   if (r.error) { form.why = why(r.error); ui.form = true; sounds.nudge(); return; }
   pending = null; ui.form = false; if (!p.again) finished(village);
-  ui.roll = { answers: p.answers, kept: !!r.later, guest: !!r.ok?.guest }; if (r.ok) apply(r.ok.view); if (!ui.roll) return;
+  ui.roll = { answers: p.answers, kept: !!r.later, guest: !!r.ok?.guest }; if (r.ok) backend.take(r.ok.view); if (!ui.roll) return;
   sounds.blessing(); petals();
 }
+/** Not taken, and that is said. Only if the name is wrong can it be corrected and sent again. */
+const refuse = (entry: JoinBody, why: string) => { refused.now = [...refused.now, { name: entry.name, why, ...((why === "name_used" || why === "bad_name") && { entry }) }]; };
 /** Sent: the next person can play on the same phone. */
 function finished(village: string) { setPerson("", village); newRun(); P.anew(); }
 const remember = (e: JoinBody, d: JoinReply) => {
@@ -165,10 +169,13 @@ let flushing = false;
 export async function flush() {
   if (!ONLINE || flushing) return; flushing = true; outbox.again();
   for (const e of unsent()) {
-    const r = await backend.ask<JoinReply>("join", e); if (r.later) break;
+    const r = await backend.ask<JoinReply>("join", e); if (r.later) break; backend.wake();                                // there is a signal again: the line need not wait its turn
     outbox.now = outbox.now.filter(x => x.req !== e.req);
-    if (r.ok) { remember(e, r.ok); apply(r.ok.view); if (r.ok.guest) say(W.event.roll.guest, 9000); }
-    else refused.now = [...refused.now, { name: e.name, why: r.error!, ...((r.error === "name_used" || r.error === "bad_name") && { entry: e }) }];
+    const shown = ui.roll?.kept && pack(ui.roll.answers as Answer[]) === e.answers ? ui.roll : null;                      // the page still says that they are kept
+    if (r.ok) {
+      remember(e, r.ok); const guest = !!r.ok.guest; if (shown) { ui.roll = { ...shown, kept: false, guest }; queue.push({ id: r.ok.id, name: e.name }); }
+      backend.take(r.ok.view); if (guest && !ui.roll) say(W.event.roll.guest, 9000); void askMine();
+    } else { refuse(e, r.error!); if (shown) { ui.roll = null; show("lobby"); } }
   }
   flushing = false;
 }
@@ -196,8 +203,10 @@ export function notice(): Notice {
   if (view.state === "closed") { const c = ON_DRAW ? caught() : 0; return { text: !ON_DRAW ? W.event.notice.over : c ? fill(W.sun.caught, c * 10) : W.sun.soon }; }
   return null;
 }
+/** Sent from here and in the contest: what came too late cannot be drawn. */
+export const contest = () => sent.now.filter(m => m.answers && !m.guest);
 /** How often the draw has hit something sent from this phone. */
-export const caught = () => sent.now.reduce((n, m) => n + (view?.spins ?? []).slice(0, board.shown).filter(s => m.answers?.[s.q] === s.a).length, 0);
+export const caught = () => contest().reduce((n, m) => n + (view?.spins ?? []).slice(0, board.shown).filter(s => m.answers?.[s.q] === s.a).length, 0);
 export const typing = () => at("lobby") && !person.now.name && (canPlay() || (view?.state ?? "waiting") === "waiting");
 /** Who waits here now: names, and how many. */
 export const waiting = () => { const l = view?.lobby; return !ONLINE ? { n: view?.count ?? 0, names: demo?.names() ?? [] } : view?.state === "waiting" && l ? { n: l.n, names: l.names } : { n: 0, names: [] }; };
@@ -209,7 +218,7 @@ export function startEvent() {
   backend.start({ view: apply, note: announce, opened: () => { here(); tellFirsts(); void flush(); } });
   setInterval(tick, 200);
   // the countdown ran out while there was no signal: begin anyway
-  let knew = canPlay(); setInterval(() => { const p = canPlay(); if (p === knew) return; knew = p; if (p && at("lobby") && !ui.gate && !backend.linked && person.now.name && view?.state === "waiting") { sounds.call(0); play(); } }, 700);
+  let knew = canPlay(); setInterval(() => { const p = canPlay(); if (p === knew) return; knew = p; if (p && at("lobby") && !ui.gate && !backend.linked && person.now.name && counting()) { sounds.call(0); play(); } }, 700);
   if (!ONLINE) return;
   setInterval(() => { if (unsent().length) void flush(); }, 20000); addEventListener("online", () => void flush());
   document.addEventListener("visibilitychange", () => { if (!document.hidden) void flush(); });
