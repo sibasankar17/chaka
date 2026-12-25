@@ -37,6 +37,7 @@ export class Game extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS entries (
       id TEXT PRIMARY KEY, name TEXT NOT NULL, village TEXT NOT NULL, who TEXT NOT NULL UNIQUE, src TEXT NOT NULL,
       answers TEXT NOT NULL, token TEXT NOT NULL, req TEXT NOT NULL UNIQUE, at INTEGER NOT NULL)`);
+    if (!this.sql.exec("SELECT 1 FROM pragma_table_info('entries') WHERE name='helped'").toArray().length) this.sql.exec("ALTER TABLE entries ADD COLUMN helped INTEGER NOT NULL DEFAULT 0");
     this.sql.exec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
     this.hits = new Map();
   }
@@ -108,7 +109,8 @@ export class Game extends DurableObject {
     if (this.sql.exec("SELECT 1 FROM entries WHERE who=?", who).toArray().length) throw new Refuse("name_used", 409);
     const token = hex(16);
     if (b.src === "phone") this.set("phone", +id.slice(1));
-    this.sql.exec("INSERT INTO entries VALUES (?,?,?,?,?,?,?,?,?)", id, name, village, who, b.src, b.answers, token, reqId, Date.now());
+    const built = b.answers.replace(/-/g, "").length, helped = b.src === "phone" && Number.isInteger(b.helped) ? Math.min(built, Math.max(0, b.helped)) : 0;
+    this.sql.exec("INSERT INTO entries (id, name, village, who, src, answers, token, req, at, helped) VALUES (?,?,?,?,?,?,?,?,?,?)", id, name, village, who, b.src, b.answers, token, reqId, Date.now(), helped);
     const view = this.view();
     this.tell({ ...view, joined: { id, name } });
     return json({ id, token, view }, 201);
@@ -117,14 +119,16 @@ export class Game extends DurableObject {
   key() { const k = String(this.env.ANSWER_KEY || "").replace(/[^A-Da-d]/g, "").toUpperCase(); return k.length === QUESTIONS ? k : null; }
   spins() { return JSON.parse(this.get("spins", "[]")); }
   // Points: 1 for each spoke built, 1 for each right answer, 10 each time the Sun wheel lands on your circle.
+  // The surprise, shown only at the end: 1 for every 4 spokes decided without the wheel's guess.
   // Worked out when needed, never stored: correcting the key corrects every score.
   ranked() {
     const key = this.key(), spins = this.spins();
-    const all = this.sql.exec("SELECT id, name, village, src, answers, at FROM entries").toArray().map(e => {
+    const all = this.sql.exec("SELECT id, name, village, src, answers, at, helped FROM entries").toArray().map(e => {
       let built = 0, right = 0;
       for (let i = 0; i < QUESTIONS; i++) { if (e.answers[i] !== "-") built++; if (key && e.answers[i] === key[i]) right++; }
       const sun = SUN * spins.filter(s => e.answers[s.q] === s.a).length;
-      return { ...e, built, right, sun, score: built + right + sun };
+      const own = built - e.helped >> 2;
+      return { ...e, built, right, sun, own, score: built + right + sun + own };
     }).sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
     let rank = 0; all.forEach((e, i) => { if (!i || e.score < all[i - 1].score) rank = i + 1; e.rank = rank; });
     return all;
@@ -177,7 +181,7 @@ export class Game extends DurableObject {
     if (state === "waiting") v.lobby = this.crowd();
     v.spins = this.spins().map((s, i, l) => i === l.length - 1 ? s : { q: s.q, a: s.a, hits: s.hits });
     if (state === "revealed") {
-      v.top = this.ranked().slice(0, TOP).map(({ id, name, village, src, score, rank, built, right, sun }) => ({ id, name, village, src, score, rank, built, right, sun }));
+      v.top = this.ranked().slice(0, TOP).map(({ id, name, village, src, score, rank, built, right, sun, own }) => ({ id, name, village, src, score, rank, built, right, sun, own }));
       v.awards = JSON.parse(this.get("awards", "{}"));
     }
     return v;
@@ -189,7 +193,7 @@ export class Game extends DurableObject {
     for (const m of b.list) {
       if (!m || typeof m.id !== "string" || typeof m.token !== "string") continue;
       const e = this.sql.exec("SELECT id, name FROM entries WHERE id=? AND token=?", m.id, m.token).toArray()[0];
-      if (e) { const r = by.get(e.id); out.push(r ? { ...e, score: r.score, rank: r.rank, built: r.built, right: r.right, sun: r.sun } : e); }
+      if (e) { const r = by.get(e.id); out.push(r ? { ...e, score: r.score, rank: r.rank, built: r.built, right: r.right, sun: r.sun, own: r.own } : e); }
     }
     return { mine: out, of: this.sql.exec("SELECT COUNT(*) n FROM entries").one().n };
   }

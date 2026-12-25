@@ -77,7 +77,7 @@ $("cdstop").onclick=()=>twice($("cdstop"),false,()=>ask({do:"stop_countdown"}));
 $("find").oninput=rows;$("sure").oninput=()=>$("reset").disabled=$("sure").value!=="DELETE ALL";
 $("reset").onclick=async()=>{if(await ask({do:"reset",confirm:$("sure").value})){$("sure").value="";$("reset").disabled=true;say("All entries deleted. The quiz is not open.")}};
 $("csv").onclick=()=>{const c=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
-  const t="\ufeff"+[["No","Name","Village","From","Points","Built","Right","Sun","Rank","Answers","Time"],...data.entries.map(e=>[e.id,e.name,e.village,e.src,e.score,e.built,e.right,e.sun,e.rank,e.answers,new Date(e.at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})])].map(r=>r.map(c).join(",")).join("\r\n");
+  const t="\ufeff"+[["No","Name","Village","From","Points","Built","Right","Sun","Surprise","Rank","Answers","Time"],...data.entries.map(e=>[e.id,e.name,e.village,e.src,e.score,e.built,e.right,e.sun,e.own,e.rank,e.answers,new Date(e.at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})])].map(r=>r.map(c).join(",")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="chaka-entries.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 </script>
 </body></html>
