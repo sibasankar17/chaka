@@ -1,8 +1,8 @@
-import type { Voice } from "../../../data/clips";
+import type { Voice } from "../../../engine/quiz";
 import { store } from "./store";
 
 class Settings {
-  #voice = $state<Voice>(store.get("voice", "f"));
+  #voice = $state<Voice | "">(ON_VOICES ? store.get("voice", "f") : "");
   #auto = $state(store.get("auto", null));
   #awake = $state(store.get("awake", true));
   #full = $state(store.get("full", false));

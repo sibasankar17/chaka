@@ -1,43 +1,43 @@
 // Demo mode: the same Party that runs on the server, here in memory with sample people. Nothing is saved or sent.
-import { DEMO_PEOPLE, DEMO_VILLAGES } from "../../../data/names";
+import { keyOf } from "../../../engine/make";
 import { Party, Refuse } from "../../../engine/party";
-import { FOUR, LETTERS, N, pick } from "../../../engine/rules";
-import type { JoinBody, Joined, MineBody, View } from "../../../engine/protocol";
+import { FOUR, LETTERS, pick } from "../../../engine/rules";
+import type { Do, JoinBody, Joined, MineBody, View } from "../../../engine/protocol";
+import { SHAPE, num, quiz } from "../facts";
 import type { Backend, Listener, Result } from "./link.svelte";
 import { uid } from "./env";
 
-const nothing = () => {};
-const letters = (blank = 0) => Array.from({ length: N }, () => Math.random() < blank ? "-" : LETTERS[pick(FOUR)]).join("");
+const nothing = () => {}, { people, groups } = quiz.event.sample;
+const letters = (blank = 0) => SHAPE.choices.map(n => Math.random() < blank ? "-" : LETTERS[pick(FOUR.slice(0, n))]).join("");
 
 export class Demo implements Backend {
   readonly linked = true;
   private on!: Listener;
-  private readonly made = letters();              // made up: the real key is only on the server
+  private readonly made = keyOf(quiz) ?? letters();              // made up if the answers are secret: the real key is only on the server
   private readonly party = new Party({ add: nothing, rename: nothing, remove: nothing, clear: nothing, set: nothing }, [], new Map(),
-    { key: () => this.made, villages: DEMO_VILLAGES, token: uid, random: Math.random });
+    { choices: SHAPE.choices, groups: ON_GROUPS, places: groups, key: () => this.made, token: uid, random: Math.random });
 
-  constructor() { this.party.open(); for (const name of DEMO_PEOPLE.slice(0, 9)) this.sample(name); }
+  constructor() { this.party.open(); for (const name of people.slice(0, 9)) this.sample(name); }
   private sample(name: string): Joined {
-    const w = this.party.join({ req: uid(), src: "phone", name, village: pick(DEMO_VILLAGES), answers: letters(.04), helped: 0 }, Date.now()).wheel;
+    const w = this.party.join({ req: uid(), name, village: ON_GROUPS ? pick(groups) : "", answers: letters(.04), helped: 0 }, Date.now()).wheel;
     return { id: w.id, name: w.name };
   }
   private view(): View { return this.party.view(Date.now()); }
-  private tell(joined?: Joined) { this.on.view(this.view(), joined); }
+  private news(joined?: Joined) { this.on.view(this.view(), joined); }
 
-  start(on: Listener) { this.on = on; this.tell(); on.opened(); }
-  wake() {} say() {}
-  async state() { return this.view(); }
-  async call<T>(path: "join" | "mine", body: object): Promise<Result<T>> {
+  start(on: Listener) { this.on = on; this.news(); on.opened(); }
+  wake() {} tell() {}
+  async ask<T>(what: Do, data: unknown): Promise<Result<T>> {
     try {
-      if (path === "mine") { const { key: _, ...r } = this.party.mine(body as MineBody); return { ok: r as T }; }   // made-up answers are never shown as right
-      const { wheel } = this.party.join(body as JoinBody, Date.now()); return { ok: this.party.reply(wheel, this.view()) as T };
+      if (what === "mine") { const { key, ...r } = this.party.mine(data as MineBody); return { ok: (ON_SECRET ? r : { ...r, key }) as T }; }   // made-up answers are never shown as right
+      if (what !== "join") return { error: "bad" };
+      const { wheel } = this.party.join(data as JoinBody, Date.now()); return { ok: this.party.reply(wheel, this.view()) as T };
     } catch (e) { if (e instanceof Refuse) return { error: e.code }; throw e; }
   }
 
   /* ---------- the organiser's buttons ---------- */
-  add() { let n = 1, name = pick(DEMO_PEOPLE); const used = new Set(this.party.wheels.map(w => w.name)); while (used.has(name)) name = `${pick(DEMO_PEOPLE)} ${++n}`; this.tell(this.sample(name)); }
-  close() { this.party.close(); this.tell(); }
-  spin() { try { this.party.spin(this.party.spins.length); this.tell(); } catch { /* no spoke left */ } }
-  reveal() { this.party.reveal(); this.tell(); }
-  again() { this.party.set("spins", null); this.party.set("state", "open"); this.tell(); }
+  add() { let n = 1, name = pick(people); const used = new Set(this.party.wheels.map(w => w.name)); while (used.has(name)) name = `${pick(people)} ${num(++n)}`; this.news(this.sample(name)); }
+  spin() { try { if (this.party.state === "open") this.party.close(); this.party.spin(this.party.spins.length); this.news(); } catch { /* no spoke left */ } }
+  reveal() { this.party.close(); this.party.reveal(); this.news(); }
+  again() { for (const k of ["spins", "crossed"]) this.party.set(k, null); this.party.set("state", "open"); this.news(); }
 }

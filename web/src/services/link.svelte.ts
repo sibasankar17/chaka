@@ -1,73 +1,75 @@
-// The line to the server. One socket carries everything, because a message there costs a twentieth of a web request;
-// plain requests are only for the time without a socket.
-import type { Joined, Push, View } from "../../../engine/protocol";
+// The line to the server: one address for everything. Normally one open socket, because a message there costs a twentieth
+// of a web request; a plain request with the same content is only for the time without a socket.
+import type { Command, Do, Joined, Push, Reply, View } from "../../../engine/protocol";
 import { SERVER, pause } from "./env";
 
 /** ok · error: the server said no · later: no connection, try again */
 export type Result<T> = { ok: T; error?: undefined; later?: undefined } | { error: string; ok?: undefined; later?: undefined } | { later: true; ok?: undefined; error?: undefined };
-export interface Listener { view(v: View, joined?: Joined): void; note(text: string): void; opened(): void }
+export interface Listener { view(v: View, joined?: Joined): void; note(text: string): void; opened(): void; desk?(d: object): void }
 /** The server, or the demo that stands in for it. */
 export interface Backend {
   readonly linked: boolean;
   start(on: Listener): void;
   /** After a silence: connect again now. */
   wake(): void;
-  say(message: object): void;
-  call<T>(path: "join" | "mine", body: object): Promise<Result<T>>;
-  state(): Promise<View | null>;
+  /** Needs no answer, and is not kept: the current state is told again after reconnecting. */
+  tell(what: Do, data: unknown): void;
+  ask<T>(what: Do, data: unknown): Promise<Result<T>>;
 }
 const PATIENCE = 12000;
 
 export class Link implements Backend {
   linked = $state(false);
-  private ws: WebSocket | null = null; private on!: Listener; private view: View | null = null;
-  private wait = 2000; private calls = 0; private asked = new Map<number, (r: Result<never>) => void>();
-  /** The server understands calls over the socket. */
-  private talks = false;
+  private ws: WebSocket | null = null; private on!: Listener; private view: View | null = null; private known = false;
+  private wait = 2000; private calls = 0; private asked = new Map<number, (r: Result<never>) => void>(); private again = 0;
+  /** `room`: "" for a phone, "?desk" for the organiser's page. */
+  constructor(private readonly room = "") {}
 
   start(on: Listener) {
     this.on = on; this.connect();
-    setTimeout(async () => { if (this.view) return; const v = await this.state(); if (v && !this.view) this.take(v); }, 5000);
+    setTimeout(() => { if (!this.known) void this.post([]); }, 5000);
     addEventListener("online", () => { this.wait = 2000; this.connect(); });
     document.addEventListener("visibilitychange", () => this.wake());
   }
-  wake() { if (!document.hidden) this.connect(); }
-  say(message: object) { if (this.linked) this.ws!.send(JSON.stringify(message)); }
+  wake() { if (!document.hidden) { this.wait = Math.min(this.wait, 2000); this.connect(); } }
 
   private connect() {
-    if (this.ws || document.hidden) return;
-    const ws = this.ws = new WebSocket(SERVER.replace(/^http/, "ws") + "/api/live?v=2");
+    if (this.ws || document.hidden) return; clearTimeout(this.again);
+    const ws = this.ws = new WebSocket(SERVER.replace(/^http/, "ws") + "/api" + this.room);
     ws.onopen = () => { this.linked = true; this.on.opened(); };
     ws.onmessage = e => { this.wait = 2000; try { this.hear(JSON.parse(e.data)); } catch (x) { console.error(x); } };
     ws.onclose = () => {
-      this.ws = null; this.linked = this.talks = false; for (const done of this.asked.values()) done({ later: true }); this.asked.clear();
-      setTimeout(() => this.connect(), this.wait * (.7 + Math.random() * .6)); this.wait = Math.min(60000, this.wait * 1.7);
+      this.ws = null; this.linked = false; for (const done of this.asked.values()) done({ later: true }); this.asked.clear();
+      this.again = window.setTimeout(() => this.connect(), this.wait * (.7 + Math.random() * .6)); this.wait = Math.min(60000, this.wait * 1.7);
     };
   }
-  private hear(d: Push | View) {
-    if ("view" in d) { this.talks = true; this.take(d.view); }
+  /** Closes the line for a moment; it comes back by itself. */
+  drop() { this.ws?.close(); }
+  private hear(d: Push) {
+    if ("view" in d) this.take(d.view);
     else if ("patch" in d) { if (this.view) this.take({ ...this.view, ...d.patch } as View, d.joined); }
-    else if ("re" in d) { const done = this.asked.get(d.re); this.asked.delete(d.re); done?.("ok" in d ? { ok: d.ok as never } : verdict(d.status, d.error)); }
+    else if ("re" in d) { const done = this.asked.get(d.re); this.asked.delete(d.re); done?.(verdict(d)); }
     else if ("note" in d) this.on.note(d.note);
-    else if ("state" in d) this.take(d);          // a server of v1.0
+    else if ("desk" in d) this.on.desk?.(d.desk);
   }
-  private take(v: View, joined?: Joined) { this.view = v; this.on.view(v, joined); }
+  private take(v: View, joined?: Joined) { this.view = v; this.known = true; this.on.view(v, joined); }
 
-  call<T>(path: string, body: object): Promise<Result<T>> {
-    if (!this.linked || !this.talks) return this.http<T>(path, body);
-    const id = ++this.calls;
+  tell(what: Do, data: unknown) { if (this.linked) this.ws!.send(JSON.stringify([{ id: ++this.calls, do: what, data } satisfies Command])); }
+  async ask<T>(what: Do, data: unknown): Promise<Result<T>> {
+    const id = ++this.calls, list: Command[] = [{ id, do: what, data }]; if (!this.linked) return this.post<T>(list);
     return Promise.race([
-      new Promise<Result<T>>(done => { this.asked.set(id, done as (r: Result<never>) => void); this.say({ call: path, id, body }); }),
+      new Promise<Result<T>>(done => { this.asked.set(id, done as (r: Result<never>) => void); this.ws!.send(JSON.stringify(list)); }),
       pause(PATIENCE).then((): Result<T> => { this.asked.delete(id); return { later: true }; }),
     ]);
   }
-  async state() { const r = await this.http<View>("state"); return r.ok ?? null; }
-  /** text/plain, so that the browser does not send a second request first to ask for permission. */
-  private async http<T>(path: string, body?: object): Promise<Result<T>> {
+  /** The same content as a plain request. As text/plain the browser does not first ask for permission with a second request. */
+  private async post<T>(list: Command[]): Promise<Result<T>> {
     try {
-      const r = await fetch(`${SERVER}/api/${path}`, { signal: AbortSignal.timeout(PATIENCE), ...(body && { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify(body) }) });
-      const d = await r.json(); return r.ok ? { ok: d } : verdict(r.status, d.error);
+      const r = await fetch(SERVER + "/api", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify(list), signal: AbortSignal.timeout(PATIENCE) });
+      const all = await r.json() as Push[] | { error: string }; if (!Array.isArray(all)) return verdict({ re: 0, error: all.error, status: r.status });
+      let mine: Result<T> = { later: true }; for (const d of all) if ("re" in d) mine = verdict(d); else this.hear(d);
+      return mine;
     } catch { return { later: true }; }
   }
 }
-const verdict = (status: number, error: string): Result<never> => status === 429 || status >= 500 ? { later: true } : { error };
+const verdict = <T>(d: Reply): Result<T> => "ok" in d ? { ok: d.ok as T } : d.status === 429 || d.status >= 500 ? { later: true } : { error: d.error };

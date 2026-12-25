@@ -1,5 +1,5 @@
 // One player for all spoken words: phones let it speak by itself once a tap has started it.
-import { clipOf } from "../../../data/clips";
+import { clipOf } from "../../../engine/quiz";
 import { library } from "./library.svelte";
 import { settings } from "./settings.svelte";
 
@@ -31,7 +31,7 @@ class Narrator {
   }
   /** Inside a tap: a silent start, after which the phone lets it speak by itself. */
   unlock() {
-    if (this.talk) return; const p = this.player; p.muted = true; p.src = library.source("f/a2");
+    if (this.talk) return; const p = this.player, first = library.first; if (!first) return; p.muted = true; p.src = library.source(first);
     p.play().then(() => { if (!this.talk) p.pause(); }, () => {}).then(() => { p.muted = false; });
   }
   /** Seconds told and seconds in all. */

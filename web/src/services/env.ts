@@ -1,8 +1,5 @@
 // Facts about where the game runs.
-declare const API: string | undefined;      // from config.js; empty = demo mode: sample people, nothing saved
-declare const VOICE_V: string, ART_V: string;
-export const SERVER = typeof API === "string" ? API : "", ONLINE = !!SERVER;
-export const VOICE_VERSION = VOICE_V, ART_VERSION = ART_V;
+export const SERVER = ON_TOGETHER && typeof API === "string" ? API : "", ONLINE = !!SERVER;
 export const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 /** Behaviour of a scroll that a script starts. */
 export const glide: ScrollBehavior = calm ? "auto" : "smooth";
