@@ -1,7 +1,7 @@
 // Stories, second chance, words for somebody in a hurry, and the help clock: played on Konark in demo mode, because it has the voices.
 // The rules in brackets are those of the spec.
 import { PORT, Z, at, end, ok, part, phone, pic } from "./kit.mjs";
-const URL = at(process.env.QUIZ_AT || PORT.dev) + "/#/build", N = 24;
+const URL = at(process.env.QUIZ_AT || PORT.app) + "/#/build", N = 24;      // the built page: the hot-reload page starts again whenever somebody saves a file
 /** A phone in the middle of a game: `draft` is what was answered, `cur` the question on show (0 = first). The voice can be asked what it is saying. */
 async function playing(name, { draft = [], cur = 0, ...kept } = {}) {
   const p = await phone(null, { name }); await p.route("**/config.js*", r => r.fulfill({ contentType: "text/javascript", body: "const API=\"\";" })); const all = [...draft, ...Array(N).fill(null)].slice(0, N);
