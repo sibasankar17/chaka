@@ -1136,7 +1136,7 @@ function work(){if(working||!waiting.length)return;working=true;const p=waiting.
     count++;const on=count-side*SIDE;slots[on-1].setAttribute("visibility","visible");g.remove();tally();
     $("men").classList.remove("hit");void $("men").getBoundingClientRect();$("men").classList.add("hit");[0,.2,.4].forEach(chisel);
     if(on===SIDE){ghanta(.6);conch(.9);petals()}
-    setTimeout(()=>{t.remove();if(on<SIDE)place();else $("sun").style.transform=sunAt();working=false;if(waiting.length)work();else if(ONLINE&&view&&count!==view.count)settleCount()},calm?1:waiting.length>2?150:750)})(t0)}
+    setTimeout(()=>{t.remove();place();working=false;if(waiting.length)work();else if(ONLINE&&view&&count!==view.count)settleCount()},calm?1:waiting.length>2?150:750)})(t0)}
 $("add").onclick=()=>{const p=sampleP();people.push(p);arrive(p)};
 
 /* ---------- welcome: the road gate of the venue; through it to the entrance, whose silver gates open to the temple ---------- */
