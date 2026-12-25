@@ -9,7 +9,7 @@ function gfMul(a: number, b: number): number {
 }
 
 export function qrMatrix(payload: string): boolean[][] {
-  const data = new TextEncoder().encode(payload);
+  const data = [...payload].map(c => c.charCodeAt(0));   // addresses are plain ASCII
   if (data.length > 53) throw Error("QR payload too long");
   const bits: number[] = [];
   const append = (v: number, n: number) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
