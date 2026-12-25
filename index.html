@@ -52,7 +52,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #build>.rise{flex:1 1 0;min-height:0}
 .rise>svg,#hubfx{position:absolute;left:50%;top:4px;width:var(--D0);height:var(--D0);transform:translateX(-50%)}
 #build:not(.done)>.rise{container-type:size}#build:not(.done)>.rise>svg,#build:not(.done) #hubfx{width:min(112cqw,(100cqh - 6px)/.488);height:min(112cqw,(100cqh - 6px)/.488)}
-#build:not(.done) #hub,.done #hubgo{display:none}#hubgo{cursor:pointer;outline:none}
+#build:not(.done) #hub,.done #hubgo{display:none}#hubgo{cursor:pointer;outline:none}.told #hubgo circle+circle{fill:#b98a4a}.told #hubgo text{opacity:.65}.told #hubarr{opacity:0}
 /* every few seconds the arrows round the middle turn once, with one ripple, and then rest: a phone battery must last the quiz. When the game invites, it ripples and a hand shows the tap.
    Each moving piece is its own small layer over the wheel, so that the wheel itself is never drawn again */
 #hubfx{pointer-events:none}#hubfx>*{position:absolute;will-change:transform}.done #hubfx{display:none}
@@ -534,8 +534,10 @@ let inviteAt=3+(Math.random()*2|0), inviteT=0;const uninvite=()=>{clearTimeout(i
 setInterval(()=>{const c=$("wheelbox").classList;if(calm||document.hidden||!open("build")||$("qpanel").hidden||!$("gate").hidden||lock||c.contains("call"))return;c.add("wink");setTimeout(()=>c.remove("wink"),1650)},9000);
 function invite(k){if(!open("build")||$("qpanel").hidden||lock||hopping||answers.filter((a,q)=>a==null&&q!==cur).length<2)return false;
   inviteAt=answers.filter(a=>a!=null).length+4+(Math.random()*3|0);uninvite();$("wheelbox").classList.add("call");inviteT=setTimeout(uninvite,8000);say(TEASE.spin[k],5600);speak("spin"+(k+1));return true}
+// while a story is being told the wheel stands still: it cannot be dragged, spun or tapped to another question
+let lockSaid=0;function listening(){if(!talk||!talk.story||!open("build")||$("qpanel").hidden)return false;knock(0,.3);if(Date.now()-lockSaid>2500){lockSaid=Date.now();say("କାହାଣୀ ଚାଲିଛି। ସରିଲେ ଚକ ଘୂରିବ।",3000)}return true}
 function luck(){
-  if(lock||hopping||$("qpanel").hidden)return;uninvite();inviteAt=Math.max(inviteAt,answers.filter(a=>a!=null).length+4);const all=[...Array(N).keys()].filter(q=>q!==cur),can=all.filter(q=>answers[q]==null),from=can.length?can:answers[cur]==null?[]:all;
+  if(lock||hopping||$("qpanel").hidden||listening())return;uninvite();inviteAt=Math.max(inviteAt,answers.filter(a=>a!=null).length+4);const all=[...Array(N).keys()].filter(q=>q!==cur),can=all.filter(q=>answers[q]==null),from=can.length?can:answers[cur]==null?[]:all;
   if(!from.length){say("ଏଇଟି ଶେଷ ପ୍ରଶ୍ନ!",3000);return knock(0,.3)}
   const q=from[Math.random()*from.length|0],k=lucky++%LUCK.length,D=calm?0:3800;lock=true;closeStory();say(LUCK[k],D+1200);const said=speak("r"+(k+1));
   const way=((-q*STEP-rot)%360-360)%360,to=rot+(way>-150?way-360:way),s=$("spin"),t0=performance.now(),r0=rot;let tick=0;s.style.transition="none";
@@ -584,7 +586,7 @@ function onward(){const n=answers.findIndex((v,i)=>v==null&&i>cur),m=n<0?answers
 function half(done){const h=$("half");$("halfwheel").innerHTML=svg(wheelInner(answers));$("halft").textContent=STAGE[done];$("halfp").textContent=done===12?"ବାଃ! ଟିକିଏ ବିଶ୍ରାମ ନିଅନ୍ତୁ।":"ଚକ ପ୍ରାୟ ତିଆରି!";h.hidden=false;unsay();conch(.1);petals();
   return new Promise(res=>{const end=()=>{clearTimeout(t);h.hidden=true;h.onclick=null;res()},t=setTimeout(end,done===12?6500:4200);setTimeout(()=>{if(!h.hidden)h.onclick=()=>{hush();end()}},500)})}
 function choose(q,a){
-  if(lock)return;const here=q===cur&&!$("qpanel").hidden;
+  if(lock)return;const here=q===cur&&!$("qpanel").hidden;if(!here&&listening())return;
   if(!carved.has(q)){if(!here){finish(false);go(q)}else knock(0,.2);return}   // not read yet
   const cut=here&&telling(),weighing=here&&weigh===q,quick=here&&!heard.has(q)&&Date.now()-(readyAt[q]||0)<1500;
   const past=last.filter(p=>p.q!==q),same=answers[q]!==a&&past.length>1&&past.slice(-2).every(p=>p.a===a)&&(past.length<3||past.at(-3).a!==a);
@@ -647,7 +649,7 @@ let rolled=false;$("storyt").addEventListener("pointerdown",()=>rolled=true);
 // a long story scrolls line by line with the voice; a small arrow while more is to come
 const more=()=>{const p=$("storyt");$("leaf").classList.toggle("more",p.scrollHeight-p.clientHeight-p.scrollTop>12)};$("storyt").addEventListener("scroll",more);
 player.ontimeupdate=()=>{const p=$("storyt");if(rolled||storyOf<0||!/\/\d\d$/.test(player.dataset.file||"")||!player.duration)return;const l=parseFloat(getComputedStyle(p).lineHeight),y=Math.round((p.scrollHeight-p.clientHeight)*Math.min(1,Math.max(0,(player.currentTime/player.duration-.25)/.6))/l)*l;if(Math.abs(y-p.scrollTop)>l/2)p.scrollTo({top:y,behavior:calm?"auto":"smooth"})};
-function hush(){clearTimeout(autoT);if(talk){const t=talk;talk=null;player.pause();if(t.end)t.end();if(t.story&&weigh===cur)decide()}$("leaf").classList.remove("now")}
+function hush(){clearTimeout(autoT);if(talk){const t=talk;talk=null;player.pause();if(t.end)t.end();if(t.story&&weigh===cur)decide()}$("leaf").classList.remove("now");$("wheelbox").classList.remove("told")}
 function load(v,n){const k=v+"/"+n;player.dataset.file=k;if(!bag.has(k)){first=k;stock()}player.src=bag.get(k)||clip(v,n)}
 // one spoken line; resolves when it ends, is cut short, or cannot play
 function speak(name){hush();const v=store.get("voice","f");if(!v||muted||!bag.has(v+"/"+name))return Promise.resolve(false);
@@ -675,7 +677,7 @@ let leafOf=-1;function leafArt(){if(leafOf===cur)return;leafOf=cur;$("leafart").
 function leaf(){const v=store.get("voice","f"),on=storyOf>=0,t=on?STORY[storyOf]:held(cur)?"ପ୍ରଥମେ ଉତ୍ତର, ତା’ପରେ କାହାଣୀ":v?"କାହାଣୀ ଶୁଣନ୍ତୁ":"କାହାଣୀ ପଢ଼ନ୍ତୁ",p=$("storyt");$("leaf").classList.toggle("on",on);$("leaf").classList.toggle("read",!v);if(p.textContent!==t){p.textContent=t;p.scrollTop=0}more()}
 function voices(){const v=store.get("voice","f");document.querySelectorAll("[data-voice]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.voice===v));$("auto").setAttribute("aria-checked",!!store.get("auto",false));return v}
 function tellStory(from){hush();clearTimeout(soonT);holding=null;const v=voices();if(!v||storyOf<0)return;
-  const t=talk={story:true};load(v,String(storyOf+1).padStart(2,"0"));if(from>0)player.addEventListener("loadedmetadata",()=>{if(talk===t)player.currentTime=from},{once:true});$("leaf").classList.add("now");
+  const t=talk={story:true};load(v,String(storyOf+1).padStart(2,"0"));if(from>0)player.addEventListener("loadedmetadata",()=>{if(talk===t)player.currentTime=from},{once:true});$("leaf").classList.add("now");$("wheelbox").classList.add("told");
   player.play().catch(()=>{if(talk===t)hush()})}
 function openStory(wait){storyOf=cur;hearing(cur);leaf();rolled=false;
   if(!wait||talk&&talk.story)hush();if(!muted)wait?tellSoon(cur,wait):tellStory()}
@@ -721,15 +723,15 @@ setInterval(()=>{const ready=!$("ready").hidden,at=document.hidden||!$("prefs").
   const n=nudged++;if(at[0]==="q"&&!heard.has(cur)&&!held(cur))$("leaf").classList.add("call");if(at[0]==="q"&&n===2&&invite(2)){still=Date.now();return}remind(at==="name"?4:at==="ready"?3:n>1?2:n===0&&!heard.has(cur)&&!held(cur)?0:1);still=Date.now()-IDLE[n]*1000},1000);
 
 /* ---------- turn the wheel by hand ---------- */
-{const box=$("wheelbox");let down=null,raf=0,near=0,left=-1;
+{const box=$("wheelbox");let down=null,raf=0,near=0;
  const angle=e=>{const b=box.firstChild.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)*180/Math.PI};
  const turn=d=>{rot+=d;const s=$("spin");s.style.transition="none";s.style.transform=`rotate(${rot}deg)`;
    const n=((Math.round(-rot/STEP)%N)+N)%N;if(n!==near){near=n;knock(0,.35);if(!$("qpanel").hidden){cur=n;question()}}};
- const settle=()=>{raf=0;if($("qpanel").hidden)$("spin").style.transition="";else{go(near);if(left>=0&&left!==near)tease("cut");left=-1}};
+ const settle=()=>{raf=0;if($("qpanel").hidden)$("spin").style.transition="";else go(near)};
  box.addEventListener("pointerdown",e=>{if(lock||e.button||down)return;const coasting=raf;cancelAnimationFrame(raf);raf=0;near=((Math.round(-rot/STEP)%N)+N)%N;
    down={id:e.pointerId,x:e.clientX,y:e.clientY,a:angle(e),t:e.timeStamp,v:0,drag:false,coasting}});
  box.addEventListener("pointermove",e=>{if(!down||e.pointerId!==down.id)return;
-   if(!down.drag){if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)return;down.drag=true;if(telling())left=cur;down.a=angle(e);down.t=e.timeStamp;box.setPointerCapture(e.pointerId);box.classList.add("held");return}
+   if(!down.drag){if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)return;if(listening()){down=null;return}down.drag=true;down.a=angle(e);down.t=e.timeStamp;box.setPointerCapture(e.pointerId);box.classList.add("held");return}
    const a=angle(e),d=((a-down.a)%360+540)%360-180,dt=Math.max(1,e.timeStamp-down.t);down.v=down.v*.6+d/dt*.4;down.a=a;down.t=e.timeStamp;turn(d)});
  const up=e=>{if(!down||e.pointerId!==down.id)return;const o=down;down=null;box.classList.remove("held");
    if(!o.drag){if(o.coasting)settle();return}
