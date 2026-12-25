@@ -58,4 +58,4 @@ export const VILLAGES = `ଅଗସ୍ତୀନୂଆଗାଁ
 ସାବୁଳିଆ
 ହୁଗୁଳାପଟା
 ସିଙ୍ଗିପୁର
-ସୁଡବଗଡ`.normalize("NFC").split("\n");
+ପୁଟବଗଡ଼`.normalize("NFC").split("\n");
