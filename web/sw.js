@@ -28,10 +28,14 @@ async function newest() {
   const line = await (await load(self.location.href)).text(), [, version] = line.match(/VERSION = "(\w+)"/), [, files] = line.match(/FILES = (\[[^\]]*\])/);
   return collect(version, JSON.parse(files));
 }
+/** The newest version that is whole on this phone. It may be newer than this worker, which is replaced only a moment later. */
+async function kept() {
+  for (const k of (await caches.keys()).filter(k => k.startsWith(boxOf(""))).reverse()) { const hit = await (await caches.open(k)).match("./"); if (hit) return hit; }
+}
 async function page(e) {
-  const kept = await (await caches.open(boxOf(VERSION))).match("./"), fresh = newest(); e.waitUntil(fresh.catch(() => {}));
-  if (!kept) return fresh.catch(() => fetch(e.request));      // the phone has thrown our box away
-  return await Promise.race([fresh.catch(() => null), new Promise(r => setTimeout(r, WAIT))]) || kept;
+  const old = await kept(), fresh = newest(); e.waitUntil(fresh.catch(() => {}));
+  if (!old) return fresh.catch(() => fetch(e.request));      // the phone has thrown our box away
+  return await Promise.race([fresh.catch(() => null), new Promise(r => setTimeout(r, WAIT))]) || old;
 }
 /** Everything else: from the phone if it is there. */
 async function part(request) {
