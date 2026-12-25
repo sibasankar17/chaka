@@ -50,7 +50,7 @@ export class Link implements Backend {
   drop() { this.ws?.close(); }
   private hear(d: Push) {
     if ("view" in d) this.take(d.view);
-    else if ("patch" in d) { if (this.view) this.take({ ...this.view, ...d.patch } as View, d.joined); }
+    else if ("patch" in d) { if (!this.view) return; const [one, ...more] = d.joined ?? [], v = { ...this.view, ...d.patch } as View; this.take(v, one); for (const j of more) this.on.view(v, j); }
     else if ("re" in d) { const done = this.asked.get(d.re); this.asked.delete(d.re); done?.(verdict(d)); }
     else if ("note" in d) this.on.note(d.note);
     else if ("desk" in d) this.on.desk?.(d.desk);

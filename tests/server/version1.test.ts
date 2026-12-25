@@ -38,10 +38,10 @@ async function event() {
   await admin("soon", { do: "countdown", at: Date.now() + 1000 }); await admin("countdown", { do: "countdown", at: Date.now() + 60000 }); await admin("stop", { do: "stop_countdown" }); await admin("open", { do: "open" });
   // the phones play
   phone.raw(JSON.stringify({ run: crypto.randomUUID(), firsts: "AB" + "-".repeat(22) })); await phone.until(() => phone.view.stats); await wait(300);
-  const a = old(AAA, "Asha", "Puri", { helped: 8 }), first = keep("join", await say("POST", "join", a)); keep("join again", await say("POST", "join", a));
+  const a = old(AAA, "Asha", "Puri", { helped: 8 }), first = keep("join", await say("POST", "join", a)); await phone.until(() => phone.joined.length === 1); keep("join again", await say("POST", "join", a));
   keep("same name", await say("POST", "join", old(AAA, "asha.", "PURI"))); keep("no name", await say("POST", "join", old(AAA, " ", "Puri"))); keep("bad answers", await say("POST", "join", old("ABC", "Bina", "Puri")));
   keep("no request id", await say("POST", "join", { ...a, req: "x" })); keep("from nowhere", await say("POST", "join", old(AAA, "Bina", "Puri", { src: "fax" })));
-  for (const [i, name] of ["Bina", "Chitra", "Dilip"].entries()) keep("join " + name, await say("POST", "join", old(AAA, name, i < 2 ? "Puri" : "Konrak")));
+  for (const [i, name] of ["Bina", "Chitra", "Dilip"].entries()) { keep("join " + name, await say("POST", "join", old(AAA, name, i < 2 ? "Puri" : "Konrak"))); await phone.until(() => phone.joined.length === i + 2); }      // wheels that come in the same half second are told of together
   keep("mine", await say("POST", "mine", own(first))); keep("mine, wrong", await say("POST", "mine", { list: 5 })); keep("nobody's", await say("POST", "mine", { list: [{ id: "P0001", token: "x" }] }));
   // the organiser puts things right, closes, spins, reveals
   await admin("edit", { do: "edit", id: "P0002", name: "Bina Das", village: "Puri" }); await admin("rename", { do: "edit", from: "Konrak", village: "Konark" }); await admin("edit nobody", { do: "edit", id: "P0099", name: "x", village: "y" }); await admin("edit to a used name", { do: "edit", id: "P0002", name: "Asha", village: "Puri" });
@@ -69,7 +69,7 @@ describe("SRV-1", () => {
   });
   it("both versions side by side in one event; only the spec's changes differ: 4.5 EVT-2 EVT-5, no paper", async () => {
     const o = new Organiser(new Post(), pin); await o.do("desk"); await o.fresh(true); const one = await Phone.call("/api/live"), two = await Phone.call();
-    const a = await say("POST", "join", old(AAA, "Old page", "Puri")), b = await two.ask("join", wheel(o.desk.round, AAA, { name: "New page", village: "Konark" })); expect([a.status, a.body.id, b.ok.id]).toEqual([201, "P0001", "P0002"]);
+    const a = await say("POST", "join", old(AAA, "Old page", "Puri")); await one.until(() => one.joined.length === 1); const b = await two.ask("join", wheel(o.desk.round, AAA, { name: "New page", village: "Konark" })); expect([a.status, a.body.id, b.ok.id]).toEqual([201, "P0001", "P0002"]);
     await one.until(() => one.joined.length === 2); await two.until(() => two.joined.length === 2); expect(one.view).toMatchObject({ count: 2, recent: [{ name: "New page", src: "phone" }, { name: "Old page", src: "phone" }] }); expect(one.got.every(m => !("patch" in m) && !("view" in m))).toBe(true);
     expect((await say("POST", "join", old(AAA, "Sheet", "Puri", { src: "paper", sheet: "K0001" }))).body).toEqual({ error: "bad" });
     await o.do("desk"); await o.do("close"); expect((await say("POST", "admin", { do: "countdown", at: Date.now() + 60000 }, pin)).body).toEqual({ error: "cannot_count" }); expect((await say("POST", "join", old(AAA, "Late", "Puri"))).status).toBe(201);

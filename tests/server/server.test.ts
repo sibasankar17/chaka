@@ -124,8 +124,10 @@ describe("the one address", () => {
     const page = await Phone.call("/api?desk", "10.0.0.4"), p = await Phone.call(), o = await organiser(); await o.fresh(true); await wait(5000); expect(page.got).toEqual([]);
     await p.until(() => p.view.state === "open"); p.got.length = 0; await post([{ id: 1, do: "join", data: wheel(o.desk.round, AAA, { name: "Dolly" }) }]); await p.until(() => p.joined.length);
     expect(p.got).toHaveLength(1); expect(Object.keys(p.got[0].patch).sort()).toEqual(["count", "now", "recent", "villages"]);
-    const s = new Organiser(page, pin); await s.do("login"); page.got.length = 0; await post([{ id: 1, do: "join", data: wheel(o.desk.round) }]); await page.until(() => page.desk?.count === 2, 5000);
-    for (let i = 0; i < 5; i++) await post([{ id: 1, do: "join", data: wheel(o.desk.round) }]); await page.until(() => page.desk?.count === 7, 6000); expect(page.got.length).toBeLessThanOrEqual(3);
+    // thirty wheels in the same moment are told of together, the last twelve by name: a thousand phones could not take one message for each
+    p.got.length = p.joined.length = 0; await Promise.all(Array.from({ length: 30 }, () => post([{ id: 1, do: "join", data: wheel(o.desk.round) }]))); await p.until(() => p.view.count === 31); expect(p.got.length).toBeLessThanOrEqual(3); expect(p.joined.length).toBeGreaterThanOrEqual(12); expect(new Set(p.joined.map(j => j.id)).size).toBe(p.joined.length);
+    const s = new Organiser(page, pin); await s.do("login"); page.got.length = 0; await post([{ id: 1, do: "join", data: wheel(o.desk.round) }]); await page.until(() => page.desk?.count === 32, 5000);
+    for (let i = 0; i < 5; i++) await post([{ id: 1, do: "join", data: wheel(o.desk.round) }]); await page.until(() => page.desk?.count === 37, 6000); expect(page.got.length).toBeLessThanOrEqual(3);
     await s.do("logout"); page.got.length = 0; await post([{ id: 1, do: "join", data: wheel(o.desk.round) }]); await wait(5000); expect(page.got).toEqual([]);
   });
 });

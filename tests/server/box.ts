@@ -35,6 +35,8 @@ export class Box {
   stop(hard = false) { try { if (hard) execFileSync("systemctl", ["kill", "-s", "KILL", UNIT], { stdio: "ignore" }); execFileSync("systemctl", ["stop", UNIT], { stdio: "ignore" }); } catch { /* not running */ } }
   /** On the same state. `hard`: as if the power had gone. */
   async restart(hard = false, vars?: Record<string, string>) { this.stop(hard); await this.start(vars); }
+  /** Memory at most and processor time so far. */
+  use() { const o = execFileSync("systemctl", ["show", UNIT, "-p", "MemoryPeak", "-p", "CPUUsageNSec", "--value"], { encoding: "utf8" }).trim().split("\n").map(Number); const [cpu, mem] = o[0] > o[1] ? o : [o[1], o[0]]; return `the test server: at most ${Math.round(mem / 2 ** 20)} MB, ${Math.round(cpu / 1e9)} s of processor`; }
   log() { return execFileSync("journalctl", ["-u", UNIT, "-n", "200", "--no-pager", "-o", "cat"], { encoding: "utf8" }); }
   end() { if (!existsSync(this.dir)) return; this.stop(); rmSync(this.dir, { recursive: true, force: true }); }
 }

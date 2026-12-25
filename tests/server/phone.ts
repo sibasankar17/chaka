@@ -30,7 +30,7 @@ export class Phone implements Line {
     this.got.push(d); const m = d as Push;
     if ("re" in m) { this.asked.get(m.re)?.(m as Said); this.asked.delete(m.re); }
     else if ("view" in m) this.view = m.view;
-    else if ("patch" in m) { this.view = { ...this.view, ...m.patch } as View; if (m.joined) this.joined.push(m.joined); }
+    else if ("patch" in m) { this.view = { ...this.view, ...m.patch } as View; if (m.joined) this.joined.push(...m.joined); }
     else if ("note" in m) this.notes.push(m.note); else if ("desk" in m) this.desk = m.desk;
     else { const { joined, ...v } = d; if (joined) this.joined.push(joined); this.view = v.state ? v : { ...this.view, ...v }; }      // version 1
   }
