@@ -525,7 +525,7 @@ function remembered(q,a){if(!run)newRun();if(firsts[q]!=="-")return;firsts=first
 const STAGE={6:"ଚକର ଏକ ଚଉଠ ଗଢ଼ା ହେଲା!",12:"ଅଧା ଚକ ଗଢ଼ା ହେଲା!",18:"ଆଉ ମାତ୍ର ଛଅଟି ଅର!"};
 // a second chance on four questions: first the answer, then the story, then keep it or change it
 const TWICE=new Set([6,13,15,19]), kept=new Set(), held=q=>TWICE.has(q)&&answers[q]==null&&answers.filter(a=>a==null).length>1;let weigh=-1;
-function again(q){kept.add(q);weigh=q;$("next").classList.add("call");closeStory();say("ଏବେ କାହାଣୀ ଶୁଣନ୍ତୁ। ତା’ପରେ ଉତ୍ତର ରଖନ୍ତୁ, କିମ୍ବା ବଦଳାନ୍ତୁ।",7000);
+function weighIt(q){kept.add(q);weigh=q;$("next").classList.add("call");closeStory();say("ଏବେ କାହାଣୀ ଶୁଣନ୍ତୁ। ତା’ପରେ ଉତ୍ତର ରଖନ୍ତୁ, କିମ୍ବା ବଦଳାନ୍ତୁ।",7000);
   setTimeout(()=>{if(weigh===q&&storyOf<0)speak("keep").then(()=>{if(weigh===q&&cur===q&&storyOf<0&&open("build"))openStory(0)})},250)}
 function onward(){const n=answers.findIndex((v,i)=>v==null&&i>cur),m=n<0?answers.indexOf(null):n;m<0?finish(true):go(m)}
 // half the wheel, and the last six: the whole wheel fills the screen for a moment; a tap goes on
@@ -540,7 +540,7 @@ function choose(q,a){
   const done=answers.filter(v=>v!=null).length,fresh=done>before;if(fresh&&STAGE[done]){say(STAGE[done]);ghanta(.1,.14)}
   const twice=here&&fresh&&done<N&&TWICE.has(q)&&!kept.has(q),note=same&&!twice&&!STAGE[done];if(note)say("ଏକା ଅକ୍ଷର ତିନି ଥର! ଚାହିଁଲେ ବଦଳାଇ ପାରିବେ।",3400);
   const them=here&&fresh&&done<N&&!STAGE[done]&&!twice&&!note?others(q):null;remembered(q,a);if(them)say(them[0],4200);
-  if(!here)return;if(twice)return done===12||done===18?half(done).then(()=>{if(cur===q&&open("build"))again(q)}):again(q);lock=true;turning=q;closeStory();
+  if(!here)return;if(twice)return done===12||done===18?half(done).then(()=>{if(cur===q&&open("build"))weighIt(q)}):weighIt(q);lock=true;turning=q;closeStory();
   // a word for the builder, never about right or wrong; the next question comes when it has been said
   const pause=ms=>new Promise(r=>setTimeout(r,ms)),word=fresh&&done<N?pause(180).then(()=>done===12?speak("half2").then(ok=>ok||speak("s12")):speak(STAGE[done]?"s"+done:them?them[1]:"a"+(done%8+1))):null;
   Promise.all([pause(them?1900:note?2400:calm?150:480),fresh&&(done===12||done===18)&&half(done),word&&Promise.race([word,pause(them?4200:done===12?6500:3200)])]).then(()=>{lock=false;turning=-1;if(them&&$("say").textContent===them[0])unsay();if(cur!==q||!open("build")||$("qpanel").hidden)return;const n=answers.findIndex((v,i)=>v==null&&i>cur),m=n<0?answers.indexOf(null):n;
