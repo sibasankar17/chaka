@@ -44,7 +44,7 @@ export function carve() {
   if (round.answers[q] != null) round.carved[q] = true; if (round.carved[q] || !asking()) return;      // not before somebody sees it
   play.carving = q; const n = SHAPE.choices[q];
   for (let i = 0; i < n; i++) carveT.push(window.setTimeout(() => { if (asking()) sounds.chisel(); }, CARVE.first + i * CARVE.gap));
-  carveT.push(window.setTimeout(() => { play.carving = -1; round.carved[q] = true; round.readyAt[q] = Date.now(); }, CARVE.first + (n - 1) * CARVE.gap + CARVE.rest));
+  carveT.push(window.setTimeout(() => { play.carving = -1; if (!asking()) return; round.carved[q] = true; round.readyAt[q] = Date.now(); }, CARVE.first + (n - 1) * CARVE.gap + CARVE.rest));
 }
 
 /* ---------- the board brings a question ---------- */
@@ -146,9 +146,10 @@ export function passing(q: number) { if (!ui.ready) { round.cur = q; question();
 export function stopped(q: number) { if (!ui.ready) go(q); }
 
 /* ---------- from the beginning ---------- */
+/** All is empty again. Nothing is asked yet: that begins with `begin`. */
 export function anew() {
-  S.forgetFaded(); Object.assign(round, R.newRound(SHAPE), { cur: round.cur }); hop.on = false; hop.a = -1; store.set("draft", null); store.set("helped", []); store.set("heard", []);
-  S.closeStory(); finish(false); go(0);
+  S.forgetFaded(); Object.assign(round, R.newRound(SHAPE), { cur: 0 }); store.set("at", 0); stays++; turnNo++; play.lock = false; play.turning = -1; hop.on = false; hop.a = -1; store.set("draft", null); store.set("helped", []); store.set("heard", []);
+  carveT.forEach(clearTimeout); play.carving = -1; uninvite(); S.forgetSecond(); S.closeStory(); finish(false);
 }
 export function begin() {
   const n = R.resumeAt(round, store.get("at", 0)); if (n < 0) return finish(true); finish(false); go(n);

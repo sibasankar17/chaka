@@ -61,4 +61,4 @@ export function startFlow() {
 }
 /** A quiz for one: from the last answer to the result, and from there to a new game. */
 export const result = () => show("own");
-export const playAgain = () => { P.anew(); show("build"); };
+export const playAgain = () => { P.anew(); show("build"); P.begin(); };

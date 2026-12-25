@@ -51,7 +51,7 @@ export const counting = () => ONLINE && view?.state === "waiting" && view.start 
 /** A new round: the answers of the old one are forgotten, sent or in the making. What was not sent yet is refused by the server, and that is said. */
 function forget() {
   sent.now = []; refused.now = refused.now.filter(r => !r.entry); if (pending) { pending = null; ui.form = false; }
-  newRun(); if (round.answers.some(a => a != null)) P.anew();
+  newRun(); if (round.answers.some(a => a != null)) { P.anew(); if (at("build")) P.begin(); }
 }
 
 function apply(v: View, joined?: Joined) {

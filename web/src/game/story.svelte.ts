@@ -38,7 +38,7 @@ export function tell(from = 0) {
 /** The story of a new question waits for the answers to be carved, and for the word that is still being said. */
 function tellSoon(q: number, ms: number) {
   clearTimeout(soonT);
-  const go = () => { if (round.cur !== q || story.of !== q || !at("build")) return; if (narrator.talk) soonT = window.setTimeout(go, 250); else tell(); };
+  const go = () => { if (round.cur !== q || story.of !== q || !asking()) return; if (narrator.talk) soonT = window.setTimeout(go, 250); else tell(); };
   soonT = window.setTimeout(go, ms);
 }
 export function openStory(wait: number) {
