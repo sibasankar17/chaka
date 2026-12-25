@@ -14,7 +14,8 @@ export const secrets = () => { const s = readFileSync("/srv/quiz/worker/.dev.var
 const WAIT = 4000;
 let bad = 0; const open = [];
 export const ok = (name, good, more = "") => { if (!good) bad++; console.log(good ? "ok  " : "FAIL", name, good ? "" : more); return !!good; };
-export const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+export const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required",
+  "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"] });      // a test never reaches anything outside, above all not the live game
 
 /** A phone. Errors in the page count as failures at the end. */
 export async function phone(url, { w = 360, h = 640, name = "phone", scale = 2, sw = "block", ...more } = {}) {
