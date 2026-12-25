@@ -162,6 +162,14 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;max-width:900px;margin:14px auto}
 #awards div{background:var(--ivory);color:var(--ink);border-radius:20px;padding:14px 18px;text-align:center;font-weight:700;font-size:21px;line-height:1.5}
 #awards h2{margin:0;font-size:24px}#awards small{display:block;font-weight:500;font-size:16px}
+/* Welcome: through the lion gate to Maa Ramachandi's temple */
+#gate{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;text-align:center;color:#fff6e2;background:linear-gradient(#27305f,#8f4a78 46%,#ffb45c 80%)}
+#gate h1{font-size:clamp(25px,7.2vw,38px);margin:max(18px,env(safe-area-inset-top)) 14px 2px;line-height:1.3}
+#gate p{margin:0 14px;font-weight:700;font-size:clamp(16px,4.4vw,21px);line-height:1.5}
+#gate svg{overflow:visible;flex:1;min-height:0;width:100%;display:block;transform-origin:50% 80%}
+#gate .big{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;font-size:24px;padding-left:34px;padding-right:34px}
+#gate .flag{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.6s ease-in-out infinite alternate}@keyframes wave{to{transform:skewY(14deg) scaleX(.86)}}
+#gate.in{pointer-events:none;animation:fadeout .5s 1.15s forwards}#gate.in svg{transition:transform 1.6s cubic-bezier(.6,0,.8,.6);transform:scale(6)}#gate.in h1,#gate.in p,#gate.in .big{opacity:0;transition:opacity .3s}@keyframes fadeout{to{opacity:0}}
 /* Konark scene */
 #scene{display:block;width:100%;border-radius:22px;background:#27305f}#sun,#men{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}.mallet{transform-origin:5px -56px;transform-box:view-box}.hit .mallet{animation:hit .2s ease-in 4}@keyframes hit{50%{transform:rotate(38deg)}}
 #konark h1{font-size:clamp(20px,3.3vw,31px);margin:2px 0 10px}
@@ -187,6 +195,12 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
 <svg class="frieze" id="edge" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
 <header><b>ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</b><button id="mute" aria-label="ଶବ୍ଦ">🔔</button></header>
 
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gatet" hidden>
+  <h1 id="gatet">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</h1>
+  <p>ମା’ ରାମଚଣ୍ଡୀଙ୍କ ପୀଠ<br>୩୦ ଡିସେମ୍ବର ୨୦୨୬, ବୁଧବାର</p>
+  <svg id="gatepic" viewBox="0 0 400 588" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+  <button class="big" id="enter">ଭିତରକୁ ଆସନ୍ତୁ</button>
+</div>
 <div id="notice" role="status" hidden></div>
 <main>
   <section class="view" id="build">
@@ -754,6 +768,39 @@ function work(){if(working||!waiting.length)return;working=true;const p=waiting.
     setTimeout(()=>{t.remove();if(on<SIDE)place();else $("sun").style.transform=`translateY(${330-((count-1)%24+1)/24*230}px)`;working=false;if(waiting.length)work();else if(ONLINE&&view&&count!==view.count)settleCount()},calm?1:waiting.length>2?150:750)})(t0)}
 $("add").onclick=()=>{const p=sampleP();people.push(p);arrive(p)};
 
+/* ---------- welcome: our own drawing of the lion gate and temple at the venue ---------- */
+function gatePic(){
+  const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`, red="#c42a3f",dark="#8e1b30",gold="#eeb02c",deep="#c07c12",lemon="#e3c22f",olive="#b2921c",orange="#e4632a";
+  const flag=(x,y,s)=>`<path d="M${x} ${y}V${y-30*s}" stroke="#5a2a1c" stroke-width="${2.4*s}"/><path class="flag" d="M${x+1} ${y-30*s}l${22*s} ${7*s}l${-22*s} ${7*s}z" fill="#e0243c"/>`;
+  // ribbed stone cushion with the pot on top
+  const crown=(x,y,w)=>{const h=w*.44;let s=`<path d="M${x-w*.34} ${y}h${w*.68}l-${w*.06} -${w*.12}h-${w*.56}z" fill="${deep}"/><ellipse cx="${x}" cy="${y-w*.12-h/2}" rx="${w/2}" ry="${h/2}" fill="${gold}"/>`;
+    for(const k of [-.36,-.2,0,.2,.36])s+=`<path d="M${x+k*w} ${y-w*.14}Q${x+k*w*1.25} ${y-w*.12-h/2} ${x+k*w*.7} ${y-w*.1-h*.96}" fill="none" stroke="${deep}" stroke-width="${w*.03}"/>`;
+    const t=y-w*.12-h;return s+`<ellipse cx="${x}" cy="${t}" rx="${w*.26}" ry="${w*.07}" fill="${deep}"/><path d="M${x-w*.1} ${t}q-${w*.12} -${w*.17} ${w*.1} -${w*.3}q${w*.22} ${w*.13} ${w*.1} ${w*.3}z" fill="${gold}"/>`};
+  const top=(y,w)=>y-w*.12-w*.44-w*.28;
+  const roof=(x,y,n,w0,w1,h)=>{let s="";for(let i=0;i<n;i++){const w=w0+(w1-w0)*i/(n-1),yy=y-(i+1)*h;s+=`<path d="M${x-w/2} ${yy+h}h${w}l-${h*.35} -${h}h-${w-h*.7}z" fill="${red}"/>`+R(x-w/2-1,yy+h*.66,w+2,h*.34,i%2?gold:"#f3c14d",1)}return s};
+  // temple, seen through the gate
+  let s=`<path d="M0 392Q50 300 118 330Q190 262 262 322Q330 290 400 372V520H0z" fill="#3f6b3c"/><path d="M0 420Q90 350 170 392Q280 340 400 408V520H0z" fill="#2f5631"/>`;
+  s+=R(-900,456,2200,400,"#5b7a3a")+`<path d="M164 456H236L372 588V700H28V588z" fill="#d9b98a"/>`;
+  {const x=200,b=462;s+=R(x-64,b-8,128,8,deep,2);for(let i=0;i<7;i++)s+=R(x-59,b-16-i*8,118,8,i%2?red:gold,2);
+   s+=[-40,40].map(d=>R(x+d-9,b-52,18,30,"#1f7d64",3)+`<circle cx="${x+d}" cy="${b-42}" r="4.5" fill="#f6d9a4"/><path d="M${x+d-6} ${b-24}l2.5 -13h7l2.5 13z" fill="#e87aa0"/>`).join("");
+   s+=roof(x,b-64,9,132,74,8.6)+crown(x,b-141,66)+flag(x,top(b-141,66)+2,.75);
+   s+=R(x-17,b-40,34,40,"#1f7d64",3)+R(x-12,b-34,24,34,"#3a1018",3)+`<circle cx="${x}" cy="${b-20}" r="13" fill="#ffd27a" opacity=".55"/><circle cx="${x}" cy="${b-18}" r="5" fill="#fff1c4"/>`+roof(x,b-40,5,42,22,5.4)+crown(x,b-67,20)}
+  // gate
+  const pillar=x=>{let p="";const band=(y,w,h,f)=>R(x-w/2,y,w,h,f,2);
+    p+=band(262,66,10,lemon)+band(272,58,8,olive)+band(280,64,10,lemon)+band(290,56,8,olive)+band(298,64,10,lemon)+band(308,58,20,lemon)+[-16,0,16].map(d=>`<path d="M${x+d-7} 324a7 7 0 0 1 14 0z" fill="#fff6e2"/>`).join("")+band(328,66,7,olive);
+    p+=band(335,56,74,orange)+R(x-17,343,34,60,dark,16)+`<path d="M${x-6} 396l1 -24q-9 -4 -7 -14l5 2q7 -3 14 0l5 -2q2 10 -7 14l1 24z" fill="#d98a5a"/><circle cx="${x}" cy="353" r="6" fill="#d98a5a"/><path d="M${x-6} 350l6 -9l6 9z" fill="${gold}"/>`;
+    return p+band(409,64,9,lemon)+band(418,58,8,olive)+band(426,66,10,lemon)+band(436,60,10,olive)+band(446,70,16,lemon)};
+  s+=pillar(58)+pillar(342);
+  s+=`<path d="M84 262H316V276Q200 250 84 276z" fill="${orange}"/>`+Array.from({length:15},(_,i)=>`<path d="M${97+i*14.7} ${270-Math.sin((i+.5)/15*3.14)*9}a5 5 0 0 1 -10 0z" fill="${dark}"/>`).join("")+R(14,246,372,17,"#d9a8bd",3)+Array.from({length:31},(_,i)=>`<path d="M${15+i*12} 262q6 -15 12 0z" fill="#f4dbe5"/>`).join("");
+  const tower=(x,k)=>{const b=246,w=66*k,h=44*k;return R(x-w/2,b-h,w,h,red)+R(x-w/2-3,b-6,w+6,6,gold,2)+[-1,1].map(d=>[0,1].map(j=>`<circle cx="${x+d*w*.37}" cy="${b-h*.32-j*h*.4}" r="${5.4*k}" fill="#fbe6ee"/><circle cx="${x+d*w*.37}" cy="${b-h*.32-j*h*.4}" r="${2.2*k}" fill="${red}"/>`).join("")).join("")+R(x-w*.21,b-h*.86,w*.42,h*.74,"#3a1018",3)+roof(x,b-h,6,w+10,w*.52,7.4*k)+crown(x,b-h-44.4*k,38*k)+flag(x,top(b-h-44.4*k,38*k)+2,1.1*k)};
+  s+=[129,271].map(x=>`<path d="M${x-36} 246q4 -40 36 -44q32 4 36 44z" fill="${orange}" stroke="${gold}" stroke-width="4"/><circle cx="${x}" cy="230" r="9" fill="${gold}"/><circle cx="${x}" cy="230" r="4" fill="${dark}"/>`).join("")+tower(58,1)+tower(342,1)+tower(200,1.16);
+  // lions on their plinths
+  const lion=(x,f)=>`<g transform="translate(${x} 488) scale(${f} 1)">${R(-36,0,72,20,"#5e3320",3)+R(-39,-2,78,6,"#7b4a30",2)}<path d="M24 -8q20 -8 13 -34q-2 -9 -9 -5q8 14 -8 24z" fill="#e8832b"/><path d="M-20 0q-6 -44 20 -56q28 8 24 56z" fill="#f0913a"/><path d="M-15 -52q-7 24 1 40l14 8l14 -8q8 -16 1 -40z" fill="#1c1a1f"/><path d="M-14 0v-26q6 -5 11 0v26zM4 0v-26q6 -5 11 0v26z" fill="#f6a04a"/><path d="M-17 0q0 -7 9 -7t8 7zM1 0q0 -7 9 -7t8 7z" fill="#f0913a"/>
+    ${Array.from({length:14},(_,i)=>`<ellipse cx="${Math.cos(i*.4488)*21}" cy="${-68+Math.sin(i*.4488)*21}" rx="8.5" ry="8.5" fill="#1c1a1f"/>`).join("")}<circle cy="-68" r="21" fill="#1c1a1f"/><circle cx="-14" cy="-84" r="6" fill="#f0913a"/><circle cx="14" cy="-84" r="6" fill="#f0913a"/><path d="M-17 -72q0 -15 17 -15t17 15q0 8 -7 12q-1 11 -10 11t-10 -11q-7 -4 -7 -12z" fill="#f6a04a"/><circle cx="-7.5" cy="-74" r="4.3" fill="#fff"/><circle cx="7.5" cy="-74" r="4.3" fill="#fff"/><circle cx="-7" cy="-73.500" r="2.2" fill="#1c1a1f"/><circle cx="7" cy="-73.500" r="2.2" fill="#1c1a1f"/><path d="M-13 -80l9 2M13 -80l-9 2" stroke="#1c1a1f" stroke-width="2.4" stroke-linecap="round"/><path d="M-4.500 -68h9l-4.500 5z" fill="#1c1a1f"/><path d="M-8 -61q8 4 16 0q0 9 -8 9t-8 -9z" fill="#a3172c"/><path d="M-6 -60.500l2 4l2 -3.500zM6 -60.500l-2 4l-2 -3.500z" fill="#fff"/></g>`;
+  return s+lion(58,-1)+lion(342,1)}
+function welcome(on){const g=$("gate");g.hidden=!on;for(const e of document.querySelectorAll("body>header,body>main,body>nav,#notice"))e.inert=on;if(on){$("gatepic").innerHTML=gatePic();$("enter").focus({preventScroll:true})}}
+$("enter").onclick=()=>{conch(0);ghanta(.5,.12);$("gate").classList.add("in");setTimeout(()=>{welcome(false);$("gate").classList.remove("in")},calm?300:1650)};
+
 /* ---------- views ---------- */
 function show(v){stopBand();for(const s of ["build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(null,"","#"+v)}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
@@ -761,6 +808,7 @@ const card=()=>sheets(1,1);
 $("pfrom").value=store.get("nextsheet",1); // never print the same number twice from this browser
 {const d=store.get("draft",null);if(Array.isArray(d)&&d.length===N)answers=d.map(a=>[0,1,2,3].includes(a)?a:null)}
 paint();go(0);place();card();document.fonts&&document.fonts.load('800 27px "Baloo Bhaina 2"',"୧").then(card,()=>{});
+if(!location.hash&&!new URLSearchParams(location.search).has("s"))welcome(true);
 const h=location.hash.slice(1);show(["build","paper","scan","konark","board"].includes(h)?h:new URLSearchParams(location.search).has("s")?"scan":"build");
 if(ONLINE){call("state").then(r=>{if(r.ok&&!view)apply(r.ok)});connect();flush();setInterval(()=>{if(store.get("outbox",[]).length)flush()},20000);addEventListener("online",()=>{wait=2000;connect();flush()});document.addEventListener("visibilitychange",()=>{if(!document.hidden){connect();flush()}})}
 </script>
