@@ -17,10 +17,11 @@ export const ok = (name, good, more = "") => { if (!good) bad++; console.log(goo
 export const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required",
   "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"] });      // a test never reaches anything outside, above all not the live game
 
-/** A phone. Errors in the page count as failures at the end. */
-export async function phone(url, { w = 360, h = 640, name = "phone", scale = 2, sw = "block", ...more } = {}) {
+/** A phone. Errors in the page count as failures at the end. `trace: false` for a test of many minutes: a trace fills the memory. */
+export async function phone(url, { w = 360, h = 640, name = "phone", scale = 2, sw = "block", trace = true, ...more } = {}) {
   const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, serviceWorkers: sw, ...more });
-  await c.tracing.start({ screenshots: true, snapshots: true }); const p = await c.newPage(); p.setDefaultTimeout(WAIT); p.setDefaultNavigationTimeout(20000);
+  if (trace) await c.tracing.start({ screenshots: true, snapshots: true });
+  const p = await c.newPage(); p.setDefaultTimeout(WAIT); p.setDefaultNavigationTimeout(20000);
   p.errs = []; p.on("pageerror", e => p.errs.push(e.message)); p.on("console", m => m.type() === "error" && p.errs.push(m.text()));
   open.push({ c, p, name: `${name}-${w}` }); if (url) await p.goto(url); return p;
 }
