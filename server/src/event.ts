@@ -18,7 +18,7 @@ import { Door, hex } from "./desk";
 import { json, type Env } from "./http";
 import { oldDesk, oldView } from "./version1";
 
-const MAX_SCREENS = 1500, CROWD_MS = 500, WHEELS_MS = 500, STATS_MS = 2500, SAVE_MS = 8000, DESK_MS = 4000, MESSAGE = 6500, AT_ONCE = 20, ROLL_IN = 12;
+const MAX_SCREENS = 1500, CROWD_MS = 500, ENTRIES_MS = 500, STATS_MS = 2500, SAVE_MS = 8000, DESK_MS = 4000, MESSAGE = 6500, AT_ONCE = 20, ROLL_IN = 12;
 const STEERS: ReadonlySet<string> = new Set(STEERING), ORGANISER: ReadonlySet<string> = new Set([...DOOR, ...STEERING, ...CARE]);
 /** Kept with each socket, also while the object sleeps. */
 interface Seat { ip: string; at?: number; name?: string; village?: string; lamps: number; sent: number; runs: number; desk?: boolean }
@@ -35,16 +35,16 @@ export class EventServer extends DurableObject<Env> {
   private stats: Stats | null = null;
   /** What every phone has been told. Null after waking up: then the next change sends everything once. */
   private shown: View | null = null;
-  private timers: Partial<Record<"crowd" | "wheels" | "stats" | "save" | "desk", ReturnType<typeof setTimeout>>> = {};
-  /** Wheels that the phones have not been told of yet. */
+  private timers: Partial<Record<"crowd" | "entries" | "stats" | "save" | "desk", ReturnType<typeof setTimeout>>> = {};
+  /** Entries that the phones have not been told of yet. */
   private arrived: Joined[] = [];
   /** Commands are carried out one after the other, in the order in which they came. */
   private line: Promise<unknown> = Promise.resolve();
 
   constructor(ctx: DurableObjectState, env: Env, private readonly quiz: ServerQuiz) {
     super(ctx, env);
-    const shelf = new SqlShelf(ctx.storage, whoKey), { wheels, meta } = shelf.load();
-    this.party = new Party(shelf, wheels, meta, { choices: quiz.choices, groups: quiz.groups, places: quiz.places, key: () => this.key(), token: () => hex(16), random });
+    const shelf = new SqlShelf(ctx.storage, whoKey), { entries, meta } = shelf.load();
+    this.party = new Party(shelf, entries, meta, { choices: quiz.choices, groups: quiz.groups, places: quiz.places, key: () => this.key(), token: () => hex(16), random });
     this.door = new Door(String(env.ADMIN_PIN || ""), this.party);
     this.firsts = new Map(Object.entries(JSON.parse(meta.get("firsts") || "{}") as Record<string, string>));
     this.stats = this.counted();
@@ -93,9 +93,9 @@ export class EventServer extends DurableObject<Env> {
   private fresh = false;
   private play(what: string, d: Data, { ip, seat }: Caller): unknown {
     if (what === "join") {
-      const { wheel, fresh } = this.party.join(d, Date.now(), () => this.limit.hit("join:" + ip, 120, 60000)); this.fresh = fresh;
-      if (fresh) { this.arrived.push({ id: wheel.id, name: wheel.name }); this.later("wheels"); }
-      return this.party.reply(wheel, this.view());
+      const { entry, fresh } = this.party.join(d, Date.now(), () => this.limit.hit("join:" + ip, 120, 60000)); this.fresh = fresh;
+      if (fresh) { this.arrived.push({ id: entry.id, name: entry.name }); this.later("entries"); }
+      return this.party.reply(entry, this.view());
     }
     if (what === "mine") return this.party.mine(d);
     if (what === "lamp") { if (seat) this.lamp(seat, d); return true; }
@@ -120,7 +120,7 @@ export class EventServer extends DurableObject<Env> {
       case "reveal": p.reveal(); break;
       case "countdown": p.countdown(Number(d.at), now); break;
       case "stop_countdown": p.stopCountdown(); break;
-      case "spin": case "unspin": if (!this.quiz.sunwheel) throw new Refuse("bad"); p[what](d.n); break;
+      case "spin": case "unspin": if (!this.quiz.draw) throw new Refuse("bad"); p[what](d.n); break;
       case "note": {                                          // a line on every open phone; nothing is stored
         const note = clean(d.text); if (!note || note.length > LIMITS.note) throw new Refuse("bad_text");
         const s = JSON.stringify({ note }); for (const w of this.phones()) send(w, s); break;
@@ -144,7 +144,7 @@ export class EventServer extends DurableObject<Env> {
   }
   async alarm() { this.tick(); await this.setClock(); }
   private tick() { if (this.party.due(Date.now()) || this.tidy()) this.publish(); }
-  /** The round is over once it is closed and nobody has a wheel or is making one. */
+  /** The round is over once it is closed and nobody has an entry or is making one. */
   private tidy() { if (!this.party.over(this.firsts.size > 0)) return false; this.forget(); return true; }
 
   /* ---------- what is told ---------- */
@@ -163,23 +163,23 @@ export class EventServer extends DurableObject<Env> {
     const keys = Object.keys(patch); if (was && !keys.length && !joined.length) return;
     const small = !!was && !joined.length && keys.every(k => k === "lobby" || k === "stats"), extra = joined.length ? { joined } : {};
     const news = JSON.stringify(was ? { patch: { now: v.now, ...patch }, ...extra } : { view: v });
-    const wheel = !was && joined.length ? JSON.stringify({ patch: {}, joined }) : null;
+    const entry = !was && joined.length ? JSON.stringify({ patch: {}, joined }) : null;
     let whole: string | undefined; const old = () => whole ??= JSON.stringify({ ...oldView(v), ...(joined.length && { joined: joined.at(-1) }) });   // version 1 knows of one at a time
     for (const w of this.phones()) {
-      if (this.ctx.getTags(w).includes("v2")) { send(w, news); if (wheel) send(w, wheel); }
+      if (this.ctx.getTags(w).includes("v2")) { send(w, news); if (entry) send(w, entry); }
       else if (!small) send(w, old());
       else for (const k of keys) if (patch[k as keyof View]) send(w, JSON.stringify({ [k]: patch[k as keyof View] }));
     }
   }
   /** Many things happen together at the event, so each kind of news waits a moment and goes out once. */
-  private later(what: "crowd" | "wheels" | "stats" | "save" | "desk") {
+  private later(what: "crowd" | "entries" | "stats" | "save" | "desk") {
     if (this.timers[what] || what === "desk" && !this.desks().length) return;
     const go = { crowd: () => { if (this.party.state === "waiting") this.publish(); else this.later("desk"); },
-      wheels: () => { if (this.arrived.length) this.publish(); },
+      entries: () => { if (this.arrived.length) this.publish(); },
       stats: () => { this.stats = this.counted(); this.publish(); },
       save: () => { if (this.firsts.size) this.party.set("firsts", JSON.stringify(Object.fromEntries(this.firsts))); },
       desk: () => { const s = JSON.stringify({ desk: this.desk() } satisfies Push); for (const w of this.desks()) send(w, s); } }[what];
-    this.timers[what] = setTimeout(() => { delete this.timers[what]; go(); }, { crowd: CROWD_MS, wheels: WHEELS_MS, stats: STATS_MS, save: SAVE_MS, desk: DESK_MS }[what]);
+    this.timers[what] = setTimeout(() => { delete this.timers[what]; go(); }, { crowd: CROWD_MS, entries: ENTRIES_MS, stats: STATS_MS, save: SAVE_MS, desk: DESK_MS }[what]);
   }
 
   /* ---------- sockets ---------- */
@@ -236,7 +236,7 @@ export class EventServer extends DurableObject<Env> {
     if (!isRunId(d.run) || !isPacked(d.firsts, this.quiz.choices)) return;
     this.tick(); const s = w && this.seat(w), old = this.firsts.get(d.run);
     if (!s) this.limit.hit("firsts:" + ip, 600, 60000);           // a plain request
-    if (s && s.sent >= 800 || this.party.state !== "open" || !old && (s && s.runs >= 30 || this.firsts.size >= LIMITS.wheels)) return;
+    if (s && s.sent >= 800 || this.party.state !== "open" || !old && (s && s.runs >= 30 || this.firsts.size >= LIMITS.entries)) return;
     if (s) this.sit(w, { sent: s.sent + 1, runs: s.runs + (old ? 0 : 1) });
     const next = old ? mergeFirsts(old, d.firsts) : d.firsts; if (next === old) return;
     this.firsts.set(d.run, next); this.later("save"); this.later(this.quiz.others ? "stats" : "desk");

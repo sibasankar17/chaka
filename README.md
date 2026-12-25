@@ -1,6 +1,6 @@
 # ଚକ · Chaka
 
-A small framework for quizzes that are played by building a wheel: every question is a spoke.
+A small framework for quizzes made from a list of questions.
 You write one file with questions; you get a web page for the phone that also works without a signal.
 
 It was made for the Konark quiz of a family gathering: 24 questions, 24 spokes, all in Odia.
@@ -77,8 +77,8 @@ Everything else has a default. To change it, put these beside `questions.md`:
 | File | What it is for |
 |---|---|
 | `quiz.ts` | Options, words in another language, colours of the page, voices, pictures |
-| `look.ts` | Your own sounds, wheel and colours |
-| `screens.ts` | Your own entrance, and a place where all finished wheels stand together |
+| `look.ts` | Your own sounds and colours |
+| `screens.ts` | Your own entrance, your own board, and a place where everybody's answers stand together |
 | `public/` | Files for the page: `voice/f/01.mp3`, `voice/m/01.mp3`, `art/*.webp`, `snd/*.mp3` |
 
 A small `quiz.ts`:
@@ -94,15 +94,15 @@ export default {
 
 | Option | What it does |
 |---|---|
-| `help` | After a while the wheel makes a guess |
+| `help` | After a while the game makes a guess |
 | `together` | Everybody plays the same event, with an organiser. Needs the server |
 | `secret` | Only the server knows the right answers. Then `questions.md` must not have a `*` |
-| `sunwheel` | A wheel is spun at the end for extra points |
+| `draw` | At the end questions are drawn: extra points for whoever chose the drawn answer |
 | `groups` | Teams, for example villages |
 | `others` | Tells how many others chose the same answer |
 | `twice` | The numbers of questions where the story comes after the answer, and the answer may be changed. Needs `secret` |
 
-`secret`, `sunwheel`, `groups` and `others` need `together`. A combination that does not work is named by `check`. All words are in `engine/words.ts`. `quizzes/rivers/` is the smallest example, `quizzes/konark/` uses everything.
+`secret`, `draw`, `groups` and `others` need `together`. A combination that does not work is named by `check`. All words are in `engine/words.ts`. `quizzes/rivers/` is the smallest example, `quizzes/konark/` uses everything.
 
 ## Voices
 
@@ -124,7 +124,7 @@ npm run quiz -- voice capitals clips.zip
 
 ## Playing together
 
-`server/` is a small Cloudflare Worker that keeps the event, marks the wheels and updates every screen.
+`server/` is a small Cloudflare Worker that keeps the event, marks the answers and updates every screen.
 
 1. Set `together: true` in `quiz.ts`.
 2. Copy `server.ts` and `wrangler.jsonc` from `quizzes/konark/` into the folder of your quiz. In `wrangler.jsonc`, write your own name for the Worker, and in `ORIGINS` the address of your web page.

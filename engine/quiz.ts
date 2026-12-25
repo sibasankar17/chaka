@@ -12,17 +12,17 @@ export interface Options {
   together: boolean;
   /** Only the server knows the right answers; they are shown after the reveal. */
   secret: boolean;
-  sunwheel: boolean;
-  /** Villages, village cup, twin wheels. */
+  draw: boolean;
+  /** Villages, village cup, twins. */
   groups: boolean;
   /** How many others chose the same. */
   others: boolean;
-  /** The wheel's guess after a while, and reminders. */
+  /** The game's guess after a while, and reminders. */
   help: boolean;
   /** Second chance: numbers of the questions (1 = first) where the story comes after the answer, and the answer may be changed. */
   twice: readonly number[];
 }
-export const NO_OPTIONS: Options = { together: false, secret: false, sunwheel: false, groups: false, others: false, help: false, twice: [] };
+export const NO_OPTIONS: Options = { together: false, secret: false, draw: false, groups: false, others: false, help: false, twice: [] };
 
 export type Voice = "f" | "m";
 export interface Page { lang: string; colour: string; icon: string | null; preload: readonly string[] }
@@ -38,11 +38,13 @@ export interface EventFacts {
   groups: readonly string[];
   /** A game tag is one word of each list. */
   tags: readonly (readonly string[])[];
-  /** Letters that sound alike: the first is the plain letter for all the others ("kକ" would be k for କ). */
+  /** Letters that sound alike: the first is the plain letter for all the others ("äæ": æ is read as ä). */
   sounds: readonly string[];
   /** Minutes ahead of UTC, for everybody; null: the phone's own time. */
   zone: number | null;
   sample: { people: readonly string[]; groups: readonly string[] };
+  /** What the organiser's page (in English) calls a finished set of answers, one and many, and the draw. */
+  terms: { one: string; many: string; draw: string };
 }
 
 /** Everything that is handed over. */

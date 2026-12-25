@@ -13,7 +13,7 @@ const SAY: Record<string, string> = {
   cannot_count: "The countdown works only before the quiz opens.", not_closed: "Close the quiz first.",
   stale: "Something has changed in the meantime, so nothing was done. Look again, then tap once more.",
   already_spun: "The page was out of date. Look again, then try once more.", enough: "That was the last spin.", empty: "There is nothing to spin for yet.",
-  spun: `${ON_SUNWHEEL ? "The Sun wheel has been spun or the winners were shown" : "The winners were shown"}, so the quiz cannot open again. Reset it to play again.`,
+  spun: `${ON_DRAW ? "Something has been drawn or the winners were shown" : "The winners were shown"}, so the quiz cannot open again. Reset it to play again.`,
   not_found: "That is already gone.", bad_name: `Write a name${ON_GROUPS ? " and a village" : ""}, up to ${LIMITS.name} letters${ON_GROUPS ? " each" : ""}.`,
   name_used: `That name is already there${ON_GROUPS ? " for that village" : ""}.`, bad_text: `Write a message of up to ${LIMITS.note} letters.`,
   full: "Too many screens are open. Close one and try again.",
@@ -98,7 +98,9 @@ class Line {
 export const line = new Line();
 
 /* ---------- small words ---------- */
-export const wheels = (n: number) => `${n} ${n === 1 ? "wheel" : "wheels"}`;
+/** The quiz's own words for an entry and the draw. */
+export const T = quiz.event.terms, Up = (s: string) => s[0].toUpperCase() + s.slice(1);
+export const entries = (n: number) => `${n} ${n === 1 ? T.one : T.many}`;
 const zone = quiz.event.zone;
 /** A moment as the quiz's own country reads it. */
 export const when = (t: number) => new Date(zone === null ? t : t + zone * 60000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", hour12: true, ...(zone !== null && { timeZone: "UTC" }) });

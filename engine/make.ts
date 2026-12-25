@@ -8,12 +8,13 @@ function over(base: unknown, more: unknown): unknown {
   if (more === undefined) return base; if (!isGroup(base) || !isGroup(more)) return more;
   return Object.fromEntries([...new Set([...Object.keys(base), ...Object.keys(more)])].map(k => [k, over(base[k], more[k])]));
 }
+const TERMS = { one: "entry", many: "entries", draw: "the draw" };
 export const optionsOf = (file: QuizFile): Options => ({ ...NO_OPTIONS, ...file.options });
 
 export function makeQuiz(name: string, read: ReadQuiz, file: QuizFile = {}): Quiz {
   const options = optionsOf(file), w = over(ENGLISH, file.words) as Words, page = file.page ?? {};
   // the words of an option that is off are left out
-  const has: Record<string, boolean> = { start: !options.together, review: true, help: options.help, twice: options.twice.length > 0, others: options.others, event: options.together, sun: options.sunwheel };
+  const has: Record<string, boolean> = { start: !options.together, review: true, help: options.help, twice: options.twice.length > 0, others: options.others, event: options.together, sun: options.draw };
   const words = Object.fromEntries(Object.entries(w).filter(([k]) => has[k] !== false)) as unknown as Words;
   const e = file.event ?? {};
   return {
@@ -21,8 +22,8 @@ export function makeQuiz(name: string, read: ReadQuiz, file: QuizFile = {}): Qui
     questions: read.questions.map(({ ask, options: o, right, story }) => ({ ask, options: o, right: options.secret ? null : right, story })),
     page: { lang: "en", colour: "#24303a", icon: null, preload: [], ...page },
     voices: file.voices ? { speakers: file.voices.speakers, clips: file.voices.clips } : null, pictures: file.pictures ?? null, effects: file.effects ?? [],
-    event: options.together ? { groups: e.groups ?? [], tags: e.tags ?? [], sounds: e.sounds ?? [], zone: e.zone ?? null, sample: e.sample ?? { people: ["Ann", "Ben", "Cara", "Dev", "Ela", "Finn", "Gita", "Hugo", "Iris", "Jon"], groups: ["North", "South", "East"] } }
-      : { groups: [], tags: [], sounds: [], zone: null, sample: { people: [], groups: [] } },
+    event: options.together ? { groups: e.groups ?? [], tags: e.tags ?? [], sounds: e.sounds ?? [], zone: e.zone ?? null, terms: e.terms ?? TERMS, sample: e.sample ?? { people: ["Ann", "Ben", "Cara", "Dev", "Ela", "Finn", "Gita", "Hugo", "Iris", "Jon"], groups: ["North", "South", "East"] } }
+      : { groups: [], tags: [], sounds: [], zone: null, terms: TERMS, sample: { people: [], groups: [] } },
   };
 }
 /** The right answers of a quiz that does not hide them. */

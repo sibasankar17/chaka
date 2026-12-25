@@ -25,14 +25,14 @@ async function through(name, options) {
   await p.tap("#enter", { force: true }); await p.locator("#gate").waitFor({ state: "hidden", timeout: 9000 }); ok("the lobby asks who is there", await p.locator("#lobform").isVisible() && await p.locator("#lvill").count() === (options.groups ? 1 : 0)); await look("1-lobby");
   if (options.groups) await p.tap("#lchips button"); await p.fill("#lname", "Asha"); await p.tap("#lobjoin"); if (await p.locator("#lobby").isVisible()) await p.tap("#startbtn"); await on(p, "#qpanel");
   for (let i = 0; i < N; i++) { await p.waitForFunction(i => document.getElementById("qn").textContent === String(i + 1) && document.querySelector("#opts:not(.wait)"), i, { timeout: 9000 }); if (!i) await look("2-question"); await p.tap(`#opts [data-a="${RIGHT[i]}"]`); await Z(400); if (i < N - 1 && await p.evaluate(i => document.getElementById("qn").textContent === String(i + 1), i)) await p.tap("#next"); }
-  await p.locator("#rollbtn").waitFor({ timeout: 9000 }); await look("3-ready"); await p.tap("#rollbtn"); ok("the answers are sent", await on(p, "#roll")); ok("the draw is told only if there is one", await p.locator("#rollsun").count() === (options.sunwheel ? 1 : 0)); await Z(600); await look("4-sent");
+  await p.locator("#rollbtn").waitFor({ timeout: 9000 }); await look("3-ready"); await p.tap("#rollbtn"); ok("the answers are sent", await on(p, "#roll")); ok("the draw is told only if there is one", await p.locator("#rollsun").count() === (options.draw ? 1 : 0)); await Z(600); await look("4-sent");
   await p.tap("#torath"); ok("then the plain page with everybody (default place)", await on(p, "#place") && await text(p, "#count") === "10" && (await text(p, ".signs .you")) === "Asha"); await look("5-place");
-  await p.tap('[data-v="board"]'); await Z(1000); ok("groups only if there are any", await p.locator("#villages").count() === (options.groups ? 1 : 0)); ok("points for what there is", await p.locator(".how > span").count() === (options.sunwheel ? 3 : 2)); await look("6-board");
+  await p.tap('[data-v="board"]'); await Z(1000); ok("groups only if there are any", await p.locator("#villages").count() === (options.groups ? 1 : 0)); ok("points for what there is", await p.locator(".how > span").count() === (options.draw ? 3 : 2)); await look("6-board");
   return { out, s, p, seen, look };
 }
 
 await part("all-options", async () => {
-  const { s, p, seen, look } = await through("full", { together: true, sunwheel: true, groups: true, others: true });
+  const { s, p, seen, look } = await through("full", { together: true, draw: true, groups: true, others: true });
   await p.tap("#tosun"); await p.tap("#sunspin"); await Z(2500); await look("7-draw-running"); await p.waitForFunction(() => /^Question [1-8], answer [A-D]/.test(document.getElementById("sunsay").innerText), null, { timeout: 9000 }); ok("the draw stops on a question and one of its answers", true); await look("8-drawn");
   await p.tap("#reveal"); ok("the race", await on(p, "#race")); await Z(5000); await look("9-race"); await p.waitForFunction(() => /won!$/.test(document.getElementById("racetitle").innerText), null, { timeout: 12000 }); await Z(1000); await look("10-winners"); await p.tap("#mine .mycard, #lanes .mycard").catch(() => {}); await Z(500); await look("11-own");
   const w = odd(seen.join("\n")); ok("nowhere a word of Konark", !w, w); s.close();

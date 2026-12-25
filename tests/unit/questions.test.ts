@@ -103,7 +103,7 @@ describe("FW-3 every mistake is named with its file and line", () => {
 
 describe("options that do not work together stop the build and say why", () => {
   const options = (o: string) => `export default {\n  options: {\n    ${o}\n  },\n};`, hidden = GOOD.replace(/ \*$/gm, "");
-  it.each(["sunwheel", "groups", "others"])("%s needs together", async o => {
+  it.each(["draw", "groups", "others"])("%s needs together", async o => {
     const l = await quiz(GOOD, options(`${o}: true,`)); expect(l.mistakes).toEqual([`${l.at}quiz.ts:3: “${o}” works only with “together”`]);
   });
   it("secret needs together", async () => { const l = await quiz(hidden, options("secret: true,")); expect(l.mistakes).toEqual([`${l.at}quiz.ts:3: “secret” works only with “together”`]); });

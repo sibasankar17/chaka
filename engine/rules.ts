@@ -6,14 +6,14 @@ export const FOUR: readonly Letter[] = [0, 1, 2, 3];
 /** How big a quiz may be. */
 export const SIZE = { least: 3, most: 40, fewest: 2, choices: 4 };
 
-/** 1 for each spoke built, 1 for each right answer, 10 each time the Sun wheel stops on your circle;
- *  the surprise, shown only at the end: 1 for every 4 spokes decided without the wheel's guess. */
+/** 1 for each question answered, 1 for each right answer, 10 each time an answer of yours is drawn;
+ *  the surprise, shown only at the end: 1 for every 4 answers chosen without the game's guess. */
 export const POINTS = { sun: 10, ownEvery: 4 };
-export const LIMITS = { wheels: 3000, spins: 12, name: 40, note: 90, groups: 100, mine: 60, top: 8 };
+export const LIMITS = { entries: 3000, spins: 12, name: 40, note: 90, groups: 100, mine: 60, top: 8 };
 
 export const blank = (n: number) => "-".repeat(n);
 export const letterOf = (c: string | undefined): Answer => { const i = c ? LETTERS.indexOf(c) : -1; return i < 0 ? null : i as Letter; };
-/** Answers travel and are stored as one character each: A–D, or - for an empty spoke. */
+/** Answers travel and are stored as one character each: A–D, or - for an unanswered question. */
 export const pack = (answers: readonly Answer[]) => answers.map(a => a == null ? "-" : LETTERS[a]).join("");
 export const unpack = (s: string): Answer[] => [...s].map(letterOf);
 /** `choices`: how many answers each question has. */

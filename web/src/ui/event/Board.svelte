@@ -9,6 +9,6 @@
 
 <section class="view" id="board" hidden={!at("board")}>
   <div id="live" hidden={board.part !== "live"}><Leading /></div>
-  {#if ON_SUNWHEEL}<div id="sunny" hidden={board.part !== "sun"}><Drawn /></div>{/if}
+  {#if ON_DRAW}<div id="sunny" hidden={board.part !== "sun"}><Drawn /></div>{/if}
   <div id="race" hidden={board.part !== "race"}><Race /></div>
 </section>

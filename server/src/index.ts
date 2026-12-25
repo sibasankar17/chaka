@@ -1,5 +1,5 @@
 // The Worker in front: lets in only real requests from the game's own pages, so that nothing else costs anything further in.
-// A quiz's server.ts hands its content over and exports the two parts; see quizzes/konark/server.ts.
+// A quiz's server.ts hands its content over and exports the two parts; see the server.ts of a quiz.
 import { json, type Env } from "./http";
 import { OLD } from "./version1";
 export { EventServer } from "./event";

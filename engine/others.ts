@@ -1,4 +1,4 @@
-// How many others chose the same answer. Only the first answer of every wheel counts.
+// How many others chose the same answer. Only the first answer of every entry counts.
 import { LETTERS, letterOf, type Letter } from "./rules";
 import type { Stats } from "./protocol";
 

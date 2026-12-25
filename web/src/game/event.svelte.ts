@@ -6,7 +6,7 @@ import { N, W, fill, quiz } from "../facts";
 import { backend, demo } from "../services/backend";
 import { ONLINE, uid } from "../services/env";
 import { sounds } from "../services/sound";
-import { store, type Kept, type MyWheel } from "../services/store";
+import { store, type Kept, type MyEntry } from "../services/store";
 import { asking, at, petals, round, ui } from "./state.svelte";
 import { say } from "./say.svelte";
 import { announce, hush } from "./story.svelte";
@@ -67,7 +67,7 @@ function apply(v: View, joined?: Joined) {
     const closed = ui.gate; tick(); if (closed && was.start) enter(); else if (!closed) sounds.call(0);
     if (person.now.name) setTimeout(() => { if (!ui.gate && at("lobby") && canPlay()) play(); }, closed ? 2700 : 1100);
   }
-  hold(); if (at("own") && (turned || !myWheels().length)) board.own();
+  hold(); if (at("own") && (turned || !myEntries().length)) board.own();
   if (!was || n < board.shown) board.shown = n;
   const own = joined && sent.now.some(m => m.id === joined.id); if (at("place") && joined && !own) place.arrive(joined); else place.settle();
   const news = !!was && (n > board.shown || turned && v.state === "revealed");
@@ -101,7 +101,7 @@ export const isTag = (s: string) => !!s && s === lastTag;
 export interface Own { id: string; name: string; answers: string; place: number }
 /** Kept here until there is a signal. What is on its way at this moment does not count yet. */
 const unsent = () => outbox.now.filter(e => e.req !== form.sending);
-export const myWheels = (): Own[] => [...sent.now, ...unsent().map(e => ({ id: e.req, name: e.name, answers: e.answers, place: 0 }))].filter(m => m.answers);
+export const myEntries = (): Own[] => [...sent.now, ...unsent().map(e => ({ id: e.req, name: e.name, answers: e.answers, place: 0 }))].filter(m => m.answers);
 export const resultOf = (id: string) => results.now?.mine.find(m => m.id === id && (m.rank || m.guest && m.answers)) ?? null;
 export async function askMine() {
   const l = sent.now; if (!ONLINE || !l.length || view?.state !== "revealed") return;
@@ -157,7 +157,7 @@ export async function send() {
 /** Sent: the next person can play on the same phone. */
 function finished(village: string) { setPerson("", village); newRun(); P.anew(); }
 const remember = (e: JoinBody, d: JoinReply) => {
-  const m: MyWheel = { id: d.id, token: d.token, place: d.place, name: e.name, answers: e.answers, ...(d.guest && { guest: true as const }) };
+  const m: MyEntry = { id: d.id, token: d.token, place: d.place, name: e.name, answers: e.answers, ...(d.guest && { guest: true as const }) };
   sent.now = [...sent.now.filter(x => x.id !== m.id), m].slice(-60);
 };
 let flushing = false;
@@ -193,7 +193,7 @@ export function notice(): Notice {
   if (at("lobby") || at("board") || at("own") && view?.state === "revealed" || !view) return null;             // the page says it itself
   if (counting()) return { text: `${L.until}: ${clock.left((void time.now, counting() - now()))}` };
   if (view.state === "waiting") return { text: W.event.notice.soon }; if (view.state === "revealed") return { text: L.results };
-  if (view.state === "closed") { const c = ON_SUNWHEEL ? caught() : 0; return { text: !ON_SUNWHEEL ? W.event.notice.over : c ? fill(W.sun.caught, c * 10) : W.sun.soon }; }
+  if (view.state === "closed") { const c = ON_DRAW ? caught() : 0; return { text: !ON_DRAW ? W.event.notice.over : c ? fill(W.sun.caught, c * 10) : W.sun.soon }; }
   return null;
 }
 /** How often the draw has hit something sent from this phone. */
@@ -204,7 +204,6 @@ export const waiting = () => { const l = view?.lobby; return !ONLINE ? { n: view
 export const demoAdd = () => demo?.add();
 
 export function startEvent() {
-  if (ON_HOOKS) Object.defineProperty(window, "view", { get: () => view });      // for the tests
   // the page was closed while the answers were on their way: they are in the outbox, so they are not a game to go on with
   if (P.done() === N && outbox.now.some(e => e.answers === pack(round.answers))) { finished(person.now.village); if (at("build")) show("lobby"); }
   backend.start({ view: apply, note: announce, opened: () => { here(); tellFirsts(); void flush(); } });
@@ -216,5 +215,5 @@ export function startEvent() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) void flush(); });
 }
 /** The menu is away while somebody plays, or has only to say a name and wait. */
-export const menu = () => !at("build") && !(at("lobby") && ONLINE && !myWheels().length && (canPlay() || (view?.state ?? "waiting") === "waiting"));
+export const menu = () => !at("build") && !(at("lobby") && ONLINE && !myEntries().length && (canPlay() || (view?.state ?? "waiting") === "waiting"));
 export const countOf = () => view?.count ?? 0;

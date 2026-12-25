@@ -67,7 +67,7 @@ export function checkOptions(read: ReadQuiz, o: Options, lineOf: (word: string) 
     else if (!q.marks.length) out.push({ file: "questions.md", line: q.line, text: `question ${i + 1} has no right answer; mark it with *` });
     else if (q.marks.length > 1) out.push({ file: "questions.md", line: q.marks[1], text: `question ${i + 1} has two right answers; the first is in line ${q.marks[0]}` });
   }
-  for (const k of ["secret", "sunwheel", "groups", "others"] as const) if (o[k] && !o.together) here(k, `“${k}” works only with “together”`);
+  for (const k of ["secret", "draw", "groups", "others"] as const) if (o[k] && !o.together) here(k, `“${k}” works only with “together”`);
   for (const n of o.twice) {
     const q = read.questions[n - 1];
     if (!q) here("twice", `“twice” names question ${n}; there are ${read.questions.length}`);

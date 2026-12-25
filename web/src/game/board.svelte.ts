@@ -7,7 +7,7 @@ import { ONLINE, buzz, calm } from "../services/env";
 import { sounds } from "../services/sound";
 import { bandStop } from "../services/audio";
 import { at, petals } from "./state.svelte";
-import { askMine, event, myWheels, sent } from "./event.svelte";
+import { askMine, event, myEntries, sent } from "./event.svelte";
 import { show } from "./flow.svelte";
 
 let answer = $state.raw<MineReply | null>(null);
@@ -32,7 +32,7 @@ export function leaveBoard() { raceNo++; sunNo++; bandStop(); }
 export function live(back = !ONLINE): void {
   raceNo++; const v = event.view;
   if (!back && v?.state === "revealed" && v.top?.length) return reveal();
-  if (ON_SUNWHEEL && !back && v?.state === "closed") return sunView();
+  if (ON_DRAW && !back && v?.state === "closed") return sunView();
   sunNo++; board.part = "live";
 }
 
@@ -41,7 +41,7 @@ export const marked = (k: number): Answer[] => { const a: Answer[] = Array(N).fi
 /** What this phone has to do with the latest spin. */
 export const hitBy = (k: number) => { const s = spins()[k - 1], own = sent.now.filter(m => m.answers); return { own, won: s ? own.filter(m => m.answers[s.q] === s.a) : [] }; };
 export function sunView(): void {
-  if (!ON_SUNWHEEL) return live(); sunNo++; raceNo++; board.part = "sun"; const k = spins().length; if (k > board.shown) return sunTurn();
+  if (!ON_DRAW) return live(); sunNo++; raceNo++; board.part = "sun"; const k = spins().length; if (k > board.shown) return sunTurn();
   board.shown = board.drawn = k; board.telling = true; if (k) board.rot = -spins()[k - 1].q * STEP;
 }
 function sunTurn() {
@@ -74,7 +74,7 @@ export function reveal() {
 }
 function crown(top: readonly Winner[], id: number) {
   board.lanes = top.map(p => ({ p, v: p.score, stopped: false })); board.over = true; board.raced = true; bandStop(); if (!board.again) { sounds.blessing(); petals(); }
-  void askMine().then(() => { if (id === raceNo && at("board") && myWheels().length) board.mine = true; });
+  void askMine().then(() => { if (id === raceNo && at("board") && myEntries().length) board.mine = true; });
 }
 /** Demo mode: the organiser's buttons. */
 export const demoSpin = () => { demo?.spin(); if (at("board") && board.part !== "sun") sunView(); };
@@ -83,6 +83,6 @@ export const demoBack = () => { if (demo) demo.again(); live(true); };
 
 /* ---------- the own answers, open again at any time ---------- */
 board.own = () => {
-  const l = myWheels(); if (!l.length) return show("lobby"); if (!l[board.pick]) board.pick = l.length - 1; clearTimeout(ownT);
+  const l = myEntries(); if (!l.length) return show("lobby"); if (!l[board.pick]) board.pick = l.length - 1; clearTimeout(ownT);
   if (ONLINE && event.view?.state === "revealed") void askMine().then(() => { if (at("own") && !results.now) ownT = window.setTimeout(board.own, 8000); });
 };

@@ -1,17 +1,17 @@
 <script lang="ts">
   import { quiz } from "../facts";
-  import { line } from "./desk.svelte";
+  import { T, Up, line } from "./desk.svelte";
   import Edit from "./Edit.svelte";
   import Places from "./Places.svelte";
   import Run from "./Run.svelte";
   import Steps from "./Steps.svelte";
-  import Wheels from "./Wheels.svelte";
+  import Entries from "./Entries.svelte";
 
   const STATE = { waiting: "Not open yet", open: "Open: people can join", closed: "Closed: nobody can begin", revealed: "Winners are showing" };
-  const TABS = [["run", "Run"], ...(ON_GROUPS ? [["places", "Villages"]] : []), ["wheels", "Wheels"], ["more", "Steps"]];
+  const TABS = [["run", "Run"], ...(ON_GROUPS ? [["places", "Villages"]] : []), ["entries", Up(T.many)], ["more", "Steps"]];
   let tab = $state("run"), pin = $state("");
   const d = $derived(line.data);
-  const facts = $derived(d ? [[d.count, "wheels"], [d.screens, "phones"], [d.lobby, "in the lobby"], ...(ON_SUNWHEEL ? [[d.spins.length, "Sun spins"]] : [])] : []);
+  const facts = $derived(d ? [[d.count, T.many], [d.screens, "phones"], [d.lobby, "in the lobby"], ...(ON_DRAW ? [[d.spins.length, "drawn"]] : [])] : []);
 
   async function enter(e: SubmitEvent) { e.preventDefault(); if (await line.signIn(pin.trim())) pin = ""; }
   function to(t: string) { tab = t; scrollTo(0, 0); }
@@ -41,7 +41,7 @@
         <div id="facts" style:grid-template-columns="repeat({facts.length},1fr)">{#each facts as [n, what] (what)}<span><b>{n}</b>{what}</span>{/each}</div></div>
       <section data-tab="run" hidden={tab !== "run"}><Run {d} /></section>
       {#if ON_GROUPS}<section data-tab="places" hidden={tab !== "places"}><Places {d} /></section>{/if}
-      <section data-tab="wheels" hidden={tab !== "wheels"}><Wheels {d} /></section>
+      <section data-tab="entries" hidden={tab !== "entries"}><Entries {d} /></section>
       <section data-tab="more" hidden={tab !== "more"}><Steps /></section>
       <div id="tabs" role="tablist" style:grid-template-columns="repeat({TABS.length},1fr)">
         {#each TABS as [id, name] (id)}<button role="tab" data-to={id} aria-selected={tab === id} onclick={() => to(id)}>{name}</button>{/each}</div>

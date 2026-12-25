@@ -9,4 +9,4 @@
   const angle = $derived(turned + rest * Math.max(0, 1 + turned / 720));
 </script>
 
-<div class="sunbox"><i></i><div id="sunwheel" style:transform="rotate({angle}deg)"><svg viewBox="-500 -500 1000 1000" aria-hidden="true" class={{ idle }} bind:this={pic}><Wheel {answers} {now} /></svg></div></div>
+<div class="sunbox"><i></i><div id="draw" style:transform="rotate({angle}deg)"><svg viewBox="-500 -500 1000 1000" aria-hidden="true" class={{ idle }} bind:this={pic}><Wheel {answers} {now} /></svg></div></div>

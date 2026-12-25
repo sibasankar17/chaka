@@ -43,7 +43,7 @@ await part("sign-in", async () => {
   await signIn(p); await fresh(); const q = await second(), kept = await p.evaluate(() => JSON.stringify(localStorage));
   ok("ORG-1 CMD-6 only a random pass is kept, never the PIN", !kept.includes(PIN) && /organiser":"s:[0-9a-f]{64}"/.test(kept)); await p.reload(); await p.locator("#desk").waitFor(); ok("ORG-1 still signed in after a refresh", true);
   await tab(p, "more"); await p.click("#outall"); await Z(500); ok("ORG-3 one tap signs nobody out", await p.locator("#desk").isVisible() && (await p.locator("#outall").textContent()).includes("again")); await p.click("#outall"); await says("ORG-1 signed out everywhere", p, "Signed out on every");
-  ok("the pass is forgotten", await p.evaluate(() => !JSON.stringify(localStorage).includes("s:"))); await tab(q, "wheels");
+  ok("the pass is forgotten", await p.evaluate(() => !JSON.stringify(localStorage).includes("s:"))); await tab(q, "entries");
   await so("ORG-1 the other phone is at the door again by itself", q, () => !!document.getElementById("login"), null, LONG); await says("and says why", q, "PIN again"); await signIn(q); await signIn(p);
   await tab(p, "more"); await p.click("#out"); await says("one signs out", p, "Signed out."); await Z(300); await q.reload(); await q.locator("#desk").waitFor(); ok("the other one stays signed in", true); await signIn(p);
 });
@@ -89,7 +89,7 @@ await part("stale", async () => {
   await q.click("#reset"); await so("the other button is free again", p, () => !document.getElementById("spin").disabled, null, 10000); await Z(400); await q.waitForFunction(() => !document.querySelector(".sure"), null, { timeout: 6000 }); await q.click("#reset"); await p.click("#spin"); await p.waitForFunction(() => data.spins.length === 2); await q.click("#reset"); await says("stale: a reset after somebody else's spin", q, "nothing was done"); ok("nothing is deleted", await p.evaluate(() => data.count === 2));
   await so("the refused one has caught up", q, () => data.spins.length === 2);
   // numbers start again with each round: an old page must not change somebody new
-  await tab(q, "wheels"); await q.locator("#rows [data-e]").first().click(); await q.fill("#ename", "Wrong person"); await fresh(true); while (a.view.state !== "open") await Z(50); await a.join("Chitra", "Puri"); await a.join("Deba", "Puri"); await q.click('#editform [value="ok"]');
+  await tab(q, "entries"); await q.locator("#rows [data-e]").first().click(); await q.fill("#ename", "Wrong person"); await fresh(true); while (a.view.state !== "open") await Z(50); await a.join("Chitra", "Puri"); await a.join("Deba", "Puri"); await q.click('#editform [value="ok"]');
   await says("stale: an edit from the round before", q, "nothing was done"); await so("nobody new is renamed", q, () => data.count === 2 && data.entries.every(e => e.name !== "Wrong person")); a.ws.close();
 });
 
@@ -102,12 +102,12 @@ await part("villages", async () => {
 });
 
 await part("wheels", async () => {
-  await fresh(true); const a = await Player.call(); await tab(p, "wheels"); ok("nobody yet", (await p.locator("#rows").textContent()).includes("No wheels yet")); await a.join("Asha", "Puri"); await a.join("=1+1", 'Kon"ark', "ABCD".repeat(5) + "----"); await a.join("Bina", "Konark"); await so("they arrive", p, () => document.querySelectorAll("#rows [data-id]").length === 3, null, 7000);
+  await fresh(true); const a = await Player.call(); await tab(p, "entries"); ok("nobody yet", (await p.locator("#rows").textContent()).includes("No wheels yet")); await a.join("Asha", "Puri"); await a.join("=1+1", 'Kon"ark', "ABCD".repeat(5) + "----"); await a.join("Bina", "Konark"); await so("they arrive", p, () => document.querySelectorAll("#rows [data-id]").length === 3, null, 7000);
   const found = async t => { await p.fill("#find", t); await Z(100); return p.locator("#rows [data-id]").count(); }; ok("ORG-7 found by name, village and number", await found("bin") === 1 && await found("PURI") === 1 && await found("p0002") === 1 && await found("nobody at all") === 0); await p.fill("#find", ""); await pic(p, "wheels");
   await p.click('#rows [data-e="P0003"]'); await p.fill("#ename", "asha"); await p.fill("#evill", "Puri"); await p.click('#editform [value="ok"]'); await says("a name that is taken is refused", p, "already there"); await p.click('#rows [data-e="P0003"]'); await p.fill("#ename", "Binapani"); await p.click('#editform [value="ok"]'); await so("ORG-7 name edited", p, () => data.entries.some(e => e.id === "P0003" && e.name === "Binapani" && e.village === "Konark"));
   const [file] = await Promise.all([p.waitForEvent("download"), p.click("#csv")]), csv = readFileSync(await file.path(), "utf8"); ok("ORG-7 the list as a file for a spreadsheet", csv.startsWith("\ufeff\"No\"") && csv.split("\r\n").length === 4 && /-entries\.csv$/.test(file.suggestedFilename()) && csv.includes('"Binapani"'), file.suggestedFilename()); ok("a name cannot become a formula, quotes are doubled", csv.includes(`"'=1+1"`) && csv.includes('"Kon""ark"'));
   await p.click('#rows [data-id="P0001"]'); await Z(400); ok("ORG-3 one tap removes nobody", await p.evaluate(() => data.count === 3)); await p.click('#rows [data-id="P0001"]'); await so("ORG-7 two taps remove", p, () => data.count === 2 && !data.entries.some(e => e.id === "P0001"));
-  await tab(p, "run"); await twice(p, '[data-do="close"]'); await p.waitForFunction(() => data.state === "closed"); await p.click("#spin"); await p.waitForFunction(() => data.spins.length === 1); await a.join("Late", "Puri"); await tab(p, "wheels"); await so("a late wheel is named a guest", p, () => /Late.*a guest/.test(document.querySelector('#rows li:last-child').textContent), null, 7000); a.ws.close();
+  await tab(p, "run"); await twice(p, '[data-do="close"]'); await p.waitForFunction(() => data.state === "closed"); await p.click("#spin"); await p.waitForFunction(() => data.spins.length === 1); await a.join("Late", "Puri"); await tab(p, "entries"); await so("a late wheel is named a guest", p, () => /Late.*a guest/.test(document.querySelector('#rows li:last-child').textContent), null, 7000); a.ws.close();
 });
 
 await part("reset", async () => {

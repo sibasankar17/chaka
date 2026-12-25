@@ -1,4 +1,4 @@
-// The list of all wheels, as a file for a spreadsheet.
+// The list of all entries, as a file for a spreadsheet.
 import type { DeskEntry } from "../../../engine/protocol";
 import { quiz } from "../facts";
 import { when } from "./desk.svelte";

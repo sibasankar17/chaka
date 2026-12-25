@@ -2,7 +2,7 @@
 export type State = "waiting" | "open" | "closed" | "revealed";
 export interface Spin { q: number; a: string; hits: number; names?: string[] }
 export interface Lobby { n: number; names: string[]; villages: string[] }
-/** How many wheels chose each of the answers, question by question. Never how many were right:
+/** How many entries chose each of the answers, question by question. Never how many were right:
  *  beside these numbers that would give the key away. */
 export interface Stats { c: number[][] }
 export interface Marks { score: number; rank: number; built: number; right: number; sun: number; own: number }
@@ -25,11 +25,11 @@ export interface JoinBody { req: string; round?: string; name: string; village: 
 export interface JoinReply { id: string; token: string; place: number; guest?: true; view: View }
 export interface MineBody { list: { id: string; token: string }[] }
 export interface MyResult extends Partial<Marks> { id: string; name: string; place: number; answers?: string; guest?: true }
-/** The right answers are here only after the reveal, and only for somebody who has a wheel. */
+/** The right answers are here only after the reveal, and only for somebody who has an entry. */
 export interface MineReply { mine: MyResult[]; of: number; key?: string }
 
 export interface DeskEntry extends Marks { id: string; name: string; village: string; answers: string; at: number; helped: number; guest?: true }
-/** What the organiser sees. `lobby` is only the number of lamps here; `started`: about how many people have begun a wheel and not sent it. */
+/** What the organiser sees. `lobby` is only the number of lamps here; `started`: about how many people have begun an entry and not sent it. */
 export interface Desk extends Omit<View, "lobby"> {
   key: boolean; screens: number; lobby: number; started: number; entries: DeskEntry[]; typed: { v: string; n: number }[]; pass?: string;
 }
@@ -46,5 +46,5 @@ export interface Command { id: number; do: Do; data?: unknown }
 export interface Seen { round: string; state?: State; spins?: number }
 export type Reply = { re: number; ok: unknown } | { re: number; error: string; status: number };
 /** Server to phone: the whole view when the socket opens, then only what changed; `null` takes a part away.
- *  `joined`: the wheels that have come since the last time, at most 12 of them. */
+ *  `joined`: the entrys that have come since the last time, at most 12 of them. */
 export type Push = { view: View } | { patch: Partial<Record<keyof View, unknown>>; joined?: Joined[] } | { note: string } | { desk: Desk } | Reply;

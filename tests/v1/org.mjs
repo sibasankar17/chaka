@@ -32,7 +32,7 @@ await part("phone-message", async () => { await ready("waiting"); const g = awai
 await part("wheels", async () => {
   await ready("waiting"); await p.click('[data-to="run"]'); await p.click('[data-do="open"]'); await Z(700); await wheels(); await Z(5600); ok("list refreshes by itself", (await p.locator("#rows li").count()) === 3);
   await p.click('[data-to="places"]'); await p.locator("#typed button").first().click(); await p.fill("#evill", "ରାମପୁର"); await p.click('#editform [value="ok"]'); await Z(900); ok("village renamed on its wheels", await p.evaluate(() => data.typed.length === 2), JSON.stringify(await p.evaluate(() => data.typed)));
-  await p.click('[data-to="wheels"]'); await p.locator("#rows [data-e]").first().click(); await p.fill("#ename", "ନୂଆ ନାମ"); await p.click('#editform [value="ok"]'); await Z(900); ok("name edited", await p.evaluate(() => data.entries.some(e => e.name === "ନୂଆ ନାମ")), await msg());
+  await p.click('[data-to="entries"]'); await p.locator("#rows [data-e]").first().click(); await p.fill("#ename", "ନୂଆ ନାମ"); await p.click('#editform [value="ok"]'); await Z(900); ok("name edited", await p.evaluate(() => data.entries.some(e => e.name === "ନୂଆ ନାମ")), await msg());
   await Z(6200); await pic(p, "o7"); await p.click('[data-to="run"]'); await two('[data-do="close"]'); ok("closed", await p.evaluate(() => data.state === "closed"), await msg());
 });
 await part("phone-sun", async () => { await ready("closed"); const g = await player();
@@ -42,7 +42,7 @@ await part("spin", async () => {
 });
 await part("phone-unspin", async () => { await ready("closed"); const g = await player(); ok("phone: the spin is taken back there too", await g.evaluate(() => view.spins.length === 0)); });
 await part("remove", async () => {
-  await ready("closed"); await p.click('[data-to="wheels"]'); for (let i = 0; i < 3; i++) { await two("#rows .danger"); await Z(400); } await Z(800); ok("last wheel removed: round starts again", await p.evaluate(() => data.state === "waiting"), await p.evaluate(() => data.state)); ok("villages stay", await p.evaluate(() => data.places.length === 8));
+  await ready("closed"); await p.click('[data-to="entries"]'); for (let i = 0; i < 3; i++) { await two("#rows .danger"); await Z(400); } await Z(800); ok("last wheel removed: round starts again", await p.evaluate(() => data.state === "waiting"), await p.evaluate(() => data.state)); ok("villages stay", await p.evaluate(() => data.places.length === 8));
 });
 await part("phone-free", async () => { await ready("waiting"); const g = await player(); ok("phone: is free after the last wheel is gone", await g.locator("#lobby").isVisible()); });
 await part("sign-out", async () => {

@@ -1,4 +1,4 @@
-// One player's wheel in the making: what was answered, and which rule applies to the next tap.
+// One player's answers in the making: what was answered, and which rule applies to the next tap.
 // Plain data and plain functions: no screen, no sound, no clock of its own.
 import { FOUR, pick, type Answer, type Letter, type Random } from "./rules";
 import type { Shape } from "./quiz";
@@ -7,7 +7,7 @@ export interface Round {
   choices: readonly number[]; second: readonly boolean[];   // answers of each question; second chance here
   answers: Answer[]; cur: number;
   last: { q: number; a: Letter }[];            // the last few choices, for "three times the same letter"
-  guess: Answer[]; helped: boolean[];          // the wheel's guesses, and which of them were taken
+  guess: Answer[]; helped: boolean[];          // the game's guesses, and which of them were taken
   spent: number[];                             // seconds thought about each question
   heard: boolean[]; asked: boolean[];          // story opened; asked to stay in the middle of it
   carved: boolean[]; readyAt: number[];        // the answers have been carved in, and since when
@@ -21,16 +21,16 @@ export const newRound = ({ choices, twice }: Shape, random: Random = Math.random
     inviteAt: 3 + Math.floor(random() * 2) };
 };
 
-/** A word of praise when the wheel is a quarter, a half and three quarters built: which of the three, or -1. */
+/** A word of praise when a quarter, a half and three quarters are answered: which of the three, or -1. */
 export function stageAt(done: number, n: number): number {
   const at = [n / 4, n / 2, n * 3 / 4].map(Math.round); return done > 0 && done < n ? at.indexOf(done) : -1;
 }
-export const HELP_AFTER = 40;                                 // seconds until the wheel makes a guess
+export const HELP_AFTER = 40;                                 // seconds until the game makes a guess
 
 export const built = (r: Round) => r.answers.filter(a => a != null).length;
 export const isEmpty = (r: Round) => r.answers.every(a => a == null);
 export const openOthers = (r: Round) => r.answers.filter((a, q) => a == null && q !== r.cur).length;
-/** The next open question after this one, going round once; -1 when the wheel is full. */
+/** The next open question after this one, going round once; -1 when all are answered. */
 export const nextOpen = (r: Round, from = r.cur) => { const n = r.answers.findIndex((v, i) => v == null && i > from); return n < 0 ? r.answers.indexOf(null) : n; };
 export const resumeAt = (r: Round, at: number) => r.answers[at] === null ? at : nextOpen(r, at);
 /** Second chance: this story comes only after the first answer. Not on the last open question. */
@@ -59,7 +59,7 @@ export function correct(r: Round, q: number, a: Letter) {
   r.answers[q] = a; r.last = r.last.map(p => p.q === q ? { q, a } : p); r.helped[q] = r.guess[q] === a; return true;
 }
 
-/** A question the wheel may stop on: an open one if there is any; none if this is the last open one. */
+/** A question that may be brought: an open one if there is any; none if this is the last open one. */
 export function luckyQuestion(r: Round, random: Random = Math.random): number {
   const all = [...r.answers.keys()].filter(q => q !== r.cur), can = all.filter(q => r.answers[q] == null);
   return can.length ? pick(can, random) : r.answers[r.cur] == null ? -1 : pick(all, random);
@@ -69,7 +69,7 @@ export function guessLetter(r: Round, random: Random = Math.random): Letter {
   const two = r.last.filter(p => p.q !== r.cur).slice(-2), no = two.length === 2 && two[0].a === two[1].a ? two[0].a : -1;
   return pick(FOUR.filter(a => a < r.choices[r.cur] && a !== no), random);
 }
-/** When the wheel invites the next time. */
+/** When the board invites the next time. */
 export const planInvite = (r: Round, random: Random = Math.random) => { r.inviteAt = built(r) + 4 + Math.floor(random() * 3); };
 export const mayInvite = (r: Round, done: number) => done >= r.inviteAt && done < r.answers.length - 3;
 

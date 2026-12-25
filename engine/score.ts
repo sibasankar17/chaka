@@ -1,4 +1,4 @@
-// Points, places and awards. Worked out from the wheels whenever needed, never stored: correcting the key corrects every score.
+// Points, places and awards. Worked out from the entrys whenever needed, never stored: correcting the key corrects every score.
 import { LETTERS, POINTS } from "./rules";
 import { same } from "./text";
 import type { Awards, Marks, Spin } from "./protocol";
@@ -12,13 +12,13 @@ export function mark(w: Scored, key: string | null, spins: readonly Spin[]): Omi
   return { built, right, sun, own, score: built + right + sun + own };
 }
 
-export function rank<T extends Scored>(wheels: readonly T[], key: string | null, spins: readonly Spin[]): (T & Marks)[] {
-  const all = wheels.map(w => ({ ...w, ...mark(w, key, spins), rank: 0 })).sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
+export function rank<T extends Scored>(entries: readonly T[], key: string | null, spins: readonly Spin[]): (T & Marks)[] {
+  const all = entries.map(w => ({ ...w, ...mark(w, key, spins), rank: 0 })).sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
   all.forEach((e, i) => { e.rank = i && e.score === all[i - 1].score ? all[i - 1].rank : i + 1; });
   return all;
 }
 
-/** Twin wheels: the two most alike from different villages. Village cup: the best average, three wheels or more. */
+/** Twins: the two most alike from different villages. Village cup: the best average, three entries or more. */
 export function awards(ranked: readonly (Scored & Marks)[]): Awards {
   const all = [...ranked].sort((a, b) => a.at - b.at).map(e => {
     const m: number[] = Array(Math.ceil(e.answers.length / 8)).fill(0);   // four bits for each answer, so that comparing every pair stays quick

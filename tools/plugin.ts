@@ -87,7 +87,7 @@ function testServerOnly(): Plugin {
 
 export async function configFor(name: string, mode: string, quizzes?: string): Promise<UserConfig> {
   const l = await loadQuiz(name, quizzes), pub = resolve(l.dir, "public"), o = l.quiz.options, port = +(process.env.QUIZ_PORT || 5173);
-  const on = { TOGETHER: o.together, SECRET: o.secret, SUNWHEEL: o.sunwheel, GROUPS: o.groups, OTHERS: o.others, HELP: o.help, TWICE: o.twice.length > 0,
+  const on = { TOGETHER: o.together, SECRET: o.secret, DRAW: o.draw, GROUPS: o.groups, OTHERS: o.others, HELP: o.help, TWICE: o.twice.length > 0,
     STORIES: l.quiz.questions.some(q => q.story), VOICES: !!l.quiz.voices, PICTURES: !!l.quiz.pictures, HOOKS: mode === "hooks" };
   return {
     root: web, base: "./", publicDir: existsSync(pub) ? pub : false, cacheDir: resolve(TOP, "node_modules/.vite", name),

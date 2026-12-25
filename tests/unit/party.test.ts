@@ -1,14 +1,14 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
-import { Party, Refuse, type Shelf, type Wheel } from "../../engine/party";
+import { Party, Refuse, type Shelf, type Entry } from "../../engine/party";
 import { LIMITS, POINTS } from "../../engine/rules";
 import { awards, mark, rank } from "../../engine/score";
 
 const KEY = "ABCDA", T = 1_000_000;
 class Memory implements Shelf {
-  rows = new Map<string, Wheel>(); meta = new Map<string, string>(); writes = 0;
-  add(w: Wheel) { this.writes++; this.rows.set(w.id, w); }
-  rename(l: readonly Wheel[]) { this.writes++; for (const w of l) this.rows.set(w.id, w); }
+  rows = new Map<string, Entry>(); meta = new Map<string, string>(); writes = 0;
+  add(w: Entry) { this.writes++; this.rows.set(w.id, w); }
+  rename(l: readonly Entry[]) { this.writes++; for (const w of l) this.rows.set(w.id, w); }
   remove(id: string) { this.writes++; this.rows.delete(id); }
   clear() { this.rows.clear(); for (const k of [...this.meta.keys()]) if (k !== "places" && k !== "passes") this.meta.delete(k); }
   set(k: string, v: string | null) { this.writes++; if (v === null) this.meta.delete(k); else this.meta.set(k, v); }
@@ -19,7 +19,7 @@ const wake = (groups = true) => new Party(box, [...box.rows.values()], new Map(b
 const req = (n: number) => String(n).padStart(16, "0");
 const join = (n: number, answers = "AAAAA", more: object = {}) => p.join({ req: req(n), round: p.round, name: "N" + n, village: "V" + n % 3, answers, helped: 0, ...more }, T + n);
 const code = (go: () => unknown) => { try { go(); return "ok"; } catch (e) { if (e instanceof Refuse) return `${e.code} ${e.status}`; throw e; } };
-const view = () => p.view(T); const mine = (w: Wheel) => p.mine({ list: [{ id: w.id, token: w.token }] });
+const view = () => p.view(T); const mine = (w: Entry) => p.mine({ list: [{ id: w.id, token: w.token }] });
 beforeEach(() => { box = new Memory(); no = 0; key = KEY; dice = () => 0; p = wake(); });
 
 describe("the course of the day", () => {
@@ -40,12 +40,12 @@ describe("the course of the day", () => {
   });
   it("EVT-5 closed with no wheel left goes back to waiting, but not if somebody had started one", () => {
     p.open(); p.close(); expect(p.over(true)).toBe(false); expect(p.state).toBe("closed"); expect(p.over(false)).toBe(true); expect(p.state).toBe("waiting");
-    p.open(); const { wheel } = join(1); p.close(); expect(p.over(false)).toBe(false); p.remove(wheel.id); expect(p.over(false)).toBe(true); p.open(); expect(p.over(false)).toBe(false);
+    p.open(); const { entry: wheel } = join(1); p.close(); expect(p.over(false)).toBe(false); p.remove(wheel.id); expect(p.over(false)).toBe(true); p.open(); expect(p.over(false)).toBe(false);
   });
   it("EVT-6 a reset deletes wheels and spins; villages and sign-ins stay", () => {
     p.setPlaces(["X"]); p.set("passes", "[1]"); p.open(); join(1); p.close(); p.spin(0); p.reset();
     for (const q of [p, wake()]) { expect(q.count).toBe(0); expect(q.spins).toEqual([]); expect(q.state).toBe("waiting"); expect(q.places).toEqual(["X"]); expect(q.get("passes")).toBe("[1]"); expect(q.crossed).toBe(false); }
-    p.open(); expect(join(9).wheel.id).toBe("P0001");
+    p.open(); expect(join(9).entry.id).toBe("P0001");
   });
   it("EVT-7 a tie at the top: close, spin once more, reveal again", () => { p.open(); join(1); join(2); p.close(); p.spin(0); p.reveal(); expect(code(() => p.spin(1))).toBe("not_closed 409"); p.close(); p.spin(1); p.reveal(); expect(p.spins).toHaveLength(2); expect(view().top![0].sun).toBeGreaterThan(0); });
   it("EVT-8 a random id for every round, new after each reset", () => { const was = p.round; expect(was).toBeTruthy(); expect(wake().round).toBe(was); expect(view().round).toBe(was); p.reset(); expect(p.round).not.toBe(was); });
@@ -60,12 +60,12 @@ describe("wheels", () => {
     p = wake(false); p.open(); expect(code(() => join(2, "AAAAA", { village: "" }))).toBe("ok");                   // a quiz without villages
   });
   it("JOIN-2 name and village together are unique", () => { join(1, "AAAAA", { name: "Ann", village: "Puri" }); expect(code(() => join(2, "AAAAA", { name: "a n.n", village: "PURI" }))).toBe("name_used 409"); expect(code(() => join(3, "AAAAA", { name: "Ann", village: "Other" }))).toBe("ok"); });
-  it("JOIN-3 CMD-4 the same request again gives the same wheel, never a second", () => { const a = join(1), b = join(1, "BBBBB"); expect(b.fresh).toBe(false); expect(b.wheel).toBe(a.wheel); expect(p.count).toBe(1); p = wake(); expect(join(1).wheel.id).toBe(a.wheel.id); });
+  it("JOIN-3 CMD-4 the same request again gives the same wheel, never a second", () => { const a = join(1), b = join(1, "BBBBB"); expect(b.fresh).toBe(false); expect(b.entry).toBe(a.entry); expect(p.count).toBe(1); p = wake(); expect(join(1).entry.id).toBe(a.entry.id); });
   it("JOIN-4 JOIN-5 numbered P0001 and up; id, token, place and view in the reply", () => {
-    join(1); const { wheel } = join(2), r = p.reply(wheel, view()); expect(r).toMatchObject({ id: "P0002", place: 2 }); expect(r.token).toBeTruthy(); expect(r.view.count).toBe(2); expect(r).not.toHaveProperty("guest");
-    p.remove("P0001"); expect(p.place("P0002")).toBe(1); expect(join(3).wheel.id).toBe("P0003");
+    join(1); const { entry: wheel } = join(2), r = p.reply(wheel, view()); expect(r).toMatchObject({ id: "P0002", place: 2 }); expect(r.token).toBeTruthy(); expect(r.view.count).toBe(2); expect(r).not.toHaveProperty("guest");
+    p.remove("P0001"); expect(p.place("P0002")).toBe(1); expect(join(3).entry.id).toBe("P0003");
   });
-  it("JOIN-6 at most 3,000 wheels", () => { expect(LIMITS.wheels).toBe(3000); for (let i = 0; i < 3000; i++) join(i); expect(code(() => join(3001))).toBe("full 409"); expect(join(5).fresh).toBe(false); });
+  it("JOIN-6 at most 3,000 wheels", () => { expect(LIMITS.entries).toBe(3000); for (let i = 0; i < 3000; i++) join(i); expect(code(() => join(3001))).toBe("full 409"); expect(join(5).fresh).toBe(false); });
   it("a guard may refuse, but never a repeated request", () => { join(1); const guard = () => { throw new Refuse("slow_down", 429); }; expect(code(() => p.join({ req: req(1) }, T, guard))).toBe("ok"); expect(code(() => p.join({ req: req(2) }, T, guard))).toBe("slow_down 429"); });
   it("ORG-7 name and village can be corrected; ORG-6 a village written in two ways on all its wheels", () => {
     join(1, "AAAAA", { name: "A", village: "Puri" }); join(2, "AAAAA", { name: "B", village: "Poori" }); join(3, "AAAAA", { name: "C", village: "Poori" });
@@ -84,9 +84,9 @@ describe("points", () => {
     expect(POINTS).toEqual({ sun: 10, ownEvery: 4 }); expect(mark(w("a", "ABDDA"), KEY, [{ q: 0, a: "A", hits: 1 }, { q: 2, a: "A", hits: 1 }])).toEqual({ built: 5, right: 4, sun: 10, own: 1, score: 20 });
     expect(mark(w("a", "AB---", { helped: 2 }), KEY, [])).toEqual({ built: 2, right: 2, sun: 0, own: 0, score: 4 });
   });
-  it("PTS-1 worked out each time: correcting the key corrects every score", () => { p.open(); const { wheel } = join(1, "BBBBB"); p.close(); p.reveal(); expect(mine(wheel).mine[0].right).toBe(1); key = "BBBBB"; p = wake(); expect(mine(wheel).mine[0].right).toBe(5); expect([...box.meta.values()].join()).not.toContain("score"); });
+  it("PTS-1 worked out each time: correcting the key corrects every score", () => { p.open(); const { entry: wheel } = join(1, "BBBBB"); p.close(); p.reveal(); expect(mine(wheel).mine[0].right).toBe(1); key = "BBBBB"; p = wake(); expect(mine(wheel).mine[0].right).toBe(5); expect([...box.meta.values()].join()).not.toContain("score"); });
   it("PTS-2 equal points share a place", () => { expect(rank([w("a", "A----"), w("b", "ABCDA"), w("c", "----A"), w("d", "-----")], KEY, []).map(e => [e.id, e.rank])).toEqual([["b", 1], ["a", 2], ["c", 2], ["d", 4]]); });
-  it("PTS-3 without a key right answers earn nothing", () => { expect(mark(w("a", KEY), null, [])).toMatchObject({ right: 0, built: 5 }); key = null; p.open(); const { wheel } = join(1); p.close(); p.reveal(); expect(mine(wheel)).not.toHaveProperty("key"); });
+  it("PTS-3 without a key right answers earn nothing", () => { expect(mark(w("a", KEY), null, [])).toMatchObject({ right: 0, built: 5 }); key = null; p.open(); const { entry: wheel } = join(1); p.close(); p.reveal(); expect(mine(wheel)).not.toHaveProperty("key"); });
   it("PTS-4 twin wheels: the most alike from different villages", () => {
     const of = (...l: [string, string, string][]) => awards(rank(l.map(([n, v, a], i) => w(n, a, { village: v, at: i })), KEY, []));
     expect(of(["a", "X", "AAAAA"], ["b", "x.", "AAAAA"], ["c", "Y", "AAABB"], ["d", "Z", "CCCCB"]).twins).toEqual({ same: 3, who: [{ name: "a", village: "X" }, { name: "c", village: "Y" }] });
@@ -113,22 +113,22 @@ describe("the Sun wheel", () => {
 
 describe("4.5 late requests", () => {
   beforeEach(() => { p.open(); join(1, "ABCDA"); join(2, "BBBBB"); join(4, "ABCDA"); });
-  it("while open: counts fully", () => { expect(p.isGuest(join(5).wheel)).toBe(false); });
-  it("LATE-4 after the close, before the first spin: counts fully", () => { p.close(); const { wheel } = join(5, "ABCDA"); expect(p.isGuest(wheel)).toBe(false); p.spin(0); expect(p.ranked()).toHaveLength(4); });
+  it("while open: counts fully", () => { expect(p.isGuest(join(5).entry)).toBe(false); });
+  it("LATE-4 after the close, before the first spin: counts fully", () => { p.close(); const { entry: wheel } = join(5, "ABCDA"); expect(p.isGuest(wheel)).toBe(false); p.spin(0); expect(p.ranked()).toHaveLength(4); });
   it("LATE-1 LATE-2 after the first spin: a guest, also when that spin is taken back", () => {
-    p.close(); p.spin(0); p.unspin(1); const { wheel } = join(5, "ABCDA"); expect(p.isGuest(wheel)).toBe(true); expect(p.reply(wheel, view())).toMatchObject({ guest: true, place: 4 });
-    expect(p.isGuest(p.wheels[0])).toBe(false); expect(p.crossed).toBe(true); expect(wake().crossed).toBe(true);
+    p.close(); p.spin(0); p.unspin(1); const { entry: wheel } = join(5, "ABCDA"); expect(p.isGuest(wheel)).toBe(true); expect(p.reply(wheel, view())).toMatchObject({ guest: true, place: 4 });
+    expect(p.isGuest(p.all[0])).toBe(false); expect(p.crossed).toBe(true); expect(wake().crossed).toBe(true);
   });
   it("a guest has a place in the temple and its own right answers, but no ranking, Sun wheel, twin wheels or cup", () => {
-    p.close(); p.spin(0); const g = [10, 11, 12].map(n => join(n, "ABCDA", { village: "Late" }).wheel), sun = p.spins[0]; expect(view().count).toBe(6); expect(mine(g[0]).mine[0]).toEqual({ id: "P0004", name: "N10", place: 4, guest: true });
+    p.close(); p.spin(0); const g = [10, 11, 12].map(n => join(n, "ABCDA", { village: "Late" }).entry), sun = p.spins[0]; expect(view().count).toBe(6); expect(mine(g[0]).mine[0]).toEqual({ id: "P0004", name: "N10", place: 4, guest: true });
     p.reveal(); const v = view(); expect(v.top!.some(t => t.village === "Late")).toBe(false); expect(JSON.stringify(v.awards)).not.toContain("Late"); expect(p.spins[0]).toEqual(sun);
     const r = mine(g[0]); expect(r.key).toBe(KEY); expect(r.of).toBe(3); expect(r.mine[0]).toMatchObject({ guest: true, right: 5, built: 5, answers: "ABCDA" }); expect(r.mine[0]).not.toHaveProperty("score"); expect(r.mine[0]).not.toHaveProperty("rank");
     expect(p.entries().slice(-3).every(e => e.guest && e.rank === 0 && e.sun === 0)).toBe(true);
   });
-  it("after the reveal without any spin: a guest", () => { p.close(); p.reveal(); expect(p.isGuest(join(5).wheel)).toBe(true); p.close(); expect(p.isGuest(join(6).wheel)).toBe(true); });
+  it("after the reveal without any spin: a guest", () => { p.close(); p.reveal(); expect(p.isGuest(join(5).entry)).toBe(true); p.close(); expect(p.isGuest(join(6).entry)).toBe(true); });
   it("after a reset, from an earlier round: old_round", () => { const was = p.round; p.reset(); expect(code(() => join(9, "AAAAA", { round: was }))).toBe("old_round 409"); p.open(); expect(code(() => join(9, "AAAAA", { round: was }))).toBe("old_round 409"); expect(p.count).toBe(0); });
-  it("LATE-6 a second time: the same wheel with the same standing", () => { p.close(); const a = join(5); p.spin(0); expect(p.isGuest(join(5).wheel)).toBe(false); const g = join(6); expect(p.isGuest(join(6).wheel)).toBe(true); expect(join(6).wheel).toBe(g.wheel); expect(a.wheel.id).toBe("P0004"); expect(p.count).toBe(5); });
-  it("LATE-7 guests are a list of ids, and stay guests after sleeping; removing one forgets it", () => { p.close(); p.spin(0); const { wheel } = join(5); expect(JSON.parse(box.meta.get("guests")!)).toEqual([wheel.id]); p = wake(); expect(p.isGuest(wheel)).toBe(true); p.remove(wheel.id); expect(JSON.parse(box.meta.get("guests")!)).toEqual([]); });
+  it("LATE-6 a second time: the same wheel with the same standing", () => { p.close(); const a = join(5); p.spin(0); expect(p.isGuest(join(5).entry)).toBe(false); const g = join(6); expect(p.isGuest(join(6).entry)).toBe(true); expect(join(6).entry).toBe(g.entry); expect(a.entry.id).toBe("P0004"); expect(p.count).toBe(5); });
+  it("LATE-7 guests are a list of ids, and stay guests after sleeping; removing one forgets it", () => { p.close(); p.spin(0); const { entry: wheel } = join(5); expect(JSON.parse(box.meta.get("guests")!)).toEqual([wheel.id]); p = wake(); expect(p.isGuest(wheel)).toBe(true); p.remove(wheel.id); expect(JSON.parse(box.meta.get("guests")!)).toEqual([]); });
   it("EVT-8 an organiser's button that belongs to an earlier moment is refused as stale", () => {
     const seen = { round: p.round, state: p.state, spins: 0 }; expect(code(() => p.expect(seen))).toBe("ok"); p.close(); expect(code(() => p.expect(seen))).toBe("stale 409"); expect(code(() => p.expect({ round: p.round }))).toBe("ok");
     p.spin(0); expect(code(() => p.expect({ ...seen, state: "closed" }))).toBe("stale 409"); const r = p.round; p.reset(); expect(code(() => p.expect({ round: r }))).toBe("stale 409"); expect(code(() => p.expect({}))).toBe("stale 409");
@@ -137,13 +137,13 @@ describe("4.5 late requests", () => {
 
 describe("the right answers", () => {
   it("KEY-2 OWN-1 only from mine, only after the reveal, only for a wheel of one's own", () => {
-    p.open(); const { wheel } = join(1, "ABCDB"); const all = () => JSON.stringify([view(), mine(wheel), p.entries(), p.reply(wheel, view())]);
+    p.open(); const { entry: wheel } = join(1, "ABCDB"); const all = () => JSON.stringify([view(), mine(wheel), p.entries(), p.reply(wheel, view())]);
     p.close(); p.spin(0); expect(mine(wheel)).toEqual({ mine: [{ id: "P0001", name: "N1", place: 1 }], of: 1 }); expect(all()).not.toContain(KEY);
     p.reveal(); expect(mine(wheel)).toMatchObject({ key: KEY, mine: [{ right: 4, rank: 1, answers: "ABCDB" }] }); expect(JSON.stringify([view(), p.entries(), p.reply(wheel, view())])).not.toContain(KEY);
     expect(p.mine({ list: [{ id: "P0001", token: "wrong" }, { id: "x", token: "y" }, null as never] })).toEqual({ mine: [], of: 1 }); expect(p.mine({ list: [] })).not.toHaveProperty("key"); expect(code(() => p.mine({ list: Array(61).fill({}) }))).toBe("bad 400"); expect(code(() => p.mine({}))).toBe("bad 400");
     p.close(); expect(mine(wheel)).not.toHaveProperty("key");
   });
-  it("the organiser never sees a token", () => { p.open(); const { wheel } = join(1); expect(JSON.stringify(p.entries())).not.toContain(wheel.token); expect(p.entries()[0]).not.toHaveProperty("req"); });
+  it("the organiser never sees a token", () => { p.open(); const { entry: wheel } = join(1); expect(JSON.stringify(p.entries())).not.toContain(wheel.token); expect(p.entries()[0]).not.toHaveProperty("req"); });
   it("KEY-1 PTS-1 nothing of the key or the points is ever stored", () => { p.open(); join(1, "BBBBB"); p.close(); p.spin(0); p.reveal(); expect(JSON.stringify([...box.meta, ...box.rows])).not.toContain(KEY); });
 });
 

@@ -4,7 +4,7 @@
   import look from "virtual:look";
   import { isEmpty } from "../../../../engine/round";
   import { N, W, fill, num } from "../../facts";
-  import { canPlay, canRoll, clock, countdown, event, groups, myWheels, newTag, person, play, setPerson, TAGGED, waiting } from "../../game/event.svelte";
+  import { canPlay, canRoll, clock, countdown, event, groups, myEntries, newTag, person, play, setPerson, TAGGED, waiting } from "../../game/event.svelte";
   import { show } from "../../game/flow.svelte";
   import { anew } from "../../game/play.svelte";
   import { at, round, ui } from "../../game/state.svelte";
@@ -15,8 +15,8 @@
   import MyCard from "./MyCard.svelte";
 
   const L = W.event.lobby, F = W.event.form, open = $derived(canPlay()), stage = $derived(open ? "open" : event.view?.state ?? "waiting"), wait = $derived(stage === "waiting"), may = $derived(wait || open);
-  const me = $derived(person.now), asks = $derived(!me.name && may), mine = $derived(myWheels().length > 0), next = $derived(ONLINE && mine), left = $derived(countdown()), here = $derived(waiting()), begun = $derived(!isEmpty(round));
-  const says = $derived(asks ? next ? "" : fill(L.sayForm, N) : wait ? L.sayWait : stage === "closed" ? ON_SUNWHEEL ? W.sun.lobby : L.sayClosed : "");
+  const me = $derived(person.now), asks = $derived(!me.name && may), mine = $derived(myEntries().length > 0), next = $derived(ONLINE && mine), left = $derived(countdown()), here = $derived(waiting()), begun = $derived(!isEmpty(round));
+  const says = $derived(asks ? next ? "" : fill(L.sayForm, N) : wait ? L.sayWait : stage === "closed" ? ON_DRAW ? W.sun.lobby : L.sayClosed : "");
 
   /* ---------- the form: the group first, then a name that is already there ---------- */
   let name = $state(""), village = $state(""), was = "";

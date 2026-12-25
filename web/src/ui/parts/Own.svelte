@@ -5,7 +5,7 @@
   import { firstLine } from "../../../../engine/text";
   import { COLOURS, N, W, fill, letter, num, openKey, quiz } from "../../facts";
   import { board, results } from "../../game/board.svelte";
-  import { event, myWheels, resultOf } from "../../game/event.svelte";
+  import { event, myEntries, resultOf } from "../../game/event.svelte";
   import { playAgain, show } from "../../game/flow.svelte";
   import { at, round } from "../../game/state.svelte";
   import { ONLINE, glide } from "../../services/env";
@@ -16,7 +16,7 @@
 
   const open = $derived(at("own"));
   // what is on show, and what the server says about it
-  const all = $derived(ON_TOGETHER ? open ? myWheels() : [] : []), mine = $derived(ON_TOGETHER ? all[board.pick] : undefined), told = $derived(ON_TOGETHER ? mine ? resultOf(mine.id) : null : null);
+  const all = $derived(ON_TOGETHER ? open ? myEntries() : [] : []), mine = $derived(ON_TOGETHER ? all[board.pick] : undefined), told = $derived(ON_TOGETHER ? mine ? resultOf(mine.id) : null : null);
   const answers: readonly Answer[] = $derived(ON_TOGETHER ? unpack(told?.answers ?? mine?.answers ?? "") : round.answers);
   const key: readonly Answer[] | null = $derived(ON_TOGETHER ? told && results.now?.key ? unpack(results.now.key) : null : openKey);
   const marks = $derived(answers.map((a, q) => a !== null && a === key?.[q])), right = $derived(marks.filter(Boolean).length);

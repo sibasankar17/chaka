@@ -19,7 +19,7 @@ export class Demo implements Backend {
 
   constructor() { this.party.open(); for (const name of people.slice(0, 9)) this.sample(name); }
   private sample(name: string): Joined {
-    const w = this.party.join({ req: uid(), name, village: ON_GROUPS ? pick(groups) : "", answers: letters(.04), helped: 0 }, Date.now()).wheel;
+    const w = this.party.join({ req: uid(), name, village: ON_GROUPS ? pick(groups) : "", answers: letters(.04), helped: 0 }, Date.now()).entry;
     return { id: w.id, name: w.name };
   }
   private view(): View { return this.party.view(Date.now()); }
@@ -32,14 +32,14 @@ export class Demo implements Backend {
       if (what === "mine") { const { key, ...r } = this.party.mine(data as MineBody); return { ok: (ON_SECRET ? r : { ...r, key }) as T }; }   // made-up answers are never shown as right
       if (what !== "join") return { error: "bad" };
       if (this.party.crossed) this.again();                 // the demo never ends
-      const { wheel } = this.party.join(data as JoinBody, Date.now()); return { ok: this.party.reply(wheel, this.view()) as T };
+      const { entry } = this.party.join(data as JoinBody, Date.now()); return { ok: this.party.reply(entry, this.view()) as T };
     } catch (e) { if (e instanceof Refuse) return { error: e.code }; throw e; }
   }
 
   /* ---------- the organiser's buttons ---------- */
-  names() { return this.party.wheels.map(w => w.name); }
-  add() { let n = 1, name = pick(people); const used = new Set(this.party.wheels.map(w => w.name)); while (used.has(name)) name = `${pick(people)} ${num(++n)}`; this.news(this.sample(name)); }
-  spin() { try { if (this.party.state === "open") this.party.close(); this.party.spin(this.party.spins.length); this.news(); } catch { /* no spoke left */ } }
+  names() { return this.party.all.map(w => w.name); }
+  add() { let n = 1, name = pick(people); const used = new Set(this.party.all.map(w => w.name)); while (used.has(name)) name = `${pick(people)} ${num(++n)}`; this.news(this.sample(name)); }
+  spin() { try { if (this.party.state === "open") this.party.close(); this.party.spin(this.party.spins.length); this.news(); } catch { /* no question left */ } }
   reveal() { this.party.close(); this.party.reveal(); this.news(); }
   again() { for (const k of ["spins", "crossed"]) this.party.set(k, null); this.party.set("state", "open"); this.news(); }
 }
