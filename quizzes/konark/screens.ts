@@ -1,0 +1,9 @@
+// Konark's own screens and pictures: everything that is a wheel.
+import type { Screens } from "../../web/src/own";
+import Mini from "./Mini.svelte";
+import OwnWheel from "./OwnWheel.svelte";
+import PlayWheel from "./PlayWheel.svelte";
+import SunWheel from "./SunWheel.svelte";
+import WholeWheel from "./WholeWheel.svelte";
+
+export default { placeName: "konark", Board: PlayWheel, Whole: WholeWheel, Review: OwnWheel, Draw: SunWheel, Sign: Mini } satisfies Screens;

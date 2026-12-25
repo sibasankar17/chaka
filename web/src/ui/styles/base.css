@@ -1,31 +1,31 @@
 /* What every quiz shares: colours, header, buttons, settings. A quiz's own theme.css sets the colours. */
 :root{
-  --red:#1f5566; --deep:#12303b; --stone:#d5e8ec; --stone2:#7ba9b6; --lilac:#5b6c9e; --ivory:#f8fbfb; --ink:#14232a;
+  --red:#1f5566; --deep:#12303b; --trim:#d5e8ec; --trim2:#7ba9b6; --lilac:#5b6c9e; --ivory:#f8fbfb; --ink:#14232a;
   --A:#f5a83a; --B:#c8456b; --C:#2b8a57; --D:#4a62b8;
   --glow:#ffd27a; --lit:#ffb84a; --press:#ffc673; --line:#c3d8de; --line2:#d3e2e6; --sub:#48626c; --shade:#a86a12; --pale:#ffe3a6; --brown:#2c6b80; --hint:#2c6b80;
-  --saying:#ffe2a6; --dim:#a3875a; --guess:#e9edf8; --ring:#d3e2e6; --off:#a3b5bc; --good:#ffefc4; --bad:#ffd9d2; --night:#0a1c23; --cream:#fff3d6; --wheel:#1a4553;
+  --saying:#ffe2a6; --dim:#a3875a; --guess:#e9edf8; --ring:#d3e2e6; --off:#a3b5bc; --good:#ffefc4; --bad:#ffd9d2; --night:#0a1c23; --cream:#fff3d6;
   --leafback:linear-gradient(100deg,#e3efe9,#f1f7f2 30%,#e6f0ea); --leafline:#9dbfb2; --leafink:#17332b; --halo:#eef5f0;
   --petals:#ffb84a,#f5a83a,#ffd27a,#c8456b; --sky:linear-gradient(#143642,#22606f 60%,#3a8494); --font:system-ui,"Segoe UI",Roboto,"Noto Sans",sans-serif;
-  --D0:min(116vw,56vh); --bar:60px;
+  --bar:60px;
 }
 *{box-sizing:border-box}
 html{height:100%;-webkit-tap-highlight-color:transparent}
 /* the phone's own flash, frame and long-press menu stay away: our buttons show the press themselves */
-button,a,label,summary,nav,.tap,#leaf,#hubgo,[role=button]{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button,a,label,summary,nav,#leaf,[role=button]{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--sky) fixed;color:var(--ivory);font:500 18px/1.4 var(--font);overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom)}
 button,label.btn{font:inherit;cursor:pointer;border:0}
 button:focus,label:focus,label.btn:focus-within,a:focus,summary:focus,[role=button]:focus{outline:0}
 @media (hover:hover) and (pointer:fine){button:focus-visible,label.btn:focus-within,a:focus-visible{outline:4px solid #fff;outline-offset:3px}}
 [hidden]{display:none!important}
 
-/* carved stone frieze */
+/* the band along the top */
 .frieze{display:block;width:100%;height:20px;flex:none}
 /* one line at the top: where we are, or what the game has to say. It never changes height */
 header{position:relative;flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;height:60px;padding:0 12px;width:100%;max-width:1000px;margin:0 auto}
-header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--stone) 50%,transparent)}
-header button{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--stone);background:var(--deep);border:2px solid var(--stone2)}header button:active{background:var(--red)}header svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#title{text-align:center;color:var(--stone);font-weight:800;font-size:clamp(17px,5.2vw,22px);line-height:1.2;white-space:nowrap;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis}
-#title small{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.68em;font-weight:600;color:var(--ivory)}#title small:before,#title small:after{content:"";width:22px;height:1px;background:var(--stone2)}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--trim) 50%,transparent)}
+header button{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--trim);background:var(--deep);border:2px solid var(--trim2)}header button:active{background:var(--red)}header svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#title{text-align:center;color:var(--trim);font-weight:800;font-size:clamp(17px,5.2vw,22px);line-height:1.2;white-space:nowrap;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#title small{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.68em;font-weight:600;color:var(--ivory)}#title small:before,#title small:after{content:"";width:22px;height:1px;background:var(--trim2)}
 header.saying #title{visibility:hidden}
 /* the two knobs slide now and then: here things can be set. Until it has been opened once, a ring goes out as well */
 #gear{position:relative}#gear circle{fill:var(--deep)}#gear.wink circle{animation:slide1 1.7s ease-in-out}#gear.wink circle+circle{animation-name:slide2}@keyframes slide1{30%,55%{transform:translateX(-6px)}}@keyframes slide2{30%,55%{transform:translateX(6px)}}
@@ -41,22 +41,21 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .panel .ghost,#who .ghost{color:var(--deep)}
 .big{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;background:var(--A);color:var(--ink);font-weight:800;font-size:24px;padding:12px 30px 10px;border-radius:18px;box-shadow:0 5px 0 var(--shade);transition:transform .1s,box-shadow .1s}
 .big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
-.big.alt{background:var(--ivory);box-shadow:0 5px 0 var(--stone2)}
+.big.alt{background:var(--ivory);box-shadow:0 5px 0 var(--trim2)}
 .center{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:16px 0}
 
 /* settings: everything that can be switched, in one place */
 #prefs{position:fixed;inset:0;z-index:25;background:color-mix(in srgb,var(--night) 72%,transparent);display:flex;align-items:flex-end;justify-content:center}
-#prefs>div{background:var(--ivory);color:var(--ink);width:100%;max-width:560px;max-height:100%;overflow:auto;border-top:8px solid var(--stone2);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom))}
+#prefs>div{background:var(--ivory);color:var(--ink);width:100%;max-width:560px;max-height:100%;overflow:auto;border-top:8px solid var(--trim2);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom))}
 #prefs h2{font-size:22px;margin:0;display:flex;align-items:center;justify-content:space-between}#prefs h2 button{width:48px;height:48px;background:none;color:inherit;font-size:22px;margin-right:-12px}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;background:none;color:inherit;font-weight:700;font-size:18px;text-align:left;padding:0}#prefs .sw{border-top:1px solid var(--line2)}
 .sw:after{content:"";flex:none;width:50px;height:28px;border-radius:14px;background:radial-gradient(circle at 14px 14px,#fff 10px,#0000 10.5px),var(--off)}.sw[aria-checked=true]:after{background:radial-gradient(circle at 36px 14px,#fff 10px,#0000 10.5px),var(--C)}
-.vs{border-top:1px solid var(--line2);padding:12px 0 14px;font-weight:700;font-size:18px}.vs div{display:grid;grid-template-columns:repeat(var(--n,3),1fr);margin-top:8px;border:2px solid var(--stone2);border-radius:14px;overflow:hidden}.vs button{min-height:48px;background:#fff;color:inherit;font-weight:700}.vs button[aria-pressed=true]{background:var(--red);color:#fff}
+.vs{border-top:1px solid var(--line2);padding:12px 0 14px;font-weight:700;font-size:18px}.vs div{display:grid;grid-template-columns:repeat(var(--n,3),1fr);margin-top:8px;border:2px solid var(--trim2);border-radius:14px;overflow:hidden}.vs button{min-height:48px;background:#fff;color:inherit;font-weight:700}.vs button[aria-pressed=true]{background:var(--red);color:#fff}
 #stock{border-top:1px solid var(--line2);margin:0;padding-top:12px;font-size:15px}
 
 /* the plain entrance; a quiz may bring its own */
 #gate.plain{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 20px;text-align:center;background:var(--sky);overflow:hidden}
-#gate.plain h1{margin:0}#gate.plain p{margin:0;font-weight:600;font-size:18px;max-width:340px;text-wrap:balance}#gate.plain .wheel{width:min(78vw,44vh)}#gate.plain .wheel svg{display:block;width:100%;animation:turn 60s linear infinite}
+#gate.plain h1{margin:0}#gate.plain p{margin:0;font-weight:600;font-size:18px;max-width:340px;text-wrap:balance}
 #gate.plain.in{pointer-events:none;opacity:0;transition:opacity .3s}
-@keyframes turn{to{transform:rotate(360deg)}}
 
-@media (prefers-reduced-motion:reduce){*,.spin{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

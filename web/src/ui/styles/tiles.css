@@ -1,0 +1,9 @@
+/* The plain board: a numbered tile for every question. */
+#tiles{padding:10px 16px;display:flex}
+.tiles{flex:1;min-width:0;min-height:0;height:100%;display:grid;place-content:center}.tiles>div{display:grid;gap:var(--gap);justify-content:center}
+.tile{width:var(--s);height:var(--s);padding:0;position:relative;display:grid;place-items:center;border-radius:calc(var(--s)*.24);font-weight:800;font-size:calc(var(--s)*.44);line-height:1;font-variant-numeric:tabular-nums;color:var(--ivory);background:color-mix(in srgb,var(--trim2) 34%,transparent);transition:background .25s}
+.tile.full{background:var(--c);color:#fff}.tile.a0{color:var(--ink)}.tile.now{outline:3px solid var(--lit);outline-offset:1px}.tile.over{background:var(--lit);color:var(--ink)}button.tile:focus{outline-width:3px}button.tile:not(.now):focus{outline:0}
+.tile.marked:after{content:"";position:absolute;right:10%;top:10%;width:18%;height:18%;border-radius:50%;background:var(--glow);box-shadow:0 0 0 1px var(--ink)}
+.tile.any{background:var(--A);color:var(--ink)}.tile.any svg{width:62%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.tile.any:active{background:var(--press)}
+.told .tile{opacity:.6}.call .any{animation:anycall .8s ease-in-out infinite alternate}@keyframes anycall{to{box-shadow:0 0 0 5px var(--glow)}}
+.allTiles{width:min(84vw,400px);height:min(66vw,40vh);min-height:0;flex-shrink:1}.allTiles.review{width:100%;height:min(46vw,30vh);margin:8px auto}

@@ -1,0 +1,34 @@
+/* The wheel: on the question screen, whole for a moment, looked at again, and as the Sun wheel. */
+:root{--D0:min(116vw,56vh)}
+#hubgo,.tap{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.rise{position:relative;overflow:hidden}
+.rise>svg,#hubfx{position:absolute;left:50%;top:4px;width:var(--D0);height:var(--D0);transform:translateX(-50%)}
+#build:not(.done)>.rise{container-type:size}#build:not(.done)>.rise>svg,#build:not(.done) #hubfx{width:min(112cqw,(100cqh - 6px)/.488);height:min(112cqw,(100cqh - 6px)/.488)}
+#build:not(.done) #hub,.done #hubgo{display:none}#hubgo{cursor:pointer;outline:none}.told #hubgo circle+circle{fill:var(--dim)}.told #hubgo text{opacity:.65}.told #hubarr{opacity:0}
+/* every few seconds the arrows round the middle turn once, with one ripple, and then rest: a phone battery must last the quiz. When the game invites, it ripples and a hand shows the tap.
+   Each moving piece is its own small layer over the wheel, so that the wheel itself is never drawn again */
+#hubfx{pointer-events:none}#hubfx>*{position:absolute;will-change:transform}.done #hubfx{display:none}
+#hubfx i{left:35.8%;top:35.8%;width:28.4%;height:28.4%;border-radius:50%;border:2px solid var(--glow);opacity:0}.wink #hubfx i:first-child{animation:ripple 1.6s ease-out}
+@keyframes ripple{0%{transform:none;opacity:.9}100%{transform:scale(1.42);opacity:0}}@keyframes third{to{transform:rotate(120deg)}}
+#hubarr{left:32.5%;top:32.5%;width:35%;height:35%;fill:none;stroke:var(--glow);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;transform:rotate(0)}.wink #hubarr{animation:third 1.6s cubic-bezier(.4,0,.3,1)}.call #hubarr{animation:turn 5s linear infinite}
+.call #hubfx i{animation:ripple2 1.8s ease-out infinite}.call #hubfx i:nth-child(2){animation-delay:.6s}.call #hubfx i:nth-child(3){animation-delay:1.2s}@keyframes ripple2{0%{transform:none;opacity:1}100%{transform:scale(1.75);opacity:0}}
+#tapper{display:none;left:54%;top:20%;width:25%;height:23%;fill:#a8683a;stroke:var(--ivory);stroke-width:7;stroke-linejoin:round}.call #tapper{display:block;animation:tap .9s cubic-bezier(.5,0,.4,1) infinite alternate}@keyframes tap{0%{transform:translate(11%,-16%)}75%,100%{transform:none}}#hubgo:active circle+circle{fill:var(--press)}@media (hover:hover) and (pointer:fine){#hubgo:focus-visible circle{stroke:#fff}}
+/* finished */
+.done>.rise{--D0:min(96vw,60vh)}#build.done>#wheelbox{flex:0 0 calc(var(--D0) + 8px)}
+/* wheel */
+.spin{transition:transform 1.3s cubic-bezier(.35,.1,.25,1);transform-origin:0 0}
+.bead{transition:r .35s cubic-bezier(.3,2.2,.5,1),fill .2s}
+.rise svg{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.held svg{cursor:grabbing}.held .tap{pointer-events:none}.tap{cursor:pointer}@media (hover:hover){.tap:hover{fill:#ffffff2e}}
+/* half the wheel, and the wheel that has been sent: it rolls in, and then turns slowly */
+.wholewheel{width:min(94vw,58vh);height:min(94vw,58vh);min-height:0;flex-shrink:1}
+.wholewheel svg{width:100%;height:100%;animation:rollin 3.4s cubic-bezier(.25,.6,.35,1) both,turn 60s linear 3.4s infinite}
+@keyframes rollin{from{transform:translateX(-120vw) rotate(-150deg)}to{transform:none}}
+@keyframes turn{to{transform:rotate(360deg)}}
+/* one's own wheel */
+#ownwheel{width:min(100%,42vh);margin:8px auto}#ownwheel svg{display:block;width:100%;transform:rotate(var(--r,0deg));will-change:transform;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+/* the Sun wheel */
+.sunbox{position:relative;width:min(92vw,56vh,560px);margin:20px auto 6px}
+.sunbox:before{content:"";position:absolute;inset:-9%;border-radius:50%;background:radial-gradient(var(--glow) 55%,transparent 71%)}
+.sunbox svg{display:block;width:100%;position:relative}#sunwheel{position:relative;will-change:transform}#sunwheel .idle{animation:turn 60s linear infinite;will-change:transform}
+.sunbox i{position:absolute;z-index:2;left:50%;top:-20px;margin-left:-19px;border:19px solid transparent;border-top:34px solid var(--B);border-bottom:0;filter:drop-shadow(0 2px 2px #0008)}
+@media (prefers-reduced-motion:reduce){.spin{animation:none!important;transition:none!important}}

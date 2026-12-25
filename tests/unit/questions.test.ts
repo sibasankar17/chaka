@@ -46,7 +46,7 @@ describe("reading questions.md", () => {
       { ask: "Where does the Ganga end?", options: ["Bay of Bengal", "Arabian Sea"], right: 0, story: null },
       { ask: "A question over two lines?", options: ["One *", "Two"], right: 1, story: null },
     ]);
-    expect(q.words.play.wheel).toBeTruthy(); expect(q.words).not.toHaveProperty("event"); expect(q.words).not.toHaveProperty("sun");
+    expect(q.words.play.board).toBeTruthy(); expect(q.words).not.toHaveProperty("event"); expect(q.words).not.toHaveProperty("sun");
   });
   it("notes are skipped and do not move the line numbers", () => {
     const r = readQuestions("<!-- a\nnote -->\n# T\n\n1. A?\n- x *\n- y\n<!-- - z * -->\n2. B?\n- x *\n- y\n3. C?\n- x *\n- y\n- y");

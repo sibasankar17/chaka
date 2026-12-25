@@ -6,10 +6,9 @@
 <!-- The wheel: one spoke for every question, one circle for every answer. Used everywhere a wheel is seen.
      Only the spoke that changes is drawn again. -->
 <script lang="ts">
-  import look from "virtual:look";
-  import { FOUR, type Answer } from "../../../../engine/rules";
-  import { COLOURS, N, SHAPE, STEP, letter, num } from "../../facts";
-  import { artUrl } from "../../services/library.svelte";
+  import { FOUR, type Answer } from "../../engine/rules";
+  import { COLOURS, N, SHAPE, STEP, letter, num } from "../../web/src/facts";
+  import { artUrl } from "../../web/src/services/library.svelte";
 
   let { answers = [], now = -1, lamps, plain = false }: {
     answers?: readonly Answer[];
@@ -20,23 +19,23 @@
     plain?: boolean;
   } = $props();
 
-  const pics = $derived(plain ? undefined : look.wheel), size = Math.min(1.1, 24 / N), room = Math.min(1, size), BIG = 1 + (size - 1) * .8;
+  const size = Math.min(1.1, 24 / N), room = Math.min(1, size), BIG = 1 + (size - 1) * .8;
   /** Where the circles of a spoke are: fewer answers, more room between them. */
   const radius = (c: number, a: number) => Math.round(285 + (a - (c - 1) / 2) * 60 * (c < 4 ? 1.25 : 1));
   const ticks = Array.from({ length: N * 3 }, (_, i) => i);
 </script>
 
-<circle r="492" fill="var(--ink)" /><circle r="484" fill="var(--stone)" /><circle r="446" fill="var(--ink)" /><circle r="440" fill="var(--wheel)" />
-{#each ticks as i}<circle r={i % 3 ? 6 : 10} cy="-465" fill={i % 3 ? "var(--stone2)" : "var(--red)"} transform="rotate({(i + .5) * STEP / 3})" />{/each}
-{#if pics}<image href={artUrl(pics.rim)} x="-500" y="-500" width="1000" height="1000" />{/if}
+<circle r="492" fill="var(--ink)" /><circle r="484" fill="var(--trim)" /><circle r="446" fill="var(--ink)" /><circle r="440" fill="var(--wheel)" />
+{#each ticks as i}<circle r={i % 3 ? 6 : 10} cy="-465" fill={i % 3 ? "var(--trim2)" : "var(--red)"} transform="rotate({(i + .5) * STEP / 3})" />{/each}
+{#if !plain}<image href={artUrl("rim")} x="-500" y="-500" width="1000" height="1000" />{/if}
 {#each SHAPE.choices as c, q}
   {const wide = $derived(q % 3 === 0)}{const w = $derived(wide ? 34 : 9)}{const me = $derived(q === now)}{const chosen = $derived(answers[q] ?? null)}
   <g class="spoke" data-q={q} transform="rotate({q * STEP})">
-    <path d="M-9 -120L{-w} -285L-9 -442H9L{w} -285L9 -120z" fill={wide ? "var(--stone)" : "var(--stone2)"} />
+    <path d="M-9 -120L{-w} -285L-9 -442H9L{w} -285L9 -120z" fill={wide ? "var(--trim)" : "var(--trim2)"} />
     {#if plain}
       {#each FOUR.slice(0, c) as a}<circle cy={-radius(c, a)} r="13" fill="var(--ivory)" stroke="var(--ink)" stroke-width="3" />{/each}
     {:else}
-      {#if pics}{#if wide}<image href={artUrl(pics.broad)} x="-58" y="-446" width="116" height="330" preserveAspectRatio="none" />{:else}<image href={artUrl(pics.thin)} x="-13" y="-446" width="26" height="330" preserveAspectRatio="none" />{/if}{/if}
+      {#if wide}<image href={artUrl("broad")} x="-58" y="-446" width="116" height="330" preserveAspectRatio="none" />{:else}<image href={artUrl("thin")} x="-13" y="-446" width="26" height="330" preserveAspectRatio="none" />{/if}
       {#each FOUR.slice(0, c) as a}
         {const on = $derived(chosen === a)}{const dim = $derived(chosen !== null && !on && !me)}{const y = $derived(-radius(c, a))}
         <circle class="bead" cy={y} r={(on ? 25 : dim ? 11 : me ? 24 : 19) * BIG} fill={on ? COLOURS[a] : "var(--ivory)"} stroke={me && !on ? COLOURS[a] : "var(--ink)"} stroke-width={on || me ? 5 : 3} />
@@ -50,6 +49,6 @@
     {/if}
   </g>
 {/each}
-<circle r="142" fill="var(--ink)" /><circle r="135" fill="var(--stone)" />
+<circle r="142" fill="var(--ink)" /><circle r="135" fill="var(--trim)" />
 {#each { length: 16 } as _, i}<path d="M0 -128Q17 -108 0 -88Q-17 -108 0 -128z" fill="var(--red)" transform="rotate({i * 22.5})" />{/each}
 <circle r="84" fill="var(--red)" />

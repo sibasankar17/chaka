@@ -1,9 +1,9 @@
-<!-- A wheel looked at again, spoke by spoke. For one player it is the result; for everybody together one of the phone's own wheels,
-     with the right answers only after the reveal. -->
+<!-- One's answers looked at again, one by one. For one player it is the result; for everybody together the answers sent from this
+     phone, with the right ones only after the reveal. -->
 <script lang="ts">
   import { unpack, type Answer } from "../../../../engine/rules";
   import { firstLine } from "../../../../engine/text";
-  import { COLOURS, N, STEP, W, fill, letter, num, openKey, quiz } from "../../facts";
+  import { COLOURS, N, W, fill, letter, num, openKey, quiz } from "../../facts";
   import { board, results } from "../../game/board.svelte";
   import { event, myWheels, resultOf } from "../../game/event.svelte";
   import { playAgain, show } from "../../game/flow.svelte";
@@ -11,34 +11,27 @@
   import { ONLINE, glide } from "../../services/env";
   import { sounds } from "../../services/sound";
   import Points from "../event/Points.svelte";
-  import { turned } from "./turn";
-  import Wheel, { FLAME } from "./Wheel.svelte";
+  import look from "virtual:look";
+  import { Review } from "../slots";
 
   const open = $derived(at("own"));
-  // the wheel on show, and what the server says about it
+  // what is on show, and what the server says about it
   const all = $derived(ON_TOGETHER ? open ? myWheels() : [] : []), mine = $derived(ON_TOGETHER ? all[board.pick] : undefined), told = $derived(ON_TOGETHER ? mine ? resultOf(mine.id) : null : null);
   const answers: readonly Answer[] = $derived(ON_TOGETHER ? unpack(told?.answers ?? mine?.answers ?? "") : round.answers);
   const key: readonly Answer[] | null = $derived(ON_TOGETHER ? told && results.now?.key ? unpack(results.now.key) : null : openKey);
-  const lamps = $derived(answers.map((a, q) => a !== null && a === key?.[q])), right = $derived(lamps.filter(Boolean).length);
+  const marks = $derived(answers.map((a, q) => a !== null && a === key?.[q])), right = $derived(marks.filter(Boolean).length);
   const over = $derived(ON_TOGETHER ? !ONLINE || event.view?.state === "revealed" : true);
 
-  // turned by a finger it runs on, and the spoke that stops on top rings; a tap on a spoke brings its question
-  let rot = $state(0), near = 0, lit = $state(-1), list = $state<HTMLElement>();
-  const put = (r: number) => { rot = r; const n = Math.round(-r / STEP); if (n !== near) { near = n; sounds.knock(0, .3); } };
-  const spoke = (n: number) => (n % N + N) % N;
-  const hand = turned({
-    box: el => el, by: d => put(rot + d), most: .6, least: .03, end: .02, keep: .9985,
-    rest: animate => {
-      const from = rot, to = -near * STEP, t0 = performance.now();
-      animate(now => { const t = Math.min(1, Math.max(0, (now - t0) / 420)); put(from + (to - from) * (1 - (1 - t) * (1 - t))); if (t < 1) return true; sounds.note(sounds.tune[spoke(near) % sounds.tune.length], 0, .45); return false; });
-    },
-    tap: a => { lit = spoke(Math.round((a + 90 - rot) / STEP)); sounds.small(0, .08); list?.children[lit]?.scrollIntoView({ block: "center", behavior: glide }); },
-  });
+  // a question picked in the picture is shown in the list
+  let lit = $state(-1), list = $state<HTMLElement>();
+  const pick = (q: number) => { lit = q; sounds.small(0, .08); list?.children[q]?.scrollIntoView({ block: "center", behavior: glide }); };
+  /** A tick, if the quiz has no sign of its own. */
+  const MARK = look.mark ?? `<circle r="21" fill="var(--C)"/><path d="M-10 0L-3 8L11 -8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
   $effect(() => { if (open) lit = -1; });
 </script>
 
-{#snippet line(q: number, a: Answer, what: string, good: boolean, lamp = false)}
-  {#if a !== null}<p class={["ans", { good }]} style:--c={COLOURS[a]}><i class="a{a}">{letter(a)}</i><span><small>{what}</small>{quiz.questions[q].options[a]}</span>{#if lamp}<svg viewBox="-25 -25 50 50" aria-hidden="true">{@html FLAME}</svg>{/if}</p>{/if}
+{#snippet line(q: number, a: Answer, what: string, good: boolean, sign = false)}
+  {#if a !== null}<p class={["ans", { good }]} style:--c={COLOURS[a]}><i class="a{a}">{letter(a)}</i><span><small>{what}</small>{quiz.questions[q].options[a]}</span>{#if sign}<svg viewBox="-25 -25 50 50" aria-hidden="true">{@html MARK}</svg>{/if}</p>{/if}
 {/snippet}
 
 <section class="view" id="own" hidden={!open}>
@@ -48,12 +41,12 @@
       <p id="ownname" hidden={all.length > 1}>{mine?.name}</p>
       <select id="ownpick" aria-label={W.event.own.whose} hidden={all.length < 2} bind:value={board.pick}>{#each all as w, i (w.id)}<option value={i}>{w.name}</option>{/each}</select>
     {:else}<p id="ownsay" role="status"><b>{fill(W.review.score, right, N)}</b></p>{/if}
-    <div id="ownwheel" style:--r="{rot}deg" {@attach hand}><svg viewBox="-500 -500 1000 1000" role="img" aria-label={ON_TOGETHER ? W.event.own.title : W.play.wheel}><Wheel {answers} {lamps} /></svg></div>
-    <p id="owntip">{W.review.tip}{#if !ON_TOGETHER && right}<br>{W.review.lamps}{/if}</p>
+    <Review {answers} {marks} {pick} label={ON_TOGETHER ? W.event.own.title : W.play.board} />
+    <p id="owntip">{W.review.tip}{#if !ON_TOGETHER && right}<br>{W.review.marks}{/if}</p>
     {#if ON_TOGETHER}
       <div id="ownsay" role="status">
-        {#if told && told.score !== undefined}<b>{W.event.own.total} {num(told.score)}</b>{num(results.now!.of)}{W.event.own.placeOf}{num(told.rank ?? 0)}<Points of={told} />{#if key && right}{W.review.lamps}{/if}
-        {:else if told?.guest}{W.event.roll.guest}{#if key && right}<br>{W.review.lamps}{/if}
+        {#if told && told.score !== undefined}<b>{W.event.own.total} {num(told.score)}</b>{num(results.now!.of)}{W.event.own.placeOf}{num(told.rank ?? 0)}<Points of={told} />{#if key && right}{W.review.marks}{/if}
+        {:else if told?.guest}{W.event.roll.guest}{#if key && right}<br>{W.review.marks}{/if}
         {:else if ONLINE && !results.now}{over ? W.event.own.coming : W.event.own.later}{/if}
       </div>
     {/if}

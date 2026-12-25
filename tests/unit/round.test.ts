@@ -34,15 +34,6 @@ describe("a wheel in the making", () => {
     for (const q of [3, 4, 5]) say(r, q, q % 4); r.cur = 2; expect(R.luckyQuestion(r)).toBe(-1);          // the last open one
     say(r, 2, 0); expect(new Set(Array.from({ length: 200 }, () => R.luckyQuestion(r, rnd))).has(2)).toBe(false);
   });
-  it("PLAY-4 PACE-1 the wheel turns by the shortest way, or at least half a round on; slow to start, slow to stop", () => {
-    for (const n of [3, 8, 24]) for (let q = 0; q < n; q++) for (const rot of [0, 77, -1234.5]) {
-      const a = R.turnTo(rot, q, n), b = R.spinTo(rot, q, n);
-      expect(R.spokeOnTop(a, n)).toBe(q); expect(Math.abs(a - rot)).toBeLessThanOrEqual(180.0001); expect(R.spokeOnTop(b, n)).toBe(q); expect(rot - b).toBeGreaterThanOrEqual(150); expect(rot - b).toBeLessThanOrEqual(510);
-    }
-    expect(R.stoneEase(0)).toBe(0); expect(R.stoneEase(1)).toBe(1); let was = 0;
-    for (let t = 0; t <= 1; t += .01) { const v = R.stoneEase(t); expect(v).toBeGreaterThanOrEqual(was); expect(v).toBeLessThanOrEqual(1); was = v; }
-    expect(R.stoneEase(.05)).toBeLessThan(.05); expect(1 - R.stoneEase(.95)).toBeLessThan(.05);
-  });
   it("PLAY-5 the same letter a third time is taken at once, with one line", () => {
     const r = R.newRound(shape(24)); expect(say(r, 0, 1).thrice).toBe(false); expect(say(r, 1, 1).thrice).toBe(false);
     const o = say(r, 2, 1); expect(o.thrice).toBe(true); expect(o.fresh).toBe(true); expect(r.answers[2]).toBe(1); expect(say(r, 3, 1).thrice).toBe(false);   // once, not at the fourth

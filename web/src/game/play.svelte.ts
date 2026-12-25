@@ -1,25 +1,27 @@
-// Playing: the wheel turns, a question comes, an answer is taken, the next question follows.
+// Playing: a question comes, an answer is taken, the next question follows. How the questions are laid out, and how one of them
+// is brought, is the business of the board (own.ts).
 import * as R from "../../../engine/round";
 import { LETTERS, type Letter } from "../../../engine/rules";
-import { N, SHAPE, STEP, W, fill, letter, openKey } from "../facts";
+import { N, SHAPE, W, fill, letter, openKey } from "../facts";
+import type { BoardMoves } from "../own";
 import { calm, pause } from "../services/env";
 import { sounds } from "../services/sound";
 import { narrator } from "../services/voice.svelte";
 import { store } from "../services/store";
-import { asking, at, hop, petals, round, ui, wheel } from "./state.svelte";
+import { asking, at, hop, petals, round, ui } from "./state.svelte";
 import { line, say, unsay } from "./say.svelte";
 import * as S from "./story.svelte";
 import { firstsHere, others } from "./others.svelte";
 
 export const play = $state({
-  lock: false,             // an answer is being taken, or the wheel turns by itself
+  lock: false,             // an answer is being taken, or the board brings a question
   turning: -1,             // the question just answered: until the page turns, another tap changes the answer
   carving: -1,             // the answers of this question are being carved in
-  call: false,             // the wheel invites: ripples, and a hand that taps the middle
+  call: false,             // the board invites: it can bring any open question
 });
 S.whenBusy(() => play.lock);
 
-let moves = 0;             // counts every change of question, so that a wait belongs to one stay only
+let stays = 0;             // counts every change of question, so that a wait belongs to one stay only
 let turnNo = 0, luckNo = Math.floor(Math.random() * 3), skipNo = Math.floor(Math.random() * 2), callT = 0, carveT: number[] = [];
 export const done = () => R.built(round);
 const flip = () => Math.floor(Math.random() * 2);
@@ -27,10 +29,10 @@ const note = (q: number, t = 0, vol?: number) => sounds.note(sounds.tune[q % sou
 
 /* ---------- which question ---------- */
 export function go(q: number) {
-  moves++; round.cur = (q + N) % N; store.set("at", round.cur);
-  wheel.loose = false; wheel.rot = R.turnTo(wheel.rot, round.cur, N); question(); S.autoStory();
+  stays++; round.cur = (q + N) % N; store.set("at", round.cur);
+  question(); S.autoStory();
 }
-/** A question has come: by itself, by a tap, or because the finger has turned the wheel to it. */
+/** A question has come: by itself, by a tap, or because a finger has moved the board to it. */
 export function question() { S.forgetSecond(); S.turned(); if (play.carving !== round.cur) carve(); }
 export function finish(on: boolean) { ui.ready = on; }
 
@@ -44,36 +46,30 @@ export function carve() {
   carveT.push(window.setTimeout(() => { play.carving = -1; round.carved[q] = true; round.readyAt[q] = Date.now(); }, CARVE.first + (n - 1) * CARVE.gap + CARVE.rest));
 }
 
-/* ---------- the middle of the wheel ---------- */
+/* ---------- the board brings a question ---------- */
+/** The board on show, if it takes its time to bring a question. */
+export const moves: BoardMoves = {};
 export function uninvite() { clearTimeout(callT); play.call = false; }
 function callFor(ms: number) { uninvite(); play.call = true; callT = window.setTimeout(uninvite, ms); }
-/** Now and then between two questions, and when somebody is stuck: a word that the middle can be tapped. */
+/** Now and then between two questions, and when somebody is stuck: a word that the board can choose. */
 export function invite(k: number) {
   if (!asking() || play.lock || hop.on || R.openOthers(round) < 2) return false;
   R.planInvite(round); callFor(8000); say(W.lines.tease.spin[k], 5600); void S.speak("spin" + (k + 1)); return true;
 }
-/** The wheel turns by itself and brings a question that is still open. */
+/** Any question that is still open. */
 export function luck() {
   if (play.lock || hop.on || !asking() || S.listening()) return;
   uninvite(); round.inviteAt = Math.max(round.inviteAt, done() + 4); const q = R.luckyQuestion(round);
   if (q < 0) { say(W.say.last, 3000); sounds.knock(0, .3); return; }
-  const k = luckNo++ % W.lines.luck.length, D = calm ? 0 : 3800, from = wheel.rot, to = R.spinTo(from, q, N), t0 = performance.now(); let tick = 0;
-  play.lock = true; S.closeStory(); say(W.lines.luck[k], D + 1200); const said = S.speak("r" + (k + 1)); wheel.loose = true;
-  const step = (now: number) => {
-    const t = D ? Math.min(1, Math.max(0, (now - t0) / D)) : 1, a = from + (to - from) * R.stoneEase(t), b = Math.round(a / STEP);
-    wheel.rot = a; if (b !== tick) { tick = b; sounds.knock(0, .3); }
-    if (t < 1) { requestAnimationFrame(step); return; }
-    wheel.rot = to;
-    void Promise.race([said, pause(1500)]).then(() => {
-      play.lock = false; if (!asking()) return; sounds.bell(0, .12); go(q); say(fill(W.say.arrived, q + 1), 2200);
-    });
-  };
-  step(t0);
+  const k = luckNo++ % W.lines.luck.length; play.lock = true; S.closeStory(); say(W.lines.luck[k], calm ? 1200 : 5000); const said = S.speak("r" + (k + 1));
+  void Promise.resolve(moves.bring?.(q)).then(() => Promise.race([said, pause(1500)])).then(() => {
+    play.lock = false; if (!asking()) return; sounds.bell(0, .12); go(q); say(fill(W.say.arrived, q + 1), 2200);
+  });
 }
 
 /* ---------- answers ---------- */
 const save = () => { store.set("draft", [...round.answers]); store.set("helped", round.helped.flatMap((h, q) => h ? [q] : [])); };
-/** An answer on the question on show moves on to the next one. A letter on another spoke brings that question up with
+/** An answer on the question on show moves on to the next one. An answer picked on the board for another question brings that question up with
  *  the choice made, but only if it has been read: nobody answers something they have not seen. */
 export function choose(q: number, a: Letter) {
   if (play.lock) return; const here = q === round.cur && !ui.ready;
@@ -88,7 +84,7 @@ export function choose(q: number, a: Letter) {
   const them = ON_OTHERS && o.plain && !o.mood ? others(q, a) : null; if (ON_TOGETHER) firstsHere(q, a);
   if (them) say(them.text, 4200);
   if (!here) return;
-  const big = said && o.stage > 0;                       // half, and three quarters: the whole wheel for a moment
+  const big = said && o.stage > 0;                       // half, and three quarters: all answers for a moment
   if (o.twice) { if (big) void half(o.stage).then(() => { if (round.cur === q && at("build")) S.weighIt(q); }); else S.weighIt(q); return; }
   play.lock = true; play.turning = q; const my = ++turnNo; S.closeStory();
   // a word for the builder, never about right or wrong; the next question comes when it has been said
@@ -103,7 +99,7 @@ export function choose(q: number, a: Letter) {
       finish(true); sounds.done(); setTimeout(() => { if (ui.ready && at("build") && !ui.roll && !ui.form) void S.speak("done"); }, 900); return;
     }
     if (o.fresh && R.mayInvite(round, o.done) && invite(flip())) {
-      const stay = moves; setTimeout(() => { if (my === turnNo && stay === moves && round.cur === q && !play.lock && !hop.on && S.story.of < 0 && asking()) { uninvite(); go(next); } }, 5200); return;
+      const stay = stays; setTimeout(() => { if (my === turnNo && stay === stays && round.cur === q && !play.lock && !hop.on && S.story.of < 0 && asking()) { uninvite(); go(next); } }, 5200); return;
     }
     go(next); if (openKey && said && !big) say(W.lines.stage[o.stage]);
     if (o.fresh && o.done === N - 1) { say(W.say.last, 3400); if (!narrator.talk && S.story.of < 0) void S.speak("last"); }
@@ -115,7 +111,7 @@ export function tapAnswer(a: Letter) {
   if (openKey || play.turning !== q || !R.correct(round, q, a)) return;
   save(); sounds.knock(0, .3); go(q); S.closeStory(true);
 }
-/** Half of the wheel, and its last quarter: it fills the screen for a moment; a tap goes on. */
+/** Half of the questions, and the last quarter: it fills the screen for a moment; a tap goes on. */
 let endHalf = () => {};
 function half(stage: number): Promise<void> {
   ui.half = { line: W.lines.stage[stage], more: stage === 1 ? W.play.rest : W.play.soon }; unsay(); sounds.call(.1); petals(); const since = Date.now();
@@ -135,23 +131,20 @@ export function step(d: 1 | -1) {
   go(q + d);
   if (cut) void S.tease("cut"); else if (left && d > 0) skipped(); else if (round.taps.length > 4) { round.taps = []; void S.tease("fast", 9000); }
 }
-/** Every question left without an answer is noticed; the third in a row points to the middle of the wheel. */
+/** Every question left without an answer is noticed; the third in a row points to the board. */
 function skipped() {
   const i = R.skipped(round, skipNo); if (i === "fast") return void S.tease("fast"); if (round.skips === 1) skipNo++;
   void S.tease("skip", 0, i); if (i === 3 && R.openOthers(round) > 1) callFor(6000);
 }
 
-/* ---------- a tap on the wheel, and turning it by hand ---------- */
-export function tapSpoke(q: number, a: Letter | null) { if (play.lock) return; if (a !== null) return choose(q, a); if (S.listening()) return; finish(false); go(q); sounds.knock(); }
-export const near = () => R.spokeOnTop(wheel.rot, N);
-export function turnBy(d: number) {
-  const was = near(); wheel.loose = true; wheel.rot += d; const n = near(); if (n === was) return;
-  sounds.knock(0, .35); if (!ui.ready) { round.cur = n; question(); }
-}
-export function letGo() { if (ui.ready) wheel.loose = false; else go(near()); }
+/* ---------- the board is tapped, or moved by a finger ---------- */
+export function pick(q: number, a?: Letter) { if (play.lock) return; if (a !== undefined) return choose(q, a); if (S.listening()) return; finish(false); go(q); sounds.knock(); }
+/** Under a finger the questions pass by; the one it stops at stays. */
+export function passing(q: number) { if (!ui.ready) { round.cur = q; question(); } }
+export function stopped(q: number) { if (!ui.ready) go(q); }
 
-/* ---------- a wheel from the beginning ---------- */
-export function newWheel() {
+/* ---------- from the beginning ---------- */
+export function anew() {
   S.forgetFaded(); Object.assign(round, R.newRound(SHAPE), { cur: round.cur }); hop.on = false; hop.a = -1; store.set("draft", null); store.set("helped", []); store.set("heard", []);
   S.closeStory(); finish(false); go(0);
 }
@@ -159,19 +152,14 @@ export function begin() {
   const n = R.resumeAt(round, store.get("at", 0)); if (n < 0) return finish(true); finish(false); go(n);
   if (R.isEmpty(round)) setTimeout(() => { if (at("build") && S.story.of < 0 && R.isEmpty(round)) say(W.say.first, 8000); }, 400);
 }
-/** What the phone still knows of a wheel begun earlier. */
+/** What the phone still knows of a game begun earlier. */
 export function recall() {
   for (const q of store.get("heard", [])) if (q >= 0 && q < N) round.heard[q] = true;
   for (const q of store.get("helped", [])) if (q >= 0 && q < N) round.helped[q] = true;
   const d = store.get("draft", null); if (Array.isArray(d) && d.length === N) round.answers = d.map((a, q) => a === 0 || a === 1 || a === 2 || a === 3 ? a < SHAPE.choices[q] ? a : null : null);
-  go(Math.max(0, R.resumeAt(round, store.get("at", 0)))); wheel.loose = true;
+  go(Math.max(0, R.resumeAt(round, store.get("at", 0))));
 }
 export const answersNow = () => round.answers.map(a => a == null ? "-" : LETTERS[a]).join("");
-/** After the wheel was seen whole: change something. */
+/** After everything was seen whole: change something. */
 export function change() { finish(false); go(0); }
 
-/** Every few seconds the arrows round the middle turn once, and then rest: a phone battery must last the quiz. */
-export const wink = $state({ on: false });
-export function startWinks() {
-  setInterval(() => { if (calm || document.hidden || !asking() || ui.gate || play.lock || play.call) return; wink.on = true; setTimeout(() => { wink.on = false; }, 1650); }, 9000);
-}

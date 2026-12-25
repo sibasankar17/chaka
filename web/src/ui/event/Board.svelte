@@ -6,8 +6,7 @@
   import { board, marked, spins } from "../../game/board.svelte";
   import { event } from "../../game/event.svelte";
   import { at } from "../../game/state.svelte";
-  import Mini from "../parts/Mini.svelte";
-  import Wheel from "../parts/Wheel.svelte";
+  import { Draw, Sign } from "../slots";
   import Points from "./Points.svelte";
 
   const B = W.event.board, v = $derived(event.view), s = $derived(ON_SUNWHEEL ? spins()[board.drawn - 1] : undefined);
@@ -16,11 +15,11 @@
 <section class="view" id="board" hidden={!at("board")}>
   <div id="live" hidden={board.part !== "live"}>
     <h1>{B.leading}</h1>
-    <ul class="villages" id="villages">{#each v?.villages ?? [] as { v: name, n } (name)}<li><span>{name}</span><div class="rope"><i style:--p={n / (v!.villages[0]?.n || 1)}></i><Mini /><b>{num(n)}</b></div></li>{:else}<li>{B.first}</li>{/each}</ul>
+    <ul class="villages" id="villages">{#each v?.villages ?? [] as { v: name, n } (name)}<li><span>{name}</span><div class="rope"><i style:--p={n / (v!.villages[0]?.n || 1)}></i><Sign /><b>{num(n)}</b></div></li>{:else}<li>{B.first}</li>{/each}</ul>
   </div>
   {#if ON_SUNWHEEL}<div id="sunny" hidden={board.part !== "sun"}>
     <h1>{W.sun.title}</h1>
-    <div class="sunbox"><i></i><div id="sunwheel" style:transform="rotate({board.rot}deg)">{#if board.part === "sun"}<svg viewBox="-500 -500 1000 1000" aria-hidden="true"><Wheel answers={marked(board.drawn)} now={s?.q ?? -1} /></svg>{/if}</div></div>
+    {#if board.part === "sun"}<Draw answers={marked(board.drawn)} now={s?.q ?? -1} turned={board.rot} moving={!board.telling} />{/if}
     <div id="sunsay" role="status">{#if !board.telling}…{:else if s}<b>{W.sun.landed[0]}{num(s.q + 1)}{W.sun.landed[1]}{letter(letterOf(s.a) ?? LETTERS[0])}</b>{:else}{W.sun.wait}{/if}</div>
   </div>{/if}
   <div id="race" hidden={board.part !== "race"}>

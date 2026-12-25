@@ -1,4 +1,4 @@
-<!-- The wheel is full: send it on its way, or change something. -->
+<!-- Everything is answered: finish, or change something. -->
 <script lang="ts">
   import { W, openKey } from "../../facts";
   import { form, roll } from "../../game/event.svelte";

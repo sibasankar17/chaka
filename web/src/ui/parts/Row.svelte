@@ -1,4 +1,4 @@
-<!-- Under the answers: back, the wheel's help, next. -->
+<!-- Under the answers: back, the help clock, next. -->
 <script lang="ts">
   import { W, letter, num } from "../../facts";
   import { counting, left, share } from "../../game/help.svelte";

@@ -2,7 +2,7 @@
 @font-face{font-family:"Baloo Bhaina 2";font-weight:500 800;font-display:swap;src:url(/font/or.woff2) format("woff2");unicode-range:U+0951-0952,U+0964-0965,U+0B01-0B77,U+1CDA,U+1CF2,U+200C-200D,U+20B9,U+25CC}
 @font-face{font-family:"Baloo Bhaina 2";font-weight:500 800;font-display:swap;src:url(/font/la.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+200E-206F,U+2190-2193,U+2212,U+2215}
 :root{
-  --red:#7a1630; --deep:#3a0a18; --stone:#f3cf7e; --stone2:#c98a30; --lilac:#574f9c; --ivory:#fff6e2; --ink:#2a0d0b;
+  --red:#7a1630; --deep:#3a0a18; --trim:#f3cf7e; --trim2:#c98a30; --lilac:#574f9c; --ivory:#fff6e2; --ink:#2a0d0b;
   --A:#ff9d00; --B:#d6246e; --C:#0f8a4b; --D:#5a50b8;
   --glow:#ffc24d; --lit:#ffb000; --press:#ffc04d; --line:#e6c277; --line2:#e6d3a3; --sub:#6b3d2d; --shade:#a85f00; --pale:#ffe08a; --brown:#8a5418; --hint:#9a5a14;
   --saying:#ffd78a; --dim:#b98a4a; --guess:#eeebfb; --ring:#ead9b4; --off:#b9a68a; --good:#ffe9b0; --bad:#ffd9d2; --night:#2a0611; --cream:#ffe7a8; --wheel:#4a0d1d;
