@@ -197,10 +197,10 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #awards div{background:var(--ivory);color:var(--ink);border-radius:20px;padding:14px 18px;text-align:center;font-weight:700;font-size:21px;line-height:1.5}
 #awards h2{margin:0;font-size:24px}#awards small{display:block;font-weight:500;font-size:16px}
 /* Welcome: through the lion gate to Maa Ramachandi's temple */
-#gate{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;text-align:center;color:#5a0f22;background:linear-gradient(#a3c0e0,#d3c6e0 40%,#f7cdb8 74%)}
+#gate{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;text-align:center;color:#5a0f22;background:#9fc3f7}
 #gate h1{font-size:clamp(25px,7.2vw,38px);margin:max(18px,env(safe-area-inset-top)) 14px 2px;line-height:1.3}
 #gate p{margin:0 14px;font-weight:700;font-size:clamp(16px,4.4vw,21px);line-height:1.5}
-#gate svg{overflow:visible;flex:1;min-height:0;width:100%;display:block}#gate .all{transform-origin:200px 428px}#gate .leaf{transform-box:fill-box}#gate .l{transform-origin:0 50%}#gate .r{transform-origin:100% 50%}#gate .lamp{animation:glow 1.8s ease-in-out infinite alternate}@keyframes glow{to{opacity:.35}}
+#gatepic{overflow:visible;position:absolute;left:0;bottom:0;width:100%;height:auto;aspect-ratio:850/1536}#gate h1,#gate p{position:relative;z-index:1}#gate .all{transform-origin:425px 1130px}#gate .l{transform-origin:295px 0}#gate .r{transform-origin:555px 0}#inside{position:absolute;inset:0;background:center bottom/cover no-repeat;opacity:0;pointer-events:none}#gate .lamp{animation:glow 1.8s ease-in-out infinite alternate}@keyframes glow{to{opacity:.35}}
 #gate .big{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;font-size:24px;padding-left:34px;padding-right:34px}
 #cd{width:max-content;margin:8px auto 14px;text-align:center;background:#7a1630;color:#ffe7a8;border:4px solid #f3cf7e;border-radius:24px;padding:6px 26px 4px;white-space:nowrap;box-shadow:0 6px 0 #2a0611}#cd small{display:block;font-size:16px;font-weight:700}#cd b{display:block;font-size:40px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}#cd.last b{font-size:76px;line-height:1.15}
 #lobart{flex:1 1 0;min-height:0;position:relative;overflow:hidden;margin:20px -16px 0}
@@ -227,8 +227,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .field{position:relative;display:block}#who .field input,#lobform .field input{padding-right:54px}.field button{position:absolute;right:4px;bottom:4px;width:44px;height:44px;border-radius:12px;background:none;color:#8a5418;font-size:20px;font-weight:800}.field input:placeholder-shown+button{display:none}
 /* while playing there is only the game */
 .playing nav{display:none}
-#gate .flag{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.6s ease-in-out infinite alternate}@keyframes wave{to{transform:skewY(14deg) scaleX(.86)}}
-#gate.in{pointer-events:none;animation:fadeout .5s 1.75s forwards}#gate.in .leaf{transition:transform .9s cubic-bezier(.5,0,.3,1);transform:scaleX(.1)}#gate.in .all{transition:transform 1.5s .75s cubic-bezier(.6,0,.8,.6);transform:scale(8)}#gate.in h1,#gate.in p,#gate.in .big{opacity:0;transition:opacity .3s}@keyframes fadeout{to{opacity:0}}
+#gate.in{pointer-events:none;animation:fadeout .5s 3.1s forwards}#gate.in .leaf{transition:transform .9s cubic-bezier(.5,0,.3,1);transform:scaleX(.1)}#gate.in .all{transition:transform 1.3s .75s cubic-bezier(.6,0,.8,.6);transform:scale(3.4)}#gate.in #inside{opacity:1;transition:opacity .6s 1.35s}#gate.in h1,#gate.in p,#gate.in .big{opacity:0;transition:opacity .3s}@keyframes fadeout{to{opacity:0}}
 /* Konark scene */
 #look{flex:1 1 0;min-height:240px;margin:0 -16px;overflow:hidden;background:#8ea6cf}#scene{display:block;width:100%;height:100%;overflow:visible}#sun,#men{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}.mallet{transform-origin:5px -56px;transform-box:view-box}.hit .mallet{animation:hit .2s ease-in 4}@keyframes hit{50%{transform:rotate(38deg)}}
 #konark h1{font-size:clamp(18px,5vw,28px);line-height:1.35;margin:0 0 10px}
@@ -259,7 +258,7 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper *,body.dawn #lobby
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gatet" hidden>
   <h1 id="gatet">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</h1>
   <p>ମା’ ରାମଚଣ୍ଡୀଙ୍କ ପୀଠ<br><span id="gatetime"></span></p>
-  <svg id="gatepic" viewBox="0 0 400 588" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+  <svg id="gatepic" viewBox="0 0 850 1536" aria-hidden="true"></svg><div id="inside" aria-hidden="true"></div>
   <button class="big" id="enter">ଭିତରକୁ ଆସନ୍ତୁ</button>
 </div>
 <div id="notice" role="status" hidden></div>
@@ -405,7 +404,7 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper *,body.dawn #lobby
 
 <script src="config.js?v=44de006c"></script>
 <script src="qr-v3.js?v=0c46d1cd"></script>
-<script src="stories.js?v=cc28d753"></script>
+<script src="stories.js?v=7e97e899"></script>
 <script>
 "use strict";
 // No answer key in this file: the server marks the wheels.
@@ -538,7 +537,7 @@ function choose(q,a){
 $("opts").onclick=e=>{const b=e.target.closest(".opt");if(b&&!lock)choose(cur,+b.dataset.a)};
 
 /* ---------- pictures: shown at once from the site, and kept on the phone in the background ---------- */
-const pics=new Map(), ART=["rim","broad","thin","lobby",...Array.from({length:24},(_,i)=>"s"+String(i+1).padStart(2,"0"))], artUrl=n=>`art/${n}.webp?v=${ART_V}`, art=n=>pics.get(n)||artUrl(n);
+const pics=new Map(), ART=["gate","side","rim","broad","thin","lobby",...Array.from({length:24},(_,i)=>"s"+String(i+1).padStart(2,"0"))], artUrl=n=>`art/${n}.webp?v=${ART_V}`, art=n=>pics.get(n)||artUrl(n);
 async function stockArt(){let c=null;try{c=await caches.open("art-"+ART_V);for(const k of await caches.keys())if(k.startsWith("art-")&&k!=="art-"+ART_V)caches.delete(k)}catch{}
   for(const n of ART){if(pics.has(n))continue;const u=artUrl(n);
     try{let r=c&&await c.match(u).catch(()=>null);if(!r){const net=navigator.connection||{};if(net.saveData||/2g/.test(net.effectiveType||""))continue;r=await fetch(u);if(!r.ok)throw 0;if(c)await c.put(u,r.clone()).catch(()=>{})}pics.set(n,URL.createObjectURL(await r.blob()))}
@@ -1034,71 +1033,17 @@ function work(){if(working||!waiting.length)return;working=true;const p=waiting.
     setTimeout(()=>{t.remove();if(on<SIDE)place();else $("sun").style.transform=`translateY(${330-((count-1)%24+1)/24*230}px)`;working=false;if(waiting.length)work();else if(ONLINE&&view&&count!==view.count)settleCount()},calm?1:waiting.length>2?150:750)})(t0)}
 $("add").onclick=()=>{const p=sampleP();people.push(p);arrive(p)};
 
-/* ---------- welcome: our own drawing of the lion gate and temple at the venue ---------- */
+/* ---------- welcome: the entrance of the venue; the silver gates open and the temple is inside ---------- */
 function gatePic(){
-  const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`, red="#c42a3f",dark="#8e1b30",gold="#eeb02c",deep="#c07c12";
-  const flag=(x,y,s)=>`<path d="M${x} ${y}V${y-30*s}" stroke="#5a2a1c" stroke-width="${2.4*s}"/><path class="flag" d="M${x+1} ${y-30*s}l${22*s} ${7*s}l${-22*s} ${7*s}z" fill="#e0243c"/>`;
-  // ribbed stone cushion with the pot on top
-  const crown=(x,y,w)=>{const h=w*.44;let s=`<path d="M${x-w*.34} ${y}h${w*.68}l-${w*.06} -${w*.12}h-${w*.56}z" fill="${deep}"/><ellipse cx="${x}" cy="${y-w*.12-h/2}" rx="${w/2}" ry="${h/2}" fill="${gold}"/>`;
-    for(const k of [-.36,-.2,0,.2,.36])s+=`<path d="M${x+k*w} ${y-w*.14}Q${x+k*w*1.25} ${y-w*.12-h/2} ${x+k*w*.7} ${y-w*.1-h*.96}" fill="none" stroke="${deep}" stroke-width="${w*.03}"/>`;
-    const t=y-w*.12-h;return s+`<ellipse cx="${x}" cy="${t}" rx="${w*.26}" ry="${w*.07}" fill="${deep}"/><path d="M${x-w*.1} ${t}q-${w*.12} -${w*.17} ${w*.1} -${w*.3}q${w*.22} ${w*.13} ${w*.1} ${w*.3}z" fill="${gold}"/>`};
-  const top=(y,w)=>y-w*.12-w*.44-w*.28;
-  const roof=(x,y,n,w0,w1,h)=>{let s="";for(let i=0;i<n;i++){const w=w0+(w1-w0)*i/(n-1),yy=y-(i+1)*h;s+=`<path d="M${x-w/2} ${yy+h}h${w}l-${h*.35} -${h}h-${w-h*.7}z" fill="${red}"/>`+R(x-w/2-1,yy+h*.66,w+2,h*.34,i%2?gold:"#f3c14d",1)}return s};
-  // temple, seen through the gate
-  let s="";
-  {const x=200,b=462;s+=R(x-64,b-8,128,8,deep,2);for(let i=0;i<7;i++)s+=R(x-59,b-16-i*8,118,8,i%2?red:gold,2);
-   s+=[-40,40].map(d=>R(x+d-9,b-52,18,30,"#1f7d64",3)+`<circle cx="${x+d}" cy="${b-42}" r="4.5" fill="#f6d9a4"/><path d="M${x+d-6} ${b-24}l2.5 -13h7l2.5 13z" fill="#e87aa0"/>`).join("");
-   s+=roof(x,b-64,9,132,74,8.6)+crown(x,b-141,66)+flag(x,top(b-141,66)+2,.75);
-   s+=R(x-17,b-40,34,40,"#1f7d64",3)+R(x-12,b-34,24,34,"#3a1018",3)+`<circle cx="${x}" cy="${b-20}" r="13" fill="#ffd27a" opacity=".55"/><circle cx="${x}" cy="${b-18}" r="5" fill="#fff1c4"/>`+roof(x,b-40,5,42,22,5.4)+crown(x,b-67,20)}
-  // everything below follows the entrance itself: gold pillars with lilac panels, maroon arch, silver gates, black lions
-  const temple=s;s="";
-  const lilac="#9a94d6",lilac2="#6f68b5",silver="#dfe5ec",steel="#9aa6b6",stone="#a9b4c6",stone3="#7f8ba2",g2="#d99a3a",g3="#f3cf7e",brown="#8a5418";
-  // banyan behind, hall roofs on both sides
-  s+=[[330,196,62],[392,170,70],[286,226,44],[430,240,70],[118,236,40],[66,250,34]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#3d5a41"/>`).join("")+[[350,172,34],[402,210,40],[300,206,24],[96,232,20]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#54744f"/>`).join("");
-  s+=R(-900,330,2200,140,"#e9b78a")+R(-900,330,2200,12,"#c98a62");
-  for(const d of [-1,1])s+=`<g transform="translate(200 0) scale(${d} 1)"><path d="M110 262L330 318L900 420V330L330 292L110 250z" fill="#8c98a8"/><path d="M110 264L330 320" stroke="#c4472c" stroke-width="6"/><path d="M150 274V462M192 286V462" stroke="#c4472c" stroke-width="7"/><path d="M150 300L192 290M150 290L192 304" stroke="#c4472c" stroke-width="3"/><circle cx="172" cy="318" r="16" fill="#fff3c8" opacity=".5"/><circle cx="172" cy="318" r="6" fill="#fffbe8"/></g>`;
-  // courtyard
-  s+=R(-900,462,2200,500,"#b9bcc4")+Array.from({length:9},(_,r)=>Array.from({length:15},(_,c)=>(c+r)%4<2?`<path d="M${-60+c*36+(r%2)*18} ${512+r*16}q9 -5 18 0t18 0v14q-9 5 -18 0t-18 0z" fill="#c98f88"/>`:"").join("")).join("");
-  // inside the arch
-  s+=R(138,280,124,184,"#4a0d1d")+`<g transform="translate(200 462) scale(.62) translate(-200 -462)">${R(80,200,240,262,"#7b3a2a")}${temple}</g><circle cx="200" cy="440" r="42" fill="#ffd27a" opacity=".28"/>`;
-  // silver gates, hinged at the pillars
-  const leaf=(x,c)=>{let p=`<g class="leaf ${c}"><rect x="${x+1}" y="350" width="58" height="111" fill="#fff" fill-opacity=".1" stroke="${silver}" stroke-width="3"/>`;
-    for(let i=1;i<7;i++)p+=`<path d="M${x+i*8.6} 351V460" stroke="${i%2?silver:steel}" stroke-width="1.6"/>`;
-    for(const y of [372,408,440])p+=`<path d="M${x+2} ${y}H${x+58}" stroke="${silver}" stroke-width="3"/>`;
-    for(let i=0;i<4;i++)p+=`<path d="M${x+9+i*14} 384l7 7l-7 7l-7 -7z" fill="none" stroke="${silver}" stroke-width="2"/><circle cx="${x+9+i*14}" cy="424" r="5.500" fill="none" stroke="${silver}" stroke-width="2"/>`;
-    return p+"</g>"};
-  s+=leaf(140,"l")+leaf(200,"r");
-  // maroon arch with the name, and its silver fan
-  s+=`<path fill-rule="evenodd" d="M138 270H262V352H258A58 58 0 0 0 142 352H138z" fill="#7a1630"/><path d="M142 352A58 58 0 0 1 258 352" fill="none" stroke="${g3}" stroke-width="4"/>`+Array.from({length:11},(_,i)=>{const a=Math.PI*(i+1)/12;return `<path d="M200 350Q${200-Math.cos(a)*34+Math.sin(a)*8} ${350-Math.sin(a)*34} ${200-Math.cos(a)*55} ${350-Math.sin(a)*55}" fill="none" stroke="${silver}" stroke-width="1.8"/>`}).join("")+`<path d="M170 350a30 30 0 0 1 60 0" fill="none" stroke="${silver}" stroke-width="2.500"/><path d="M142 350H258" stroke="${silver}" stroke-width="4"/>`;
-  s+=Array.from({length:13},(_,i)=>`<circle cx="${146+i*9}" cy="${355+Math.sin(i/12*Math.PI*3)**2*4}" r="4" fill="${i%2?"#ff9d00":"#ffc93c"}"/>`).join("");
-  s+=`<path id="arc" d="M136 352A64 64 0 0 1 264 352" fill="none"/><text font-size="14.500" font-weight="800" fill="#ffe7a8" text-anchor="middle"><textPath href="#arc" startOffset="50%">ମା’ ରାମଚଣ୍ଡୀ ପୀଠ</textPath></text>`;
-  // pillars
-  const post=x=>{const b=(y,w,h,f)=>R(x-w/2,y,w,h,f,2);let p=b(270,50,7,g3)+b(277,42,7,brown)+b(284,48,7,g2)+b(291,40,42,g3)+b(294,28,36,lilac)+`<path d="M${x-8} 325q-5 -10 4 -13t6 -14q9 6 4 14t-6 13" fill="none" stroke="#efeaff" stroke-width="2.600"/><circle cx="${x+4}" cy="302" r="2.500" fill="#efeaff"/>`;
-    p+=b(333,46,6,lilac2)+b(339,52,7,lilac)+b(346,46,6,lilac2)+b(352,40,72,g2);
-    for(let i=0;i<3;i++)p+=`<g transform="translate(${x} ${365+i*23})">${Array.from({length:8},(_,k)=>`<ellipse cy="-6.500" rx="3" ry="4.500" fill="${g3}" transform="rotate(${k*45})"/>`).join("")}<circle r="3.200" fill="${brown}"/></g>`;
-    return p+b(424,46,6,g3)+b(430,40,5,brown)+b(435,50,8,g2)+b(443,46,4,brown)+b(447,56,8,g3)+b(455,60,8,g2)};
-  s+=post(118)+post(282);
-  // roof: cornice, stone tiers, corner spires, shrine of the goddess
-  s+=R(64,258,272,6,brown)+R(58,247,284,12,g3,2)+Array.from({length:23},(_,i)=>`<path d="M${60+i*12.2} 259q6 9 12 0z" fill="${g2}"/>`).join("")+R(66,240,268,8,stone3);
-  for(let i=0;i<5;i++){const w=226-i*32,y=228-i*13;s+=R(100-(w-226)/2-13,y,w,12,i%2?stone:"#bcc6d6",3)+R(100-(w-226)/2-13,y+9,w,3,stone3)+[-1,1].map(d=>`<circle cx="${200+d*(w/2-7)}" cy="${y+1}" r="4.500" fill="${g3}"/>`).join("")}
-  for(const x of [84,316])s+=R(x-19,230,38,11,stone,3)+R(x-15,221,30,10,"#bcc6d6",3)+crown(x,222,28);
-  s+=`<path d="M164 240V204q0 -34 36 -38q36 4 36 38V240z" fill="${g2}"/><path d="M170 240V206q0 -29 30 -33q30 4 30 33V240z" fill="${g3}"/><path d="M176 236V207q0 -24 24 -28q24 4 24 28V236z" fill="#8a1c22"/><circle class="lamp" cx="200" cy="212" r="25" fill="#ffb62e" opacity=".75"/>`;
-  const face=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-9 -5l-2 -11l6 5l5 -10l5 10l6 -5l-2 11z" fill="${gold}" stroke="${brown}" stroke-width=".8"/><ellipse rx="9" ry="10.500" cy="3" fill="#f2a25e"/><path d="M-7 1q3 -3 6 0q-3 2.500 -6 0zM1 1q3 -3 6 0q-3 2.500 -6 0z" fill="#fff"/><circle cx="-4" cy="1" r="1.400" fill="#1c1a1f"/><circle cx="4" cy="1" r="1.400" fill="#1c1a1f"/><path d="M0 -6v5" stroke="#c4122f" stroke-width="2.200" stroke-linecap="round"/><path d="M-3 8q3 2.500 6 0" fill="none" stroke="#a3172c" stroke-width="1.600" stroke-linecap="round"/></g>`;
-  s+=face(187,218,.78)+face(213,218,.78)+face(200,215,1)+Array.from({length:9},(_,i)=>`<circle cx="${179+i*5.3}" cy="${233+Math.sin(i/8*Math.PI)*3}" r="3" fill="${i%2?"#ff7a1a":"#ffd23c"}"/>`).join("");
-  s+=crown(200,170,50)+flag(200,top(170,50)+2,1.5).replace("#e0243c","#f0562b");
-  // steps
-  for(let i=0;i<5;i++)s+=R(128-i*9,462+i*9,144+i*18,9,i<3?"#3a3c46":"#8d9bb0")+R(128-i*9,462+i*9,144+i*18,2.5,i<3?"#6a6e7c":"#c3cddc");
-  // black stone lions on gold blocks
-  const lion=(x,f)=>`<g transform="translate(${x} 0)">${R(-40,460,80,48,"#e8642c",2)}${R(-34,465,68,40,g3,3)}<path d="M0 499q-24 2 -26 -14q-1 -11 9 -10q6 2 3 8M0 499q24 2 26 -14q1 -11 -9 -10q-6 2 -3 8M0 499v-26M-8 477q8 -11 16 0q-8 10 -16 0z" fill="none" stroke="${brown}" stroke-width="3" stroke-linecap="round"/>${R(-37,452,74,9,"#26262d",2)}</g><g transform="translate(${x} 453) scale(${f*.98} .98)"><path d="M22 -6q18 -8 12 -30q-3 -8 -8 -4q6 12 -8 22z" fill="#2c2c35"/><path d="M-21 0q-6 -44 21 -56q27 12 23 56z" fill="#24242c"/><path d="M-15 0v-27q6 -5 12 0v27zM4 0v-27q6 -5 12 0v27z" fill="#363641"/><path d="M-18 0q0 -7 9 -7t9 7zM1 0q0 -7 9 -7t9 7z" fill="#45454f"/>
-    ${Array.from({length:3},(_,r)=>Array.from({length:14-r*2},(_,i,n=14-r*2)=>{const a=i/n*6.283+r*.2,q=25-r*5;return `<circle cx="${Math.cos(a)*q}" cy="${-64+Math.sin(a)*(q+3)}" r="7.500" fill="${["#17171c","#212128","#2b2b33"][r]}" stroke="#3d3d48" stroke-width=".9"/>`}).join("")).join("")}<path d="M-15 -68q0 -14 15 -14t15 14q0 8 -6 11q-1 11 -9 11t-9 -11q-6 -3 -6 -11z" fill="#454550"/><circle cx="-6.500" cy="-69" r="3.900" fill="#f7efda"/><circle cx="6.500" cy="-69" r="3.900" fill="#f7efda"/><circle cx="-6" cy="-68.500" r="1.900" fill="#111"/><circle cx="6" cy="-68.500" r="1.900" fill="#111"/><path d="M-12 -75l8 2M12 -75l-8 2" stroke="#17171c" stroke-width="2.400" stroke-linecap="round"/><path d="M-4.500 -63h9l-4.500 5z" fill="#111"/><path d="M-7 -56q7 4 14 0q0 8 -7 8t-7 -8z" fill="#8e1b30"/><path d="M-5 -55.500l2 4l2 -3.500zM5 -55.500l-2 4l-2 -3.500z" fill="#fff"/></g>`;
-  return `<g class="all">${s+lion(42,-1)+lion(358,1)}</g>`}
-function welcome(on){if(on)closeStory();else if(open("build"))carve();const g=$("gate");g.hidden=!on;for(const e of document.querySelectorAll("body>header,body>main,body>nav,#notice"))e.inert=on;if(on){clock();$("gatepic").innerHTML=gatePic();$("enter").focus({preventScroll:true})}stayAwake()}
+  const pic=`<image href="${art("gate")}" x="-87" y="0" width="1024" height="1536"/>`, door=(c,x)=>`<clipPath id="door${c}"><rect x="${x}" y="1028" width="130" height="203"/></clipPath><g class="leaf ${c}"><g clip-path="url(#door${c})">${pic}</g></g>`;
+  return `<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9fc3f7"/><stop offset="1" stop-color="#9fc3f7" stop-opacity="0"/></linearGradient><g class="all">${pic}<rect x="-90" y="-3" width="1030" height="330" fill="url(#sky)"/><circle class="lamp" cx="424" cy="737" r="34" fill="#ffb62e" opacity=".5"/><svg x="295" y="1028" width="260" height="203" viewBox="0 560 1024 800" preserveAspectRatio="xMidYMid slice"><image href="${art("side")}" width="1024" height="1536"/></svg>${door("l",295)}${door("r",425)}<text x="424" y="873" text-anchor="middle" font-size="30" font-weight="800" fill="#ffe7a8">ମା’ ରାମଚଣ୍ଡୀ ପୀଠ</text></g>`}
+function welcome(on){if(on)closeStory();else if(open("build"))carve();const g=$("gate");g.hidden=!on;for(const e of document.querySelectorAll("body>header,body>main,body>nav,#notice"))e.inert=on;if(on){clock();$("gatepic").innerHTML=gatePic();$("inside").style.backgroundImage=`url("${art("side")}")`;$("enter").focus({preventScroll:true})}stayAwake()}
 // phone Back button and the title both lead back to the entrance
 addEventListener("popstate",e=>{const s=e.state||{};if(s.front){stopBand();$("roll").hidden=true;welcome(true)}else if(s.inside)welcome(false)});
 // from anywhere to the courtyard; from the courtyard to the entrance
 $("title").onclick=()=>$("home").click();
 $("home").onclick=()=>{if(!open("lobby"))return show("lobby");if((history.state||{}).inside)return history.back();history.replaceState({front:1},"");stopBand();welcome(true)};
-$("enter").onclick=e=>{if(e.isTrusted&&canFull&&store.get("full",false)&&!isFull())fill(true);history.pushState({inside:1},"");if(!open("scan"))show("lobby");conch(0);ghanta(.5,.12);if(e.isTrusted&&!talk){player.muted=true;player.src=bag.get("f/a2")||clip("f","a2");player.play().then(()=>{if(!talk)player.pause()},()=>{}).then(()=>player.muted=false)}$("gate").classList.add("in");setTimeout(()=>{welcome(false);$("gate").classList.remove("in");if(open("lobby")&&me().name&&canPlay())begin()},calm?300:2260)};   // somebody we know goes straight into the game
+$("enter").onclick=e=>{if(e.isTrusted&&canFull&&store.get("full",false)&&!isFull())fill(true);history.pushState({inside:1},"");if(!open("scan"))show("lobby");conch(0);ghanta(.5,.12);if(e.isTrusted&&!talk){player.muted=true;player.src=bag.get("f/a2")||clip("f","a2");player.play().then(()=>{if(!talk)player.pause()},()=>{}).then(()=>player.muted=false)}$("gate").classList.add("in");setTimeout(()=>{welcome(false);$("gate").classList.remove("in");if(open("lobby")&&me().name&&canPlay())begin()},calm?300:3600)};   // somebody we know goes straight into the game
 
 /* ---------- clock: India time from the server, so a wrong phone clock does no harm ---------- */
 let skew=0, lastSec=-1, asked=0;
