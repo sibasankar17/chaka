@@ -25,7 +25,7 @@ button:focus-visible,label.btn:focus-within,a:focus-visible{outline:4px solid #f
 /* carved stone frieze */
 .frieze{display:block;width:100%;height:26px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px 2px;max-width:1000px;margin:auto}
-header b{font-weight:700;font-size:16px;line-height:1.25}
+header #home{font-weight:700;font-size:16px;line-height:1.25;background:none;color:inherit;text-align:left;padding:8px 0;min-height:44px}#home:before{content:"‹ ";color:var(--A);font-size:1.3em;line-height:1}
 #mute{background:var(--deep);color:var(--ivory);width:44px;height:44px;border-radius:50%;font-size:20px;flex:none}
 
 main{max-width:1000px;margin:auto}
@@ -107,7 +107,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .help{text-align:center;font-weight:700;margin:12px auto;max-width:640px}
 
 /* whose wheel? */
-#who{position:fixed;inset:0;background:#12183ae0;z-index:19;display:grid;place-items:center;padding:16px;overflow:auto}
+#who{position:fixed;inset:0;background:#2a0611e0;z-index:19;display:grid;place-items:center;padding:16px;overflow:auto}
 #who form{background:var(--ivory);color:var(--ink);border-radius:26px;padding:18px 20px 22px;width:min(100%,440px);box-shadow:0 -9px 0 var(--stone2),0 -15px 0 #8a5418}
 #who h1{font-size:28px}
 #who label{display:block;font-weight:700;margin-top:10px}
@@ -181,7 +181,7 @@ nav button{flex:1;max-width:150px;min-width:0;background:transparent;color:var(-
 nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
 
 @media (max-height:760px){.q{min-height:0}}
-@media (max-height:700px) and (max-width:600px){header{padding:2px 16px 0}header b{font-size:14px}#mute{width:38px;height:38px}.frieze{height:18px}#build:not(.done) .rise{height:calc(var(--D0)*.44)}.panel{padding:10px 12px 8px}.q{font-size:18px;margin-bottom:8px}.q i{min-width:40px;height:40px;font-size:20px}.opt{min-height:50px;padding:5px 7px!important}.row{margin-top:4px}}
+@media (max-height:700px) and (max-width:600px){header{padding:2px 16px 0}header #home{font-size:14px;padding:4px 0}#mute{width:38px;height:38px}.frieze{height:18px}#build:not(.done) .rise{height:calc(var(--D0)*.44)}.panel{padding:10px 12px 8px}.q{font-size:18px;margin-bottom:8px}.q i{min-width:40px;height:40px;font-size:20px}.opt{min-height:50px;padding:5px 7px!important}.row{margin-top:4px}}
 @media (prefers-reduced-motion:reduce){*,.spin{animation:none!important;transition:none!important}}
 @media print{
   @page{margin:8mm}
@@ -194,7 +194,7 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
 </head>
 <body>
 <svg class="frieze" id="edge" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
-<header><b>ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</b><button id="mute" aria-label="ଶବ୍ଦ">🔔</button></header>
+<header><button id="home" aria-label="ମୁଖ୍ୟ ପୃଷ୍ଠା">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</button><button id="mute" aria-label="ଶବ୍ଦ">🔔</button></header>
 
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gatet" hidden>
   <h1 id="gatet">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</h1>
@@ -628,6 +628,7 @@ const open=v=>!$(v).hidden;
 function apply(v){const was=view;view=v;const n=v.spins.length;if(!was||n<shown)shown=n;notice();
   const mine=v.joined&&store.get("mine",[]).some(m=>m.id===v.joined.id),turned=!was||was.state!==v.state;
   if(open("konark")&&v.joined&&!mine)arrive(v.joined);else if(!working&&!waiting.length&&!queue.length)settleCount();
+  if(was&&!$("gate").hidden&&(n>shown||turned&&v.state==="revealed"))welcome(false);
   if(!open("board")&&$("who").hidden&&was&&(n>shown||turned&&v.state==="revealed")){$("roll").hidden=true;return show("board")}   // every phone sees the spin together
   if(open("board")){if(turned||n<(was?was.spins.length:0))return live();if(n>was.spins.length)return sunView();if(!$("live").hidden)villages()}
   else if(n>shown)setTimeout(()=>{if(!open("board")){shown=Math.max(shown,Math.min(n,spins().length));notice()}},7000)}
@@ -828,16 +829,19 @@ function gatePic(){
     ${Array.from({length:3},(_,r)=>Array.from({length:14-r*2},(_,i,n=14-r*2)=>{const a=i/n*6.283+r*.2,q=25-r*5;return `<circle cx="${Math.cos(a)*q}" cy="${-64+Math.sin(a)*(q+3)}" r="7.500" fill="${["#17171c","#212128","#2b2b33"][r]}" stroke="#3d3d48" stroke-width=".9"/>`}).join("")).join("")}<path d="M-15 -68q0 -14 15 -14t15 14q0 8 -6 11q-1 11 -9 11t-9 -11q-6 -3 -6 -11z" fill="#454550"/><circle cx="-6.500" cy="-69" r="3.900" fill="#f7efda"/><circle cx="6.500" cy="-69" r="3.900" fill="#f7efda"/><circle cx="-6" cy="-68.500" r="1.900" fill="#111"/><circle cx="6" cy="-68.500" r="1.900" fill="#111"/><path d="M-12 -75l8 2M12 -75l-8 2" stroke="#17171c" stroke-width="2.400" stroke-linecap="round"/><path d="M-4.500 -63h9l-4.500 5z" fill="#111"/><path d="M-7 -56q7 4 14 0q0 8 -7 8t-7 -8z" fill="#8e1b30"/><path d="M-5 -55.500l2 4l2 -3.500zM5 -55.500l-2 4l-2 -3.500z" fill="#fff"/></g>`;
   return `<g class="all">${s+lion(42,-1)+lion(358,1)}</g>`}
 function welcome(on){const g=$("gate");g.hidden=!on;for(const e of document.querySelectorAll("body>header,body>main,body>nav,#notice"))e.inert=on;if(on){$("gatepic").innerHTML=gatePic();$("enter").focus({preventScroll:true})}}
-$("enter").onclick=()=>{conch(0);ghanta(.5,.12);$("gate").classList.add("in");setTimeout(()=>{welcome(false);$("gate").classList.remove("in")},calm?300:2260)};
+// phone Back button and the title both lead back to the entrance
+addEventListener("popstate",e=>{const s=e.state||{};if(s.front){stopBand();$("roll").hidden=true;welcome(true)}else if(s.inside)welcome(false)});
+$("home").onclick=()=>{if((history.state||{}).inside)return history.back();history.replaceState({front:1},"");stopBand();welcome(true)};
+$("enter").onclick=()=>{history.pushState({inside:1},"");conch(0);ghanta(.5,.12);$("gate").classList.add("in");setTimeout(()=>{welcome(false);$("gate").classList.remove("in")},calm?300:2260)};
 
 /* ---------- views ---------- */
-function show(v){stopBand();for(const s of ["build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(null,"","#"+v)}
+function show(v){stopBand();for(const s of ["build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(history.state,"","#"+v)}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 const card=()=>sheets(1,1);
 $("pfrom").value=store.get("nextsheet",1); // never print the same number twice from this browser
 {const d=store.get("draft",null);if(Array.isArray(d)&&d.length===N)answers=d.map(a=>[0,1,2,3].includes(a)?a:null)}
 paint();go(0);place();card();document.fonts&&document.fonts.load('800 27px "Baloo Bhaina 2"',"୧").then(card,()=>{});
-if(!location.hash&&!new URLSearchParams(location.search).has("s"))welcome(true);
+if((history.state||{}).front||!location.hash&&!new URLSearchParams(location.search).has("s")){history.replaceState({front:1},"");welcome(true)}
 const h=location.hash.slice(1);show(["build","paper","scan","konark","board"].includes(h)?h:new URLSearchParams(location.search).has("s")?"scan":"build");
 if(ONLINE){call("state").then(r=>{if(r.ok&&!view)apply(r.ok)});connect();flush();setInterval(()=>{if(store.get("outbox",[]).length)flush()},20000);addEventListener("online",()=>{wait=2000;connect();flush()});document.addEventListener("visibilitychange",()=>{if(!document.hidden){connect();flush()}})}
 </script>
