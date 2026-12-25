@@ -430,7 +430,7 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper p,body.dawn #onpap
 
 <script src="config.js?v=44de006c"></script>
 <script src="qr-v3.js?v=0c46d1cd"></script>
-<script src="stories.js?v=bbe716f0"></script>
+<script src="stories.js?v=b452a274"></script>
 <script>
 "use strict";
 // No answer key in this file: the server marks the wheels.
@@ -1112,18 +1112,18 @@ function paintTemple(){const l=$("look"),W=l.clientWidth,h=l.clientHeight,H=$("k
   i.onload=()=>{if(c.dataset.k!==key)return;c.width=W*d;c.height=H*d;c.style.height=H+"px";c.getContext("2d").drawImage(i,0,0,c.width,c.height);$("ktemple").style.visibility="hidden"};
   i.src="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*d}" height="${H*d}" viewBox="${300-W/2/s} ${706-H/s} ${W/s} ${H/s}">${templeArt}</svg>`)}
 new ResizeObserver(paintTemple).observe($("look"));
-const slots=[...document.querySelectorAll(".slot")], sunAt=()=>`translateY(${330-(count?((count-1)%24+1)/24:0)*230}px)`, tally=()=>{$("count").textContent=od(count);$("cnt0").hidden=count>0;$("cntn").hidden=!count}, lastSide=()=>Math.max(0,Math.ceil(count/SIDE)-1), own=()=>store.get("mine",[]).filter(m=>m.place>0&&m.place<=count);
+const slots=[...document.querySelectorAll(".slot")], sunAt=()=>`translateY(${330-(count?((count-1)%24+1)/24:0)*230}px)`, tally=()=>{$("count").textContent=od(count);$("cnt0").hidden=count>0;$("cntn").hidden=!count}, lastSide=()=>Math.max(0,Math.ceil(count/SIDE)-1), ownWheels=()=>store.get("mine",[]).filter(m=>m.place>0&&m.place<=count);
 function place(){const last=lastSide(),on=Math.min(SIDE,Math.max(0,count-side*SIDE)),at=Math.min(SIDE-1,on);slots.forEach((g,i)=>g.setAttribute("visibility",i<on?"visible":"hidden"));
   $("sun").style.transform=sunAt();tally();$("flank").textContent=last?`ପଟ ${od(side+1)}/${od(last+1)} · ଛୁଇଁଲେ ଆର ପଟ`:"";
   $("men").style.transform=`translate(${SLOT(at)}px,${TIER(at)}px)`;$("men").setAttribute("visibility",side<last?"hidden":"visible");
   // the player's own wheels keep a garland and a lamp; the newest also carries the name
-  const l=own(),m=l[l.length-1],k=i=>`translate(${SLOT(i%SIDE)} ${446+TIER(i%SIDE)})`,here=l.filter(w=>Math.floor((w.place-1)/SIDE)===side);
+  const l=ownWheels(),m=l[l.length-1],k=i=>`translate(${SLOT(i%SIDE)} ${446+TIER(i%SIDE)})`,here=l.filter(w=>Math.floor((w.place-1)/SIDE)===side);
   $("marks").innerHTML=here.map(w=>`<use href="#kown" transform="${k(w.place-1)}"/>`).join("")+(here.includes(m)?`<text transform="${k(m.place-1)}" y="70" text-anchor="middle" font-size="24" font-weight="800" fill="#fff3d6" stroke="#3a0a18" stroke-width="5" paint-order="stroke"></text>`:"");
   const t=$("marks").querySelector("text");if(t){t.textContent=m.name||"";let w=t.getComputedTextLength();if(w>580)t.setAttribute("textLength",w=580);const x=SLOT((m.place-1)%SIDE);t.setAttribute("x",Math.max(8+w/2,Math.min(592-w/2,x))-x)}}
 const settle=()=>{const last=lastSide();side=pin>=0&&pin<=last?pin:last;place()};settle();
 function settleCount(n=0){if(ONLINE&&view){count=Math.max(0,view.count-n);settle()}}
 // opening the view: start on the side that carries the player's own wheel; a tap turns to the other side
-new MutationObserver(()=>{if(!open("konark"))return;const m=own().pop();pin=m?Math.floor((m.place-1)/SIDE):-1;if(!working&&!waiting.length)settle()}).observe($("konark"),{attributes:true,attributeFilter:["hidden"]});
+new MutationObserver(()=>{if(!open("konark"))return;const m=ownWheels().pop();pin=m?Math.floor((m.place-1)/SIDE):-1;if(!working&&!waiting.length)settle()}).observe($("konark"),{attributes:true,attributeFilter:["hidden"]});
 $("look").onclick=()=>{const last=lastSide();if(working||!last)return;pin=(side+1)%(last+1);settle()};
 function arrive(p){waiting.push(p);work()}
 function work(){if(working||!waiting.length)return;working=true;const p=waiting.shift(),D=calm?1:waiting.length>2?320:1100;
