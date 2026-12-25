@@ -1,8 +1,14 @@
 import type { Voice } from "../../../engine/quiz";
+import { quiz } from "../handed";
 import { store } from "./store";
 
+/** The voice that was chosen, if this quiz has it; "": text only. */
+function chosen(): Voice | "" {
+  const all = quiz.voices?.speakers ?? [], first = all[0] ?? "", v = store.get("voice", first); return v === "" || all.includes(v) ? v : first;
+}
+
 class Settings {
-  #voice = $state<Voice | "">(ON_VOICES ? store.get("voice", "f") : "");
+  #voice = $state<Voice | "">(ON_VOICES ? chosen() : "");
   #auto = $state(store.get("auto", null));
   #awake = $state(store.get("awake", true));
   #full = $state(store.get("full", false));

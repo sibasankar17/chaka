@@ -18,12 +18,14 @@ export interface Backend {
   /** Something should have happened by now: ask what the state is. */
   refresh(): void;
 }
-const PATIENCE = 12000;
+const PATIENCE = 12000, OPENING = 25000, AWAY = 30000;
+/** What a phone must not miss. */
+const gist = (v: View | null) => v && [v.round, v.state, v.start, v.spins.length].join();
 
 export class Link implements Backend {
   linked = $state(false);
   private ws: WebSocket | null = null; private on!: Listener; private view: View | null = null; private known = false;
-  private wait = 2000; private calls = 0; private asked = new Map<number, (r: Result<never>) => void>(); private again = 0;
+  private wait = 2000; private calls = 0; private asked = new Map<number, (r: Result<never>) => void>(); private again = 0; private left = 0;
   /** `room`: "" for a phone, "?desk" for the organiser's page. */
   constructor(private readonly room = "") {}
 
@@ -31,8 +33,10 @@ export class Link implements Backend {
     this.on = on; this.connect();
     setTimeout(() => { if (!this.known && !this.room) void this.post([]); }, 5000);
     addEventListener("online", () => { this.wait = 2000; this.connect(); }); addEventListener("offline", () => this.gone());
-    document.addEventListener("visibilitychange", () => this.wake());
+    document.addEventListener("visibilitychange", () => { if (document.hidden) this.left = Date.now(); else { this.wake(); if (this.linked && !this.room && Date.now() - this.left > AWAY) void this.check(); } });
   }
+  /** Back after a while: a line may have died without a word. If the server tells something else than the line did, it is opened anew. */
+  private async check() { const ws = this.ws, old = gist(this.view); await this.post([]); if (gist(this.view) !== old) this.gone(ws); }
   wake() { if (!document.hidden) { this.wait = Math.min(this.wait, 2000); this.connect(); } }
 
   private connect() {
@@ -41,6 +45,7 @@ export class Link implements Backend {
     ws.onopen = () => { this.linked = true; this.on.opened(); };
     ws.onmessage = e => { this.wait = 2000; try { this.hear(JSON.parse(e.data)); } catch (x) { console.error(x); } };
     ws.onclose = () => this.gone(ws);
+    setTimeout(() => { if (ws.readyState === WebSocket.CONNECTING) this.gone(ws); }, OPENING);      // on a weak signal a browser may try the same dead line for minutes
   }
   /** The line is dead. A phone that loses its signal is not told so for a long time, so nobody waits for the socket to say it. */
   private gone(ws = this.ws) {
@@ -58,7 +63,8 @@ export class Link implements Backend {
     else if ("note" in d) this.on.note(d.note);
     else if ("desk" in d) this.on.desk?.(d.desk);
   }
-  private take(v: View, joined?: Joined) { this.view = v; this.known = true; this.on.view(v, joined); }
+  /** A plain request may be answered later than the line: an older state never replaces a newer one. */
+  private take(v: View, joined?: Joined) { if (this.view && v.now < this.view.now) return; this.view = v; this.known = true; this.on.view(v, joined); }
 
   tell(what: Do, data: unknown) { if (this.linked) this.ws!.send(JSON.stringify([{ id: ++this.calls, do: what, data } satisfies Command])); }
   async ask<T>(what: Do, data: unknown): Promise<Result<T>> {

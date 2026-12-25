@@ -6,16 +6,23 @@ import { settings } from "./settings.svelte";
 /** What is being said now. A story locks the board; a word does not. */
 export interface Talk { story: boolean; end?: () => void }
 
+/** So long a voice may be silent, because its clip does not come over a weak signal: then it gives up, and the board is free again. */
+const SILENCE = 8000;
+
 class Narrator {
   readonly player = new Audio();
   talk = $state.raw<Talk | null>(null);
   /** Called whenever the voice is stopped or has finished; null if it was silent already. */
   stopped: (t: Talk | null) => void = () => {};
 
-  constructor() { this.player.preload = "none"; this.player.onended = this.player.onerror = () => this.hush(); }
-  hush() { const t = this.talk; if (t) { this.talk = null; this.player.pause(); t.end?.(); } this.stopped(t); }
+  private quiet = 0;
+  /** The voice has begun, or is going on. */
+  private alive = () => { clearTimeout(this.quiet); if (this.talk) this.quiet = window.setTimeout(() => this.hush(), SILENCE); };
+
+  constructor() { this.player.preload = "none"; this.player.ontimeupdate = this.alive; this.player.onended = this.player.onerror = () => this.hush(); }
+  hush() { clearTimeout(this.quiet); const t = this.talk; if (t) { this.talk = null; this.player.pause(); t.end?.(); } this.stopped(t); }
   private play(key: string, t: Talk) {
-    this.talk = t; this.player.dataset.file = key; this.player.src = library.source(key);
+    this.talk = t; this.alive(); this.player.dataset.file = key; this.player.src = library.source(key);
     this.player.play().catch(() => { if (this.talk === t) this.hush(); });
   }
   /** One spoken line; resolves when it ends, is cut short, or cannot play. */
