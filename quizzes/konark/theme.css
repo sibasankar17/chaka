@@ -6,7 +6,7 @@
   --A:#ff9d00; --B:#d6246e; --C:#0f8a4b; --D:#5a50b8;
   --glow:#ffc24d; --lit:#ffb000; --press:#ffc04d; --line:#e6c277; --line2:#e6d3a3; --sub:#6b3d2d; --shade:#a85f00; --pale:#ffe08a; --brown:#8a5418; --hint:#9a5a14;
   --saying:#ffd78a; --dim:#b98a4a; --guess:#eeebfb; --ring:#ead9b4; --off:#b9a68a; --good:#ffe9b0; --bad:#ffd9d2; --night:#2a0611; --cream:#ffe7a8; --wheel:#4a0d1d;
-  --leaf:linear-gradient(90deg,#e6bf78,#f7e2b0 8%,#f9e6b8 92%,#e6bf78); --leafline:#b98433; --leafink:#3a1a08; --halo:#fbe6b4; --petals:#ffb000,#ff7a00,#ffd34d,#d6246e;
+  --leafback:linear-gradient(90deg,#e6bf78,#f7e2b0 8%,#f9e6b8 92%,#e6bf78); --leafline:#b98433; --leafink:#3a1a08; --halo:#fbe6b4; --petals:#ffb000,#ff7a00,#ffd34d,#d6246e;
   --sky:linear-gradient(#4a0d1d,#74162c 42%,#99303a 76%,#c0603a); --font:"Baloo Bhaina 2","Noto Sans Oriya","Nirmala UI",system-ui,sans-serif;
 }
 #look{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
