@@ -174,6 +174,7 @@ export class Game extends DurableObject {
       villages: this.sql.exec("SELECT village v, COUNT(*) n FROM entries GROUP BY village ORDER BY n DESC, v LIMIT 7").toArray(),
       recent: this.sql.exec("SELECT name, src FROM entries ORDER BY at DESC, rowid DESC LIMIT 6").toArray(),
     };
+    if (state === "waiting") v.lobby = this.crowd();
     v.spins = this.spins().map((s, i, l) => i === l.length - 1 ? s : { q: s.q, a: s.a, hits: s.hits });
     if (state === "revealed") {
       v.top = this.ranked().slice(0, TOP).map(({ id, name, village, src, score, rank, built, right, sun }) => ({ id, name, village, src, score, rank, built, right, sun }));
@@ -227,7 +228,7 @@ export class Game extends DurableObject {
       this.tell(this.view());
     } else if (b.do !== "list") throw new Refuse("bad");
     const all = this.ranked();
-    return json({ ...this.view(), key: !!this.key(), screens: this.ctx.getWebSockets().length, entries: all });
+    return json({ ...this.view(), key: !!this.key(), screens: this.ctx.getWebSockets().length, lobby: this.crowd().n, entries: all });
   }
 
   screen(req) {
@@ -239,6 +240,33 @@ export class Game extends DurableObject {
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
   tell(v) { const s = JSON.stringify(v); for (const w of this.ctx.getWebSockets()) try { w.send(s); } catch {} }
-  webSocketMessage() {}
-  webSocketClose(w) { try { w.close(); } catch {} }
+
+  // The lobby: who is waiting on an open screen. Nothing is stored; closing the page puts the lamp out.
+  crowd() {
+    const by = new Map(), near = new Map();
+    for (const w of this.ctx.getWebSockets()) {
+      const a = w.readyState === 1 && w.deserializeAttachment(); if (!a || !a.name) continue;
+      const k = same(a.name) + "|" + same(a.village), o = by.get(k); if (!o || a.at < o.at) by.set(k, a);
+    }
+    const all = [...by.values()].sort((a, b) => b.at - a.at);
+    for (const a of all) { const g = near.get(same(a.village)) || { v: a.village, n: 0 }; g.n++; near.set(same(a.village), g); }
+    return { n: all.length, names: all.slice(0, 24).map(a => a.name), villages: [...near.values()].sort((a, b) => b.n - a.n).slice(0, 7).map(g => g.v) };
+  }
+  // Many people arrive together, so changes go out at most twice a second.
+  crowdChanged() {
+    if (this.soon || this.get("state", "waiting") !== "waiting") return;
+    this.soon = setTimeout(() => { this.soon = null; if (this.get("state", "waiting") === "waiting") this.tell({ lobby: this.crowd() }); }, 500);
+  }
+  webSocketMessage(w, m) {
+    if (typeof m !== "string" || m.length > 600) return;
+    let d; try { d = JSON.parse(m); } catch { return; }
+    if (!d || typeof d !== "object" || !("lobby" in d)) return;
+    const old = w.deserializeAttachment() || { n: 0 }; if (old.n >= 40) return;
+    const l = d.lobby && typeof d.lobby === "object" ? d.lobby : {}, name = clean(l.name), village = clean(l.village);
+    const ok = same(name) && same(village) && name.length <= 40 && village.length <= 40;
+    w.serializeAttachment({ n: old.n + 1, at: old.at || Date.now(), name: ok ? name : "", village: ok ? village : "" });
+    this.crowdChanged();
+  }
+  webSocketClose(w) { const a = w.deserializeAttachment(); try { w.close(); } catch {} if (a && a.name) this.crowdChanged(); }
+  webSocketError(w) { const a = w.deserializeAttachment(); if (a && a.name) this.crowdChanged(); }
 }

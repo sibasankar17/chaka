@@ -16,7 +16,7 @@
   --D0:min(116vw,74vh);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html{height:100%}body{margin:0;min-height:100%}
 body{background:linear-gradient(#4a0d1d,#74162c 42%,#99303a 76%,#c0603a) fixed;color:var(--ivory);font:500 18px/1.4 "Baloo Bhaina 2","Noto Sans Oriya","Nirmala UI",system-ui,sans-serif;overflow-x:hidden;padding-bottom:84px}
 button,label.btn{font:inherit;cursor:pointer;border:0}
 button:focus-visible,label.btn:focus-within,a:focus-visible{outline:4px solid #fff;outline-offset:3px}
@@ -40,7 +40,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .q{font-size:clamp(20px,3.6vw,27px);font-weight:700;line-height:1.35;margin:0 0 12px;min-height:2.7em;display:flex;align-items:center;gap:12px;text-wrap:pretty}
 .q i{font-style:normal;flex:none;min-width:48px;height:48px;padding:0 6px;border-radius:24px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:23px}
 .draft{font-size:13px;background:#ffe08a;border-radius:8px;padding:2px 8px;font-weight:700;margin-left:auto;flex:none}
-#build{position:relative}#say{position:absolute;z-index:5;left:50%;top:70px;transform:translateX(-50%);width:max-content;max-width:88%;margin:0;background:var(--lilac);color:#fff;border:3px solid var(--stone);border-radius:20px;padding:8px 20px;font-weight:700;font-size:20px;line-height:1.35;text-align:center}
+#build{position:relative}#say{position:absolute;z-index:7;left:50%;top:70px;transform:translateX(-50%);width:max-content;max-width:88%;margin:0;background:var(--lilac);color:#fff;border:3px solid var(--stone);border-radius:20px;padding:8px 20px;font-weight:700;font-size:20px;line-height:1.35;text-align:center}
 .wait .opt{animation:carve .32s var(--d) both;cursor:default}@keyframes carve{0%{opacity:0;transform:scale(.8) rotate(-2deg)}60%{opacity:1;transform:scale(1.05) rotate(1deg)}}
 /* a long answer takes a full row by itself */
 .opts{display:flex;flex-wrap:wrap;gap:10px}.opts .opt{flex:1 1 calc(50% - 6px);min-width:min-content}
@@ -171,7 +171,28 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #gate p{margin:0 14px;font-weight:700;font-size:clamp(16px,4.4vw,21px);line-height:1.5}
 #gate svg{overflow:visible;flex:1;min-height:0;width:100%;display:block}#gate .all{transform-origin:200px 428px}#gate .leaf{transform-box:fill-box}#gate .l{transform-origin:0 50%}#gate .r{transform-origin:100% 50%}#gate .lamp{animation:glow 1.8s ease-in-out infinite alternate}@keyframes glow{to{opacity:.35}}
 #gate .big{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;font-size:24px;padding-left:34px;padding-right:34px}
-#cd{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#7a1630;color:#ffe7a8;border:4px solid #f3cf7e;border-radius:24px;padding:6px 26px 4px;white-space:nowrap;box-shadow:0 6px 0 #4a0d1d}#cd small{display:block;font-size:16px;font-weight:700}#cd b{display:block;font-size:36px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}#cd.last b{font-size:64px;line-height:1.15}#gate.in #cd{opacity:0}
+#cd{width:max-content;margin:8px auto 14px;text-align:center;background:#7a1630;color:#ffe7a8;border:4px solid #f3cf7e;border-radius:24px;padding:6px 26px 4px;white-space:nowrap;box-shadow:0 6px 0 #2a0611}#cd small{display:block;font-size:16px;font-weight:700}#cd b{display:block;font-size:40px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}#cd.last b{font-size:76px;line-height:1.15}
+/* the courtyard: everybody who has come lights a lamp */
+#lobby>p{text-align:center;font-weight:700;font-size:20px;margin:6px 0 12px}
+#lobform,#lobme{background:var(--ivory);color:var(--ink);border-radius:26px;padding:14px 18px 18px;max-width:440px;margin:14px auto;box-shadow:0 -9px 0 var(--stone2),0 -15px 0 #8a5418}
+#lobme{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:22px;line-height:1.3;padding:10px 10px 10px 18px}#lobme small{display:block;font-size:16px;font-weight:500}#lobme .ghost{color:var(--deep);font-size:16px;flex:none}
+#lobform label{display:block;font-weight:700;margin-top:8px}#lobform input{display:block;width:100%;font:inherit;font-size:21px;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--stone2);border-radius:16px;padding:8px 14px;min-height:52px}#lobform input:focus{outline:4px solid var(--A);outline-offset:0}
+#lobform .chips{margin:10px 0}#lobn{color:var(--A)}
+#lamps{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px;margin:10px auto;max-width:700px}
+#lamps button{background:none;color:inherit;font-weight:700;font-size:15px;line-height:1.25;width:78px;padding:2px;overflow-wrap:anywhere}#lamps button.you{color:var(--A)}
+#lamps svg{display:block;width:56px;height:52px;margin:0 auto 2px;overflow:visible}#lamps .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flick .9s var(--w) ease-in-out infinite alternate}@keyframes flick{to{transform:scale(.86,1.12) skewX(4deg)}}
+#lamps button.ring .fl{animation:flare .6s}@keyframes flare{40%{transform:scale(1.7)}}
+.sets{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 8px}.sets button{display:flex;align-items:center;gap:8px;background:var(--deep);color:var(--ivory);border-radius:22px;padding:6px 12px;min-height:44px;font-weight:700;font-size:15px}
+.sets button:after{content:"";width:38px;height:22px;border-radius:11px;background:radial-gradient(circle at 11px 11px,#fff6e2 8px,#0000 8.5px),#8a6a70}.sets button[aria-checked=true]:after{background:radial-gradient(circle at 27px 11px,#fff6e2 8px,#0000 8.5px),var(--C)}
+/* ✕ inside a filled box clears it */
+.field{position:relative;display:block}#who .field input,#lobform .field input{padding-right:54px}.field button{position:absolute;right:4px;bottom:4px;width:44px;height:44px;border-radius:12px;background:none;color:#8a5418;font-size:20px;font-weight:800}.field input:placeholder-shown+button{display:none}
+/* while playing there is only the game */
+.playing nav{display:none}body.playing{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+/* the story: a palm-leaf page over the wheel */
+.panel .hintbtn{background:var(--A);color:var(--ink);font-weight:800;border-radius:16px;padding:7px 14px;min-height:44px;white-space:nowrap;box-shadow:0 4px 0 #a85f00}.panel .hintbtn[aria-expanded=true]{background:var(--stone);box-shadow:none}
+#story{position:absolute;z-index:6;left:4px;right:4px;bottom:calc(100% + 8px);display:flex;flex-direction:column;color:#3a1a08;background:repeating-linear-gradient(#0000 0 25px,#b9843322 25px 26px),linear-gradient(90deg,#d9a95a,#f5dca4 7%,#f9e6b8 50%,#f5dca4 93%,#d9a95a);border:2px solid #9a6424;border-radius:12px;padding:12px 18px 10px;box-shadow:0 10px 30px #0009}
+#story p{margin:0 0 4px;padding-bottom:7px;min-height:0;overflow-y:auto;font-weight:700;font-size:17px;line-height:1.45}
+.vs{display:flex;gap:6px}.vs button{flex:1;min-height:44px;min-width:0;border-radius:14px;background:#fff8e6;color:#3a1a08;border:2px solid #b98433;font-weight:700;font-size:14px;line-height:1.15;padding:3px 2px;white-space:nowrap}.vs i{display:block;font-style:normal;font-size:17px;line-height:1.1}.vs #auto{border-style:dashed}.vs #auto[aria-checked=true]{background:var(--C);color:#fff;border:2px solid var(--C)}.vs button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}.vs .now{animation:speak .7s ease-in-out infinite alternate}@keyframes speak{to{background:#c23a5c}}.vs #storyx{flex:0 0 44px;font-size:18px}
 #gate .flag{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.6s ease-in-out infinite alternate}@keyframes wave{to{transform:skewY(14deg) scaleX(.86)}}
 #gate.in{pointer-events:none;animation:fadeout .5s 1.75s forwards}#gate.in .leaf{transition:transform .9s cubic-bezier(.5,0,.3,1);transform:scaleX(.1)}#gate.in .all{transition:transform 1.5s .75s cubic-bezier(.6,0,.8,.6);transform:scale(8)}#gate.in h1,#gate.in p,#gate.in .big{opacity:0;transition:opacity .3s}@keyframes fadeout{to{opacity:0}}
 /* Konark scene */
@@ -184,7 +205,7 @@ nav button{flex:1;max-width:150px;min-width:0;background:transparent;color:var(-
 nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
 
 @media (max-height:760px){.q{min-height:0}}
-@media (max-height:700px) and (max-width:600px){header{padding:2px 16px 0}header #home{font-size:14px;padding:4px 0}#mute{width:38px;height:38px}.frieze{height:18px}#build:not(.done) .rise{height:calc(var(--D0)*.44)}.panel{padding:10px 12px 8px}.q{font-size:18px;margin-bottom:8px}.q i{min-width:40px;height:40px;font-size:20px}.opt{min-height:50px;padding:5px 7px!important}.row{margin-top:4px}}
+@media (max-height:700px) and (max-width:600px){header{padding:2px 16px 0}header #home{font-size:14px;padding:4px 0}#mute{width:38px;height:38px}.frieze{height:18px}#build:not(.done) .rise{height:calc(var(--D0)*.44)}.panel{padding:10px 12px 8px}.q{font-size:18px;margin-bottom:8px}.q i{min-width:40px;height:40px;font-size:20px}.opt{min-height:50px;padding:5px 7px!important}.row{margin-top:4px}#story{padding:8px 14px 8px}#story p{font-size:16px;line-height:1.38;margin-bottom:0}}
 @media (prefers-reduced-motion:reduce){*,.spin{animation:none!important;transition:none!important}}
 @media print{
   @page{margin:8mm}
@@ -204,18 +225,37 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
   <p>ମା’ ରାମଚଣ୍ଡୀଙ୍କ ପୀଠ<br><span id="gatetime"></span></p>
   <svg id="gatepic" viewBox="0 0 400 588" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
   <button class="big" id="enter">ଭିତରକୁ ଆସନ୍ତୁ</button>
-  <div id="cd" role="timer" hidden><small>ଆରମ୍ଭ ହେବାକୁ ବାକି</small><b id="cdt"></b></div>
 </div>
 <div id="notice" role="status" hidden></div>
 <main>
+  <section class="view" id="lobby" hidden>
+    <h1>ମନ୍ଦିର ଅଗଣା</h1>
+    <div id="cd" role="timer" hidden><small>ଆରମ୍ଭ ହେବାକୁ ବାକି</small><b id="cdt"></b></div>
+    <p id="lobsay" role="status"></p>
+    <form id="lobform" autocomplete="off" hidden>
+      <label>ନାମ<input id="lname" maxlength="40" required></label>
+      <label>ଗ୍ରାମ<input id="lvill" maxlength="40" required></label>
+      <div class="chips" id="lchips"></div>
+      <p style="margin:0 0 10px;font-size:16px">ଏହି ନାମ ସମସ୍ତେ ଦେଖିବେ।</p>
+      <div class="center" style="margin:0"><button class="big">ଦୀପ ଜାଳନ୍ତୁ</button></div>
+    </form>
+    <div id="lobme" hidden><span><span id="lobname"></span><small id="lobvill"></small></span><button class="ghost" id="lobedit">ବଦଳାନ୍ତୁ</button></div>
+    <div class="center"><button class="big" id="startbtn" hidden></button><button class="big" id="lobboard" hidden>ଫଳ ଦେଖନ୍ତୁ</button><button class="big alt" id="lobpaper">📷 କାଗଜ ଚକ</button><button class="ghost" id="lobclear" hidden></button></div>
+    <p id="lobcount" hidden></p>
+    <div id="lamps"></div>
+    <div class="sets"><button id="awake" role="switch" hidden>☀️ ସ୍କ୍ରିନ୍ ଖୋଲା ରଖନ୍ତୁ</button><button id="full" role="switch" hidden>⛶ ପୂରା ସ୍କ୍ରିନ୍</button></div>
+  </section>
+
   <section class="view" id="build">
     <div class="rise" id="wheelbox"></div>
     <p id="say" role="status" hidden></p>
     <div class="panel" id="qpanel">
+      <div id="story" role="region" aria-label="କାହାଣୀ" hidden><p id="storyt"></p><div class="vs"><button data-voice="f"><i>👩</i>ନାରୀ</button><button data-voice="m"><i>👨</i>ପୁରୁଷ</button><button data-voice=""><i>📖</i>ଲେଖା</button><button id="auto" role="switch" aria-checked="false" aria-label="ପ୍ରତି ପ୍ରଶ୍ନରେ କାହାଣୀ ଆପେ ଶୁଣାନ୍ତୁ"><i>🔁</i>ଆପେ</button><button id="storyx" aria-label="ବନ୍ଦ କରନ୍ତୁ">✕</button></div></div>
       <p class="q"><i id="qn"></i><span id="qt"></span><span class="draft" id="qd" hidden>ଖସଡ଼ା</span></p>
       <div class="opts" id="opts"></div>
       <div class="row">
         <button class="ghost" id="prev">← ପଛକୁ</button>
+        <button class="hintbtn" id="hint" aria-expanded="false" aria-controls="story">💡 କାହାଣୀ</button>
         <button class="ghost" id="autofill">ସବୁ ଭରନ୍ତୁ</button>
         <button class="ghost" id="next">ଆଗକୁ →</button>
       </div>
@@ -310,7 +350,7 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
 <canvas id="petals" hidden></canvas>
 
 <nav>
-  <button data-v="build">ଗଢ଼ନ୍ତୁ</button>
+  <button data-v="lobby">ଅଗଣା</button>
   <button data-v="paper">କାଗଜ</button>
   <button data-v="scan">ଫଟୋ</button>
   <button data-v="konark">କୋଣାର୍କ</button>
@@ -319,6 +359,7 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
 
 <script src="config.js"></script>
 <script src="qr-v3.js"></script>
+<script src="stories.js"></script>
 <script>
 "use strict";
 // No answer key in this file: the server marks the wheels.
@@ -388,11 +429,12 @@ function paint(){
 function go(q){
   cur=(q+N)%N;paint();$("spin").getBoundingClientRect();
   let d=((-cur*STEP-rot)%360+540)%360-180; rot+=d;$("spin").style.transform=`rotate(${rot}deg)`;
-  question();
+  question();autoStory();
 }
 function question(){
   const x=Q[cur];$("qn").textContent=od(cur+1);$("qt").textContent=x[0];$("qd").hidden=cur<20;
   $("opts").innerHTML=[0,1,2,3].map(a=>`<button class="opt ${answers[cur]===a?"on":""}" data-a="${a}" style="--c:${COL[a]}" aria-pressed="${answers[cur]===a}"><span>${L[a]}</span>${x[a+1]}</button>`).join("");
+  if(storyOf!==cur)closeStory();
   if(carving!==cur)carve();else $("opts").classList.add("wait");
 }
 function finish(on){$("build").classList.toggle("done",on);$("qpanel").hidden=on;$("ready").hidden=!on}
@@ -423,6 +465,26 @@ function choose(q,a){
   setTimeout(()=>{lock=false;const n=answers.findIndex((v,i)=>v==null&&i>cur),m=n<0?answers.indexOf(null):n;
     if(m<0){finish(true);wheelDone()}else go(m)},calm?150:480)}
 $("opts").onclick=e=>{const b=e.target.closest(".opt");if(b&&!lock)choose(cur,+b.dataset.a)};
+
+/* ---------- the story behind each question: a hint to read or to hear ---------- */
+var storyOf=-1, talk=null, autoT=0;
+// one player for all the stories: phones let it speak by itself once a tap has started it
+const player=new Audio();player.preload="none";player.onended=player.onerror=()=>hush();
+function hush(){clearTimeout(autoT);if(talk){talk=null;player.pause()}document.querySelectorAll(".vs .now").forEach(b=>b.classList.remove("now"))}
+function closeStory(){storyOf=-1;hush();$("story").hidden=true;$("hint").setAttribute("aria-expanded","false")}
+function voices(){const v=store.get("voice","f");document.querySelectorAll(".vs [data-voice]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.voice===v));$("auto").setAttribute("aria-checked",!!store.get("auto",false));return v}
+function tellStory(){hush();const v=voices();if(!v||storyOf<0)return;
+  const t=talk={};player.src=`voice/${v}/${String(storyOf+1).padStart(2,"0")}.mp3`;document.querySelector(`.vs [data-voice="${v}"]`).classList.add("now");
+  player.play().catch(()=>{if(talk===t)hush()})}
+function openStory(wait){storyOf=cur;voices();$("storyt").textContent=STORY[cur];$("story").hidden=false;$("story").style.maxHeight=Math.max(150,$("qpanel").getBoundingClientRect().top-14)+"px";$("storyt").scrollTop=0;$("hint").setAttribute("aria-expanded","true");
+  hush();if(!muted)wait?autoT=setTimeout(tellStory,wait):tellStory()}
+// auto-play: every new question brings its story, and the voice waits until the answers are carved
+function autoStory(){if(store.get("auto",false)&&answers[cur]==null&&storyOf!==cur&&open("build")&&$("gate").hidden&&!$("qpanel").hidden)openStory(carved.has(cur)?500:2500)}
+$("hint").onclick=()=>storyOf===cur?closeStory():openStory(0);
+$("auto").onclick=()=>{const on=!store.get("auto",false);store.set("auto",on);voices();say(on?"ଏଣିକି ପ୍ରତି ପ୍ରଶ୍ନରେ କାହାଣୀ ଆପେ ଆସିବ":"କାହାଣୀ ଆଉ ଆପେ ଆସିବ ନାହିଁ");if(on&&!talk&&!muted)tellStory()};
+$("storyx").onclick=closeStory;
+// the switch: tapping the voice that is speaking stops it, tapping it again starts the story over
+document.querySelectorAll(".vs [data-voice]").forEach(b=>b.onclick=()=>{if(b.classList.contains("now"))return hush();store.set("voice",b.dataset.voice);tellStory()});
 
 /* ---------- turn the wheel by hand ---------- */
 {const box=$("wheelbox");let down=null,raf=0,near=0;
@@ -491,8 +553,8 @@ function procession(len){if(!A())return;stopBand();const g=ac.createGain(),s=.18
 function stopBand(){if(!band)return;const g=band;band=null;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>g.disconnect(),900)}catch{}}
 const wheelDone=()=>{ghanta(.1);[0,2,3,5,7].forEach((n,i)=>veena(n,.15+i*.13,.4))}, nudge=()=>{veena(3,0,.4);veena(1,.17,.4)};
 const blessing=()=>{conch(0);ghanta(.25,.13);flute([[3,.32],[4,.32],[5,.7],[4,.3],[3,.32],[2,.32],[3,1.1]],2.3);[2.3,2.95,3.6,4.25].forEach((t,i)=>{ge(t,.4);ta(t+.33,.2);gini(t,.05)})};
-$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔕":"🔔";if(ac)muted?ac.suspend():ac.resume()};
-document.addEventListener("visibilitychange",()=>{if(ac&&!muted)document.hidden?ac.suspend():ac.resume()});
+$("mute").onclick=()=>{muted=!muted;if(muted)hush();$("mute").textContent=muted?"🔕":"🔔";if(ac)muted?ac.suspend():ac.resume()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)hush();if(ac&&!muted)document.hidden?ac.suspend():ac.resume()});
 
 /* ---------- celebration ---------- */
 function roll(ans){
@@ -640,6 +702,7 @@ async function flush(){if(!ONLINE||flushing)return;flushing=true;
 function notice(){if(!ONLINE)return;const n=store.get("outbox",[]).length,bad=store.get("refused",[]),b=$("notice");let s="";
   if(bad.length)s=bad.map(x=>`<b>${esc(x.name)}:</b> ${why(x.why)}`).join("<br>")+` <button class="ghost" id="seen">ଠିକ୍ ଅଛି</button>`;
   else if(n)s=`${od(n)}ଟି ଚକ ଇଣ୍ଟରନେଟ୍ ଆସିଲେ ଯିବ।`;
+  else if(open("lobby"))s="";              // the courtyard says it itself
   else if(counting())s=`ଆରମ୍ଭ ହେବାକୁ ବାକି: <span id="cdn">${leftOd(counting()-now())}</span>`;
   else if(view&&view.state==="waiting")s=`କୁଇଜ୍ ଶୀଘ୍ର ଆରମ୍ଭ ହେବ।`;
   else if(view&&view.state==="closed"){const c=myCatch();s=c?`☀️ ଆପଣଙ୍କ ଚକରେ ସୂର୍ଯ୍ୟ! +${od(c*10)}`:`☀️ ସୂର୍ଯ୍ୟ ଚକ ଏବେ ଘୂରିବ! ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।`}
@@ -648,11 +711,14 @@ function notice(){if(!ONLINE)return;const n=store.get("outbox",[]).length,bad=st
   b.hidden=!s;b.innerHTML=s;if($("seen"))$("seen").onclick=()=>{store.set("refused",[]);notice()}}
 let ws=null,wait=2000;
 function connect(){if(!ONLINE||ws||document.hidden)return;ws=new WebSocket(API.replace(/^http/,"ws")+"/api/live");
-  ws.onmessage=e=>{wait=2000;try{apply(JSON.parse(e.data))}catch{}};
+  ws.onopen=here;
+  ws.onmessage=e=>{wait=2000;try{const d=JSON.parse(e.data);if(d.state)apply(d);else if(d.lobby&&view){view.lobby=d.lobby;lobby()}}catch{}};
   ws.onclose=()=>{ws=null;setTimeout(connect,wait*(.7+Math.random()*.6));wait=Math.min(60000,wait*1.7)}}
 const open=v=>!$(v).hidden;
 function apply(v){const was=view;view=v;if(v.now)skew=v.now-Date.now();
-  if(was&&was.start&&v.state==="open"&&!$("gate").hidden){clock();$("enter").click()}hold();
+  if(was&&was.state==="waiting"&&v.state==="open"){const g=!$("gate").hidden;clock();if(g&&was.start)$("enter").click();else if(!g)conch(0);   // it begins: everybody in the courtyard starts together
+    if(me().name)setTimeout(()=>{if($("gate").hidden&&open("lobby")&&canPlay())begin()},g?2700:1100)}
+  hold();lobby();
   const n=v.spins.length;if(!was||n<shown)shown=n;notice();
   const mine=v.joined&&store.get("mine",[]).some(m=>m.id===v.joined.id),turned=!was||was.state!==v.state;
   if(open("konark")&&v.joined&&!mine)arrive(v.joined);else if(!working&&!waiting.length&&!queue.length)settleCount();
@@ -666,10 +732,10 @@ async function showMine(){const l=store.get("mine",[]),b=$("mine");b.hidden=true
 
 function who(p){
   if(!ONLINE&&people.some(x=>x.id===p.id)){const k=$("ask");k.hidden=false;k.innerHTML=why("sheet_used");$("scanbtns").hidden=false;nudge();return}
-  pending={...p,req:uid()};$("wname").value="";$("wvill").value=p.src==="paper"?store.get("village",""):"";$("werr").hidden=true;
+  pending={...p,req:uid()};const m=p.src==="phone"?me():{};$("wname").value=m.name||"";$("wvill").value=p.src==="paper"?store.get("village",""):m.village||"";$("werr").hidden=true;
   const names=ONLINE?(view?view.villages.map(x=>x.v):[]):people.map(x=>x.village);
   $("wchips").innerHTML=[...new Set(names)].slice(0,7).map(v=>`<button type="button">${esc(v)}</button>`).join("");
-  $("who").hidden=false;$("wname").focus();
+  $("who").hidden=false;$($("wname").value?"wgo":"wname").focus();
 }
 $("wchips").onclick=e=>{const b=e.target.closest("button");if(b)$("wvill").value=b.textContent};
 $("wcancel").onclick=()=>{$("who").hidden=true;pending=null};
@@ -685,7 +751,7 @@ $("whoform").onsubmit=async e=>{e.preventDefault();const name=$("wname").value.t
     if(q.src==="paper")store.set("village",village);notice();
   }else{people.push(p);queue.push(p)}
   pending=null;
-  if(q.src==="phone"){phoneId++;answers.fill(null);carved.clear();reread.clear();last=[];store.set("draft",null);finish(false);paint();go(0)}
+  if(q.src==="phone"){setMe("",village);phoneId++;newWheel()}
   $("who").hidden=true;$("nextpaper").hidden=q.src!=="paper";$("late").hidden=!late;roll(q.ans)};
 $("nextpaper").onclick=()=>{$("roll").hidden=true;show("scan")};
 $("tryscan").onclick=()=>{show("scan");$("sample").click()};
@@ -856,11 +922,11 @@ function gatePic(){
   const lion=(x,f)=>`<g transform="translate(${x} 0)">${R(-40,460,80,48,"#e8642c",2)}${R(-34,465,68,40,g3,3)}<path d="M0 499q-24 2 -26 -14q-1 -11 9 -10q6 2 3 8M0 499q24 2 26 -14q1 -11 -9 -10q-6 2 -3 8M0 499v-26M-8 477q8 -11 16 0q-8 10 -16 0z" fill="none" stroke="${brown}" stroke-width="3" stroke-linecap="round"/>${R(-37,452,74,9,"#26262d",2)}</g><g transform="translate(${x} 453) scale(${f*.98} .98)"><path d="M22 -6q18 -8 12 -30q-3 -8 -8 -4q6 12 -8 22z" fill="#2c2c35"/><path d="M-21 0q-6 -44 21 -56q27 12 23 56z" fill="#24242c"/><path d="M-15 0v-27q6 -5 12 0v27zM4 0v-27q6 -5 12 0v27z" fill="#363641"/><path d="M-18 0q0 -7 9 -7t9 7zM1 0q0 -7 9 -7t9 7z" fill="#45454f"/>
     ${Array.from({length:3},(_,r)=>Array.from({length:14-r*2},(_,i,n=14-r*2)=>{const a=i/n*6.283+r*.2,q=25-r*5;return `<circle cx="${Math.cos(a)*q}" cy="${-64+Math.sin(a)*(q+3)}" r="7.500" fill="${["#17171c","#212128","#2b2b33"][r]}" stroke="#3d3d48" stroke-width=".9"/>`}).join("")).join("")}<path d="M-15 -68q0 -14 15 -14t15 14q0 8 -6 11q-1 11 -9 11t-9 -11q-6 -3 -6 -11z" fill="#454550"/><circle cx="-6.500" cy="-69" r="3.900" fill="#f7efda"/><circle cx="6.500" cy="-69" r="3.900" fill="#f7efda"/><circle cx="-6" cy="-68.500" r="1.900" fill="#111"/><circle cx="6" cy="-68.500" r="1.900" fill="#111"/><path d="M-12 -75l8 2M12 -75l-8 2" stroke="#17171c" stroke-width="2.400" stroke-linecap="round"/><path d="M-4.500 -63h9l-4.500 5z" fill="#111"/><path d="M-7 -56q7 4 14 0q0 8 -7 8t-7 -8z" fill="#8e1b30"/><path d="M-5 -55.500l2 4l2 -3.500zM5 -55.500l-2 4l-2 -3.500z" fill="#fff"/></g>`;
   return `<g class="all">${s+lion(42,-1)+lion(358,1)}</g>`}
-function welcome(on){if(!on)carve();const g=$("gate");g.hidden=!on;for(const e of document.querySelectorAll("body>header,body>main,body>nav,#notice"))e.inert=on;if(on){clock();$("gatepic").innerHTML=gatePic();$("enter").focus({preventScroll:true})}}
+function welcome(on){if(on)closeStory();else if(open("build"))carve();const g=$("gate");g.hidden=!on;for(const e of document.querySelectorAll("body>header,body>main,body>nav,#notice"))e.inert=on;if(on){clock();$("gatepic").innerHTML=gatePic();$("enter").focus({preventScroll:true})}stayAwake()}
 // phone Back button and the title both lead back to the entrance
 addEventListener("popstate",e=>{const s=e.state||{};if(s.front){stopBand();$("roll").hidden=true;welcome(true)}else if(s.inside)welcome(false)});
-$("home").onclick=()=>{if((history.state||{}).inside)return history.back();history.replaceState({front:1},"");stopBand();welcome(true)};
-$("enter").onclick=()=>{history.pushState({inside:1},"");conch(0);ghanta(.5,.12);$("gate").classList.add("in");setTimeout(()=>{welcome(false);$("gate").classList.remove("in")},calm?300:2260)};
+$("home").onclick=()=>{if(open("build")||open("scan"))return show("lobby");if((history.state||{}).inside)return history.back();history.replaceState({front:1},"");stopBand();welcome(true)};
+$("enter").onclick=e=>{if(e.isTrusted&&canFull&&store.get("full",false)&&!isFull())fill(true);history.pushState({inside:1},"");if(!open("scan"))show("lobby");conch(0);ghanta(.5,.12);$("gate").classList.add("in");setTimeout(()=>{welcome(false);$("gate").classList.remove("in")},calm?300:2260)};
 
 /* ---------- clock: India time from the server, so a wrong phone clock does no harm ---------- */
 let skew=0, lastSec=-1, asked=0;
@@ -871,27 +937,68 @@ const leftOd=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h
 const counting=()=>ONLINE&&view&&view.state==="waiting"&&view.start||0;
 function clock(){
   const at=counting(),ms=at-now(),sec=Math.ceil(ms/1000),gate=!$("gate").hidden,stuck=at&&ms<-6000;
-  if(gate&&!$("gate").classList.contains("in")){
-    $("gatetime").textContent=at?`${dateOd(at)} · ${timeOd(at)}`:`${dateOd(now())} · ${timeOd(now())}`;
-    $("enter").hidden=!!at&&!stuck;$("cd").hidden=!at||stuck;
-    if(at){const last=sec<=10;$("cd").classList.toggle("last",last);$("cdt").textContent=last?od(Math.max(0,sec)):leftOd(ms);
-      if(sec!==lastSec&&last&&sec>0){ge(0,.6);gini(0,.08);$("cdt").getAnimations().forEach(a=>a.cancel());if(!calm)$("cdt").animate([{transform:"scale(1.35)"},{transform:"none"}],{duration:420,easing:"ease-out"})}}
-  }
+  if(gate&&!$("gate").classList.contains("in"))$("gatetime").textContent=at?`${dateOd(at)} · ${timeOd(at)}`:`${dateOd(now())} · ${timeOd(now())}`;
+  $("cd").hidden=!at||!!stuck;
+  if(at&&!gate&&open("lobby")){const last=sec<=10;$("cd").classList.toggle("last",last);$("cdt").textContent=last?od(Math.max(0,sec)):leftOd(ms);
+    if(sec!==lastSec&&last&&sec>0){ge(0,.6);gini(0,.08);$("cdt").getAnimations().forEach(a=>a.cancel());if(!calm)$("cdt").animate([{transform:"scale(1.35)"},{transform:"none"}],{duration:420,easing:"ease-out"})}}
   if(at&&sec!==lastSec){if($("cdn"))$("cdn").textContent=leftOd(ms);if(ms<-2000&&Date.now()-asked>4000){asked=Date.now();call("state").then(r=>r.ok&&apply(r.ok))}}
   lastSec=sec}
 setInterval(clock,200);
-// before the start, players wait at the entrance; printing and the other pages stay open
-function hold(){if(counting()&&open("build")&&$("gate").hidden&&$("who").hidden&&$("roll").hidden){history.replaceState({front:1},"");welcome(true)}clock()}
+
+/* ---------- the courtyard: say who you are, light a lamp, wait for the others ---------- */
+const canPlay=()=>!ONLINE||!view||view.state==="open", me=()=>store.get("me",{})||{};
+function setMe(name,village){store.set("me",{name,village});here();lobby()}
+function here(){const m=me();if(ws&&ws.readyState===1)ws.send(JSON.stringify({lobby:m.name?m:null}))}
+// nobody sees a question before the start
+function hold(){if(open("build")&&!canPlay()&&$("who").hidden&&$("roll").hidden)show("lobby");clock()}
+function begin(){show("build");const n=answers.indexOf(null);if(n<0)finish(true);else{finish(false);go(n)}}
+const LAMP=`<svg viewBox="0 0 56 52" aria-hidden="true"><circle cx="28" cy="18" r="17" fill="#ffb000" opacity=".22"/><path class="fl" d="M28 1Q38 16 34 24Q28 31 22 24Q18 16 28 1z" fill="#ffb000"/><path class="fl" d="M28 11Q33 19 31 24Q28 28 25 24Q23 19 28 11z" fill="#fff3c4"/><path d="M4 28Q28 36 52 28Q48 48 28 48Q8 48 4 28z" fill="#c0603a"/><path d="M4 28Q28 36 52 28" fill="none" stroke="#f3cf7e" stroke-width="3"/><path d="M14 40Q28 45 42 40" fill="none" stroke="#f3cf7e" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/></svg>`;
+let lampsNow="", clearT=0;const WIPE=["↺ ସବୁ ଲିଭାଇ ନୂଆ ଚକ","ସବୁ ଉତ୍ତର ଲିଭିଯିବ। ପୁଣି ଛୁଅନ୍ତୁ"];
+function lobby(){
+  if(!open("lobby"))return;const m=me(),st=ONLINE?view?view.state:"open":"open",wait=st==="waiting",l=ONLINE?view&&view.lobby:{n:people.length,names:people.map(p=>p.name),villages:VILL},play=canPlay();
+  $("lobsay").textContent=wait?counting()?"ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।":"ଖେଳ ଶୀଘ୍ର ଆରମ୍ଭ ହେବ। ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।":st==="closed"?"ଚକ ଗଢ଼ା ଶେଷ। ଏବେ ସୂର୍ଯ୍ୟ ଚକ ଘୂରିବ!":st==="revealed"?"ଫଳ ବାହାରିଛି!":m.name?"ଖେଳ ଆରମ୍ଭ ହୋଇଛି!":"ଆସନ୍ତୁ, ଚକ ଗଢ଼ିବା!";
+  const form=!m.name&&(wait||play);if(form&&$("lobform").hidden){$("lname").value="";$("lvill").value=m.village||""}$("lobform").hidden=!form;
+  $("lobme").hidden=!m.name||!(wait||play);$("lobname").textContent=m.name||"";$("lobvill").textContent=m.village||"";
+  $("startbtn").hidden=!(play&&m.name);$("startbtn").textContent=answers.some(a=>a!=null)?"ବାକି ଚକ ଗଢ଼ନ୍ତୁ":"ଚକ ଗଢ଼ନ୍ତୁ";$("lobclear").hidden=$("startbtn").hidden||!answers.some(a=>a!=null);if(!clearT)$("lobclear").textContent=WIPE[0];$("lobboard").hidden=wait||play;$("lobpaper").hidden=!play;
+  const v=[...new Set([...(l&&l.villages||[]),...(ONLINE&&view?view.villages.map(x=>x.v):[])])].slice(0,7).map(x=>`<button type="button">${esc(x)}</button>`).join("");if($("lchips").innerHTML!==v)$("lchips").innerHTML=v;
+  const names=wait||!ONLINE?l&&l.names||[]:[],n=wait||!ONLINE?l&&l.n||0:0;$("lobcount").hidden=!n;$("lobcount").innerHTML=`<b id="lobn">${od(n)}</b> ଟି ଦୀପ ଜଳୁଛି`;
+  const key=JSON.stringify([names,m.name]);if(key===lampsNow)return;const old=lampsNow?JSON.parse(lampsNow)[0]:null;lampsNow=key;
+  $("lamps").innerHTML=names.map((x,i)=>`<button data-i="${i}" class="${x===m.name?"you":""}" style="--w:-${i*37%90/100}s">${LAMP}${esc(x)}</button>`).join("");
+  if(old&&names.some(x=>!old.includes(x))&&$("gate").hidden)gini(0,.06)}
+// each lamp is a veena string
+$("lamps").onclick=e=>{const b=e.target.closest("button");if(!b)return;veena(b.dataset.i%10,0,.5);b.classList.remove("ring");b.getBoundingClientRect();b.classList.add("ring")};
+$("lchips").onclick=e=>{const b=e.target.closest("button");if(b)$("lvill").value=b.textContent};
+$("lobform").onsubmit=e=>{e.preventDefault();const n=$("lname").value.trim(),v=$("lvill").value.trim();if(!n||!v)return;document.activeElement.blur();setMe(n,v);ghanta(0,.16);scrollTo(0,0)};
+$("lobedit").onclick=()=>{const m=me();setMe("",m.village);$("lname").value=m.name;$("lname").focus()};
+function newWheel(){answers.fill(null);carved.clear();reread.clear();last=[];store.set("draft",null);finish(false);paint();go(0)}
+$("lobclear").onclick=()=>{if(!clearT){$("lobclear").textContent=WIPE[1];clearT=setTimeout(()=>{clearT=0;lobby()},3500);return}clearTimeout(clearT);clearT=0;newWheel();lobby();knock()};
+for(const i of ["lname","lvill","wname","wvill"]){const e=$(i),w=document.createElement("span"),b=document.createElement("button");e.placeholder=" ";w.className="field";e.replaceWith(w);b.type="button";b.textContent="✕";b.setAttribute("aria-label","ଲିଭାନ୍ତୁ");b.onclick=()=>{e.value="";e.focus()};w.append(e,b)}
+$("startbtn").onclick=()=>{conch(0);begin()};
+$("lobboard").onclick=()=>show("board");$("lobpaper").onclick=()=>show("scan");
+
+/* ---------- keep the screen on, fill the screen ---------- */
+let awake=null, asking=false;
+const root=document.documentElement, canFull=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled), isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function switches(){$("awake").hidden=!navigator.wakeLock;$("awake").setAttribute("aria-checked",!!store.get("awake",true));$("full").hidden=!canFull;$("full").setAttribute("aria-checked",isFull())}
+// the phone lets go of the screen whenever the page is hidden, so ask again on return
+async function stayAwake(){if(!navigator.wakeLock)return;const want=()=>store.get("awake",true)&&!document.hidden&&$("gate").hidden;
+  if(!want()){if(awake){const w=awake;awake=null;w.release().catch(()=>{})}return}
+  if(awake||asking)return;asking=true;try{const w=awake=await navigator.wakeLock.request("screen");w.addEventListener("release",()=>{if(awake===w)awake=null});asking=false;if(!want())stayAwake()}catch{asking=false}}
+async function fill(on){try{if(on)await (root.requestFullscreen?root.requestFullscreen({navigationUI:"hide"}):root.webkitRequestFullscreen());else if(isFull())await (document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen())}catch{}switches()}
+$("awake").onclick=()=>{store.set("awake",!store.get("awake",true));switches();stayAwake()};
+$("full").onclick=()=>{const on=!isFull();store.set("full",on);fill(on)};
+for(const e of ["fullscreenchange","webkitfullscreenchange"])document.addEventListener(e,switches);
+document.addEventListener("visibilitychange",stayAwake);addEventListener("pointerup",()=>{if(!awake)stayAwake()});switches();
 
 /* ---------- views ---------- */
-function show(v){stopBand();for(const s of ["build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(history.state,"","#"+v);if(v==="build")hold()}
+function show(v){if(v==="build"&&!canPlay())v="lobby";stopBand();closeStory();document.body.classList.toggle("playing",v==="build"||v==="scan");for(const s of ["lobby","build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(history.state,"","#"+v);if(v==="build")carve();if(v==="lobby"){lobby();clock()}}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 const card=()=>sheets(1,1);
 $("pfrom").value=store.get("nextsheet",1); // never print the same number twice from this browser
 {const d=store.get("draft",null);if(Array.isArray(d)&&d.length===N)answers=d.map(a=>[0,1,2,3].includes(a)?a:null)}
 paint();go(0);place();card();document.fonts&&document.fonts.load('800 27px "Baloo Bhaina 2"',"୧").then(card,()=>{});
 if((history.state||{}).front||!location.hash&&!new URLSearchParams(location.search).has("s")){history.replaceState({front:1},"");welcome(true)}
-const h=location.hash.slice(1);show(["build","paper","scan","konark","board"].includes(h)?h:new URLSearchParams(location.search).has("s")?"scan":"build");
+const h=location.hash.slice(1);show(["lobby","build","paper","scan","konark","board"].includes(h)?h:new URLSearchParams(location.search).has("s")?"scan":"lobby");
 if(ONLINE){call("state").then(r=>{if(r.ok&&!view)apply(r.ok)});connect();flush();setInterval(()=>{if(store.get("outbox",[]).length)flush()},20000);addEventListener("online",()=>{wait=2000;connect();flush()});document.addEventListener("visibilitychange",()=>{if(!document.hidden){connect();flush()}})}
 </script>
 </body>

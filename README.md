@@ -5,7 +5,8 @@ Made for the ବଢ଼େଇକୁଳ ସୂତାରବଂଶ family gathering,
 
 **Play:** https://sibasankar17.github.io/chaka/
 
-- **Phone:** spin the wheel, tap an answer, roll it.
+- **Lobby:** write your name, light a lamp, wait together. Every phone starts at the same moment.
+- **Phone:** spin the wheel, tap an answer, roll it. Each question has a short story as a hint, to read or to hear.
 - **Paper:** print both sides, colour one circle per question, photograph the wheel.
 - **Konark:** every wheel is set into the Sun Temple.
 
@@ -20,3 +21,9 @@ Photos are read inside the browser and never leave the phone.
 - `config.js` holds the server's address. While it is empty the site runs as a demo: sample people, nothing saved.
 - `organiser.html` starts the countdown, opens and closes the quiz, reveals the winners and removes wrong entries. It needs the PIN.
 - The answers and the PIN are secrets in Cloudflare (`ANSWER_KEY`, `ADMIN_PIN`). They are never in this repository.
+
+## Voices
+
+The stories in `voice/` were made with [Indic Tiny TTS: Odia](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-odia)
+by sulabhkatiyar (CC BY 4.0), trained on the Rasa voices of AI4Bharat. The words are in `stories.js`.
+To use a family member's voice instead, replace `voice/f/01.mp3` to `24.mp3` (or `voice/m/`).
