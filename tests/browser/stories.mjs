@@ -52,8 +52,10 @@ await both([
 ]);
 await both([
 ["help", async () => {
-  const p = await playing("help"); const n = () => p.locator("#aidn").textContent(), a = await n(); await Z(2200); ok("the clock runs (HELP-1)", await n() !== a); await p.tap("#gear"); await Z(300); const b = await n(); await Z(1500); ok("not while the settings are open (HELP-1)", await n() === b); await p.tap("#prefsx");
-  ok("somebody who stops is told of the story (HELP-3)", await heard(p, "/n1$", 32000) && await p.locator("#leaf.call").count() === 1); await p.waitForSelector("#opts .guess", { timeout: 30000 }); ok("after 40 s the wheel guesses, and says so (HELP-1)", await heard(p, "/n6$")); await pic(p, "guess");
+  const p = await playing("help"); await p.evaluate(() => { Math.random = () => .3; });      // the guess falls on the second answer, the longest
+  const n = () => p.locator("#aidn").textContent(), a = await n(); await Z(2200); ok("the clock runs (HELP-1)", await n() !== a); await p.tap("#gear"); await Z(300); const b = await n(); await Z(1500); ok("not while the settings are open (HELP-1)", await n() === b); await p.tap("#prefsx");
+  ok("somebody who stops is told of the story (HELP-3)", await heard(p, "/n1$", 32000) && await p.locator("#leaf.call").count() === 1); await p.waitForSelector("#opts .guess", { timeout: 30000 }); ok("after 40 s the wheel guesses, and says so (HELP-1)", await heard(p, "/n6$")); await Z(300); await pic(p, "guess");
+  ok("the longest answer still fits beside the label", await p.evaluate(() => { const e = document.querySelector("#opts .guess"), f = e.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(e.lastChild); return e.dataset.a === "1" && [...r.getClientRects()].every(t => { const m = (t.top + t.bottom) / 2, h = parseFloat(getComputedStyle(e).fontSize) * .6; return m - h >= f.top && m + h <= f.bottom && t.right <= f.right; }); }));      // the letters: a line of this font is taller than they are
   const g = await p.evaluate(() => +document.querySelector("#opts .guess").dataset.a); await answer(p, g); await Z(200); ok("taking the guess is remembered (HELP-2)", await p.evaluate(() => localStorage["chaka-helped"] === "[0]"));
 }],
 ["auto", async () => {
