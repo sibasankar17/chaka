@@ -20,6 +20,7 @@ input{font:inherit;width:100%;border:2px solid #b98a5e;border-radius:12px;paddin
 #msg{background:#ffe08a;color:#24151a;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:700}
 .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:8px;border-bottom:1px solid #dcc79f;white-space:nowrap}
 td:nth-child(2){white-space:normal;min-width:110px}td button{min-height:38px;padding:4px 12px;font-size:15px}
+@media (max-width:640px){th:nth-child(3),td:nth-child(3),th:nth-child(5),td:nth-child(5),th:nth-child(7),td:nth-child(7){display:none}td{padding:8px 4px}.row button{flex:1 1 40%}}
 </style>
 </head>
 <body><main>
@@ -29,9 +30,10 @@ td:nth-child(2){white-space:normal;min-width:110px}td button{min-height:38px;pad
   <div class="row" style="margin-top:6px"><input id="pin" type="password" autocomplete="current-password" required style="flex:1;min-width:200px"><button>Enter</button></div></form>
 <div id="desk" hidden>
   <div class="card"><p class="now" id="now"></p><p id="facts" style="margin:0 0 14px"></p>
-    <div class="row"><button data-do="open">Open the quiz</button><button data-do="close" class="quiet">Close the quiz</button><button data-do="reveal">Reveal the winners</button><button data-do="list" class="quiet">Refresh</button></div></div>
+    <div class="row"><button data-do="open">Open the quiz</button><button data-do="close" class="quiet">Close the quiz</button><button id="spin">☀️ Spin the Sun wheel</button><button data-do="reveal">Reveal the winners</button><button data-do="list" class="quiet">Refresh</button></div></div>
+  <div class="card"><p class="now">On the day</p><ol style="margin:0;padding-left:22px"><li>Open the quiz. Everyone builds a wheel.</li><li>Close it. Ask everyone to keep the game open on their phone.</li><li>Spin the Sun wheel about 5 times. It turns on every phone together. Call it out too, for people with paper: “Who coloured 7-B? Hands up!”</li><li>Reveal the winners. If there is a tie at the top, close, spin once more, reveal again.</li></ol></div>
   <div class="card"><div class="row" style="justify-content:space-between"><p class="now">Entries</p><button class="quiet" id="csv">Download list</button></div>
-    <input id="find" placeholder="Find a name, village or number" aria-label="Find" style="margin:10px 0"><div class="wrap"><table><thead><tr><th>No.</th><th>Name</th><th>Village</th><th>Score</th><th>Rank</th><th>Empty</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
+    <input id="find" placeholder="Find a name, village or number" aria-label="Find" style="margin:10px 0"><div class="wrap"><table><thead><tr><th>No.</th><th>Name</th><th>Village</th><th>Points</th><th>Sun</th><th>Rank</th><th>Empty</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
   <div class="card"><p class="now">Start again</p><p style="margin:0 0 10px">Deletes every entry. Use it after practice, before the real quiz. Type DELETE ALL to confirm.</p>
     <div class="row"><input id="sure" aria-label="Type DELETE ALL" style="max-width:220px"><button class="danger" id="reset" disabled>Delete all entries</button></div></div>
 </div>
@@ -41,7 +43,7 @@ td:nth-child(2){white-space:normal;min-width:110px}td button{min-height:38px;pad
 "use strict";
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let pin="",data=null,arm=null;
-const SAY={wrong_pin:"That PIN is not right.",slow_down:"Too many tries. Wait 10 minutes.",no_pin:"ADMIN_PIN is missing in Cloudflare, or shorter than 8 characters.",no_key:"ANSWER_KEY is missing in Cloudflare, or is not 24 letters. Winners can't be shown yet.",not_found:"That entry is already gone."};
+const SAY={wrong_pin:"That PIN is not right.",slow_down:"Too many tries. Wait 10 minutes.",no_pin:"ADMIN_PIN is missing in Cloudflare, or shorter than 8 characters.",not_closed:"Close the quiz first, then spin.",already_spun:"That spin already happened. Tap Refresh.",enough:"That was the last spin.",empty:"There is nothing to spin for yet.",spun:"The Sun wheel has already been spun, so nobody new can join. To practise again, delete all entries.",not_found:"That entry is already gone."};
 const STATE={waiting:"Not open yet",open:"Open: people can join",closed:"Closed: nobody can join",revealed:"Winners are showing"};
 const say=t=>{$("msg").textContent=t;$("msg").hidden=!t};
 async function ask(body){say("");
@@ -49,19 +51,20 @@ async function ask(body){say("");
     if(!r.ok){say(SAY[d.error]||"Something went wrong ("+d.error+").");return false}data=d;draw();return true}
   catch{say("No connection to the quiz server.");return false}}
 function draw(){$("login").hidden=true;$("desk").hidden=false;$("now").textContent=STATE[data.state];
-  $("facts").textContent=`${data.count} wheels · ${data.screens} phones and screens connected`+(data.key?"":" · Answer key missing");rows()}
+  $("facts").textContent=`${data.count} wheels · ${data.screens} phones connected · ${data.spins.length} Sun spins`+(data.key?"":" · No answer key: right answers get no points");rows()}
 function rows(){const f=$("find").value.trim().toLowerCase();
-  $("rows").innerHTML=data.entries.filter(e=>!f||[e.id,e.name,e.village].join(" ").toLowerCase().includes(f)).map(e=>`<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(e.village)}</td><td>${esc(e.score??"–")}</td><td>${esc(e.rank??"–")}</td><td>${[...e.answers].filter(a=>a==="-").length||""}</td><td><button class="danger" data-id="${esc(e.id)}">Remove</button></td></tr>`).join("")||`<tr><td colspan="7">No entries.</td></tr>`}
+  $("rows").innerHTML=data.entries.filter(e=>!f||[e.id,e.name,e.village].join(" ").toLowerCase().includes(f)).map(e=>`<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(e.village)}</td><td>${esc(e.score)}</td><td>${e.sun||""}</td><td>${esc(e.rank??"–")}</td><td>${[...e.answers].filter(a=>a==="-").length||""}</td><td><button class="danger" data-id="${esc(e.id)}">Remove</button></td></tr>`).join("")||`<tr><td colspan="8">No entries.</td></tr>`}
 $("login").onsubmit=async e=>{e.preventDefault();pin=$("pin").value.trim();if(!API)return say("The quiz server is not connected yet.");if(await ask({do:"list"}))$("pin").value=""};
 document.querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>twice(b,b.dataset.do==="list"||b.dataset.do==="open"&&data.state==="waiting",()=>ask({do:b.dataset.do})));
 // Second tap confirms anything that people will notice.
 function twice(b,now,go){if(now)return go();if(arm&&arm.b===b){clearTimeout(arm.t);b.textContent=arm.x;arm=null;return go()}
   if(arm){clearTimeout(arm.t);arm.b.textContent=arm.x}const x=b.textContent;b.textContent="Tap again to confirm";arm={b,x,t:setTimeout(()=>{b.textContent=x;arm=null},4000)}}
 $("rows").onclick=e=>{const b=e.target.closest("[data-id]");if(b)twice(b,false,()=>ask({do:"remove",id:b.dataset.id}))};
+$("spin").onclick=async()=>{const b=$("spin");b.disabled=true;const ok=await ask({do:"spin",n:data.spins.length});if(ok){const s=data.spins.at(-1);say(`Spinning… it will land on ${s.q+1}-${s.a} (${s.hits} wheels)`)}setTimeout(()=>b.disabled=false,ok?8000:800)};
 $("find").oninput=rows;$("sure").oninput=()=>$("reset").disabled=$("sure").value!=="DELETE ALL";
 $("reset").onclick=async()=>{if(await ask({do:"reset",confirm:$("sure").value})){$("sure").value="";$("reset").disabled=true;say("All entries deleted. The quiz is not open.")}};
 $("csv").onclick=()=>{const c=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
-  const t="\ufeff"+[["No","Name","Village","From","Score","Rank","Answers","Time"],...data.entries.map(e=>[e.id,e.name,e.village,e.src,e.score,e.rank,e.answers,new Date(e.at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})])].map(r=>r.map(c).join(",")).join("\r\n");
+  const t="\ufeff"+[["No","Name","Village","From","Points","Built","Right","Sun","Rank","Answers","Time"],...data.entries.map(e=>[e.id,e.name,e.village,e.src,e.score,e.built,e.right,e.sun,e.rank,e.answers,new Date(e.at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})])].map(r=>r.map(c).join(",")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="chaka-entries.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 </script>
 </body></html>

@@ -13,6 +13,8 @@ Photos are read inside the browser and never leave the phone.
 
 ## How it fits together
 
+- Points: 1 for each spoke built, 1 for each right answer, 10 each time the Sun wheel stops on your circle.
+  Also: twin wheels (the two most alike, from different villages) and the village cup (best average).
 - The website is plain HTML and JavaScript. GitHub Pages serves the `main` branch as it is.
 - `server/` is a small Cloudflare Worker that saves wheels, marks them and updates every screen.
 - `config.js` holds the server's address. While it is empty the site runs as a demo: sample people, nothing saved.

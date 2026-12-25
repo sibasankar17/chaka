@@ -2,7 +2,7 @@
 // One Durable Object holds the whole event, so two entries can never race each other.
 import { DurableObject } from "cloudflare:workers";
 
-const QUESTIONS = 24, MAX_ENTRIES = 3000, MAX_SCREENS = 600, TOP = 8;
+const QUESTIONS = 24, MAX_ENTRIES = 3000, MAX_SCREENS = 600, TOP = 8, SUN = 10, MAX_SPINS = 12;
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
 });
@@ -102,14 +102,55 @@ export class Game extends DurableObject {
   }
 
   key() { const k = String(this.env.ANSWER_KEY || "").replace(/[^A-Da-d]/g, "").toUpperCase(); return k.length === QUESTIONS ? k : null; }
-  // Marked when needed, never stored: correcting the key corrects every score.
+  spins() { return JSON.parse(this.get("spins", "[]")); }
+  // Points: 1 for each spoke built, 1 for each right answer, 10 each time the Sun wheel lands on your circle.
+  // Worked out when needed, never stored: correcting the key corrects every score.
   ranked() {
-    const key = this.key(); if (!key) return null;
-    const all = this.sql.exec("SELECT id, name, village, src, answers, at FROM entries").toArray()
-      .map(e => ({ ...e, score: [...e.answers].reduce((s, a, i) => s + (a === key[i] ? 1 : 0), 0) }))
-      .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
+    const key = this.key(), spins = this.spins();
+    const all = this.sql.exec("SELECT id, name, village, src, answers, at FROM entries").toArray().map(e => {
+      let built = 0, right = 0;
+      for (let i = 0; i < QUESTIONS; i++) { if (e.answers[i] !== "-") built++; if (key && e.answers[i] === key[i]) right++; }
+      const sun = SUN * spins.filter(s => e.answers[s.q] === s.a).length;
+      return { ...e, built, right, sun, score: built + right + sun };
+    }).sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
     let rank = 0; all.forEach((e, i) => { if (!i || e.score < all[i - 1].score) rank = i + 1; e.rank = rank; });
     return all;
+  }
+
+  // The Sun wheel picks a spoke not used before, then a letter that at least one person coloured there.
+  spin(n) {
+    const spins = this.spins(), rnd = m => { const lim = 4294967296 - 4294967296 % m; let x; do x = crypto.getRandomValues(new Uint32Array(1))[0]; while (x >= lim); return x % m; };
+    if (this.get("state", "waiting") !== "closed") throw new Refuse("not_closed", 409);
+    if (n !== spins.length) throw new Refuse("already_spun", 409);   // a double tap never costs a spin
+    if (spins.length >= MAX_SPINS) throw new Refuse("enough", 409);
+    const all = this.sql.exec("SELECT name, answers FROM entries").toArray(), left = [];
+    for (let q = 0; q < QUESTIONS; q++) if (!spins.some(s => s.q === q) && all.some(e => e.answers[q] !== "-")) left.push(q);
+    if (!left.length) throw new Refuse("empty", 409);
+    const q = left[rnd(left.length)], letters = [..."ABCD"].filter(a => all.some(e => e.answers[q] === a)), a = letters[rnd(letters.length)];
+    const names = all.filter(e => e.answers[q] === a).map(e => e.name);
+    for (let i = names.length - 1; i > 0; i--) { const j = rnd(i + 1); [names[i], names[j]] = [names[j], names[i]]; }
+    this.set("spins", JSON.stringify([...spins, { q, a, hits: names.length, names: names.slice(0, 12) }]));
+  }
+
+  // Twin wheels: the two most alike wheels from different villages. Village cup: best average, three wheels or more.
+  awards() {
+    const all = this.ranked().sort((a, b) => a.at - b.at).map(e => {
+      const m = [0, 0, 0]; for (let q = 0; q < QUESTIONS; q++) { const a = "ABCD".indexOf(e.answers[q]); if (a >= 0) m[q >> 3] |= 1 << ((q & 7) * 4 + a); }
+      return { e, m, v: same(e.village) };
+    });
+    const ones = x => { x -= x >>> 1 & 0x55555555; x = (x & 0x33333333) + (x >>> 2 & 0x33333333); return Math.imul(x + (x >>> 4) & 0x0f0f0f0f, 0x01010101) >>> 24; };
+    let best = 0, pair = null; const groups = new Map();
+    for (let i = 0; i < all.length; i++) {
+      const x = all[i], g = groups.get(x.v) || { village: x.e.village, n: 0, sum: 0 };
+      g.n++; g.sum += x.e.score; groups.set(x.v, g);
+      for (let j = 0; j < i; j++) { const y = all[j]; if (x.v === y.v) continue;
+        const s = ones(x.m[0] & y.m[0]) + ones(x.m[1] & y.m[1]) + ones(x.m[2] & y.m[2]); if (s > best) { best = s; pair = [y.e, x.e]; } }
+    }
+    const cup = [...groups.values()].filter(g => g.n >= 3).sort((a, b) => b.sum / b.n - a.sum / a.n || b.n - a.n)[0];
+    this.set("awards", JSON.stringify({
+      twins: pair && { same: best, who: pair.map(({ name, village }) => ({ name, village })) },
+      cup: cup ? { village: cup.village, n: cup.n, avg: Math.round(cup.sum / cup.n) } : null,
+    }));
   }
 
   // What anybody may see. Scores appear only once the organiser reveals them.
@@ -119,7 +160,11 @@ export class Game extends DurableObject {
       villages: this.sql.exec("SELECT village v, COUNT(*) n FROM entries GROUP BY village ORDER BY n DESC, v LIMIT 7").toArray(),
       recent: this.sql.exec("SELECT name, src FROM entries ORDER BY at DESC, rowid DESC LIMIT 6").toArray(),
     };
-    if (state === "revealed") v.top = (this.ranked() || []).slice(0, TOP).map(({ id, name, village, src, score, rank }) => ({ id, name, village, src, score, rank }));
+    v.spins = this.spins().map((s, i, l) => i === l.length - 1 ? s : { q: s.q, a: s.a, hits: s.hits });
+    if (state === "revealed") {
+      v.top = this.ranked().slice(0, TOP).map(({ id, name, village, src, score, rank, built, right, sun }) => ({ id, name, village, src, score, rank, built, right, sun }));
+      v.awards = JSON.parse(this.get("awards", "{}"));
+    }
     return v;
   }
 
@@ -129,7 +174,7 @@ export class Game extends DurableObject {
     for (const m of b.list) {
       if (!m || typeof m.id !== "string" || typeof m.token !== "string") continue;
       const e = this.sql.exec("SELECT id, name FROM entries WHERE id=? AND token=?", m.id, m.token).toArray()[0];
-      if (e) { const r = by.get(e.id); out.push(r ? { ...e, score: r.score, rank: r.rank } : e); }
+      if (e) { const r = by.get(e.id); out.push(r ? { ...e, score: r.score, rank: r.rank, built: r.built, right: r.right, sun: r.sun } : e); }
     }
     return { mine: out, of: this.sql.exec("SELECT COUNT(*) n FROM entries").one().n };
   }
@@ -144,17 +189,21 @@ export class Game extends DurableObject {
 
     const states = { open: "open", close: "closed", reveal: "revealed" };
     if (states[b.do]) {
-      if (b.do === "reveal" && !this.key()) throw new Refuse("no_key", 409);
+      if (b.do === "open" && this.spins().length) throw new Refuse("spun", 409); // nobody joins after seeing a spin
+      if (b.do === "reveal") this.awards();
       this.set("state", states[b.do]); this.tell(this.view());
+    } else if (b.do === "spin") {
+      this.spin(b.n); this.tell(this.view());
     } else if (b.do === "remove") {
       if (!this.sql.exec("DELETE FROM entries WHERE id=? RETURNING id", String(b.id)).toArray().length) throw new Refuse("not_found", 404);
+      if (this.get("state") === "revealed") this.awards();
       this.tell(this.view());
     } else if (b.do === "reset") {
       if (b.confirm !== "DELETE ALL") throw new Refuse("confirm");
       this.ctx.storage.transactionSync(() => { this.sql.exec("DELETE FROM entries"); this.sql.exec("DELETE FROM meta"); });
       this.tell(this.view());
     } else if (b.do !== "list") throw new Refuse("bad");
-    const all = this.ranked() || this.sql.exec("SELECT id, name, village, src, answers, at FROM entries ORDER BY at").toArray();
+    const all = this.ranked();
     return json({ ...this.view(), key: !!this.key(), screens: this.ctx.getWebSockets().length, entries: all });
   }
 

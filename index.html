@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2742%27 fill=%27%234a2a2c%27 stroke=%27%23e8c79c%27 stroke-width=%2712%27/%3E%3Cpath d=%27M50 12v76M12 50h76M23 23l54 54M77 23L23 77%27 stroke=%27%23e8c79c%27 stroke-width=%277%27/%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2713%27 fill=%27%23ffb000%27/%3E%3C/svg%3E">
-<title>ଚକ ଗଢ଼ନ୍ତୁ · Build the Wheel</title>
+<title>ଚକ ଗଢ଼ନ୍ତୁ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaina+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -19,7 +19,6 @@ html,body{margin:0;height:100%}
 body{background:linear-gradient(#1f2852,#3b3468 48%,#743f68 80%,#a64f58) fixed;color:var(--ivory);font:500 18px/1.4 "Baloo Bhaina 2","Noto Sans Oriya","Nirmala UI",system-ui,sans-serif;overflow-x:hidden;padding-bottom:84px}
 button,label.btn{font:inherit;cursor:pointer;border:0}
 button:focus-visible,label.btn:focus-within,a:focus-visible{outline:4px solid #fff;outline-offset:3px}
-.en{opacity:.82;font-size:.78em;font-weight:500}
 [hidden]{display:none!important}
 
 /* carved stone frieze */
@@ -51,7 +50,6 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .panel .ghost,#who .ghost{color:var(--deep)}
 .ghost:hover{background:#0001}
 .big{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;background:var(--A);color:var(--ink);font-weight:800;font-size:24px;padding:12px 30px 10px;border-radius:22px;box-shadow:0 6px 0 #a85f00;transition:transform .1s,box-shadow .1s}
-.big .en{margin-top:6px}
 .big:active{transform:translateY(5px);box-shadow:0 1px 0 #a85f00}
 .big.alt{background:var(--ivory);box-shadow:0 6px 0 var(--stone2)}
 .center{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:16px 0}
@@ -122,7 +120,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #mine{text-align:center;font-weight:700;margin:14px 0}
 #mine>span{display:inline-block;background:var(--ivory);color:var(--ink);border-radius:16px;padding:8px 16px;margin:4px;font-size:20px}
 .nums label{font-weight:700;text-align:center}.nums input{display:block;width:150px;margin:4px auto 0;font:inherit;font-size:22px;font-weight:700;text-align:center;border:3px solid var(--stone2);border-radius:14px;padding:6px;background:#fff;color:var(--ink)}
-.online #autofill,.online #sample,.online #tryscan,.online #add,.online #reveal,.online .demo{display:none!important}
+.online #tosun,.online #autofill,.online #sample,.online #tryscan,.online #add,.online #reveal,.online .demo{display:none!important}
 /* leaderboard */
 .villages{list-style:none;margin:14px auto;padding:0;max-width:820px}
 .villages li{display:grid;grid-template-columns:minmax(90px,150px) 1fr;align-items:center;gap:12px;font-weight:700;font-size:20px;margin:8px 0}
@@ -146,6 +144,22 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .lane.r2 .rk{background:#e8e8ee;color:var(--ink)}.lane.r3 .rk{background:#d08a4a;color:var(--ink)}.lane.r1 .rk{background:var(--ink);color:var(--A)}
 .lane.stopped .track{opacity:.75}
 @media (min-width:700px){.lane>div:nth-child(2){display:grid;grid-template-columns:240px 1fr;align-items:center}.lane .nm{font-size:20px}}
+/* Sun wheel */
+#sunny{overflow-x:clip;margin:0 -16px;padding:0 16px}
+.how{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
+.how span{background:var(--ivory);color:var(--ink);border-radius:16px;padding:8px 16px;font-weight:700;font-size:19px;text-align:center}.how .hot{background:var(--A)}.how small{display:block;font-weight:500;font-size:14px}
+.sunbox{position:relative;width:min(92vw,52vh,560px);margin:20px auto 6px}
+.sunbox:before{content:"";position:absolute;inset:-9%;border-radius:50%;background:radial-gradient(#ffc24d 55%,#ffc24d00 71%)}
+.sunbox svg{display:block;width:100%;position:relative}#sunwheel{position:relative;will-change:transform}
+.sunbox i{position:absolute;z-index:2;left:50%;top:-20px;margin-left:-19px;border:19px solid transparent;border-top:34px solid #d6246e;border-bottom:0;filter:drop-shadow(0 2px 2px #0008)}
+#sunsay{text-align:center;font-weight:700;font-size:clamp(19px,2.6vw,26px);line-height:1.5;min-height:3em}
+#sunsay b{display:inline-block;font-size:clamp(44px,8vw,76px);line-height:1.2;color:var(--A)}
+#sunsay .got,#sunsay .miss{width:max-content;max-width:100%;margin:8px auto;border-radius:18px;padding:8px 22px;background:var(--deep)}#sunsay .got{background:var(--A);color:var(--ink)}#sunsay small{display:block;font-size:15px;font-weight:600}
+.online .demo-only{display:none}
+.pts{display:flex;flex-wrap:wrap;gap:2px 14px;font-weight:700;font-size:17px;line-height:36px;white-space:nowrap}.lane .track:has(.pts){background:none;height:auto;opacity:1;margin:0}
+#awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;max-width:900px;margin:14px auto}
+#awards div{background:var(--ivory);color:var(--ink);border-radius:20px;padding:14px 18px;text-align:center;font-weight:700;font-size:21px;line-height:1.5}
+#awards h2{margin:0;font-size:24px}#awards small{display:block;font-weight:500;font-size:16px}
 /* Konark scene */
 #scene{display:block;width:100%;border-radius:22px;background:#27305f}#sun,#men{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}.mallet{transform-origin:5px -56px;transform-box:view-box}.hit .mallet{animation:hit .2s ease-in 4}@keyframes hit{50%{transform:rotate(38deg)}}
 #konark h1{font-size:clamp(20px,3.3vw,31px);margin:2px 0 10px}
@@ -154,7 +168,6 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
 nav button{flex:1;max-width:150px;min-width:0;background:transparent;color:var(--ivory);border-radius:16px;padding:6px 2px;font-weight:700;font-size:clamp(14px,3.9vw,18px);line-height:1.15}
 nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
-nav .en{display:block;font-size:13px;margin-top:5px}
 
 @media (max-height:760px){.q{min-height:0}}
 @media (prefers-reduced-motion:reduce){*,.spin{animation:none!important;transition:none!important}}
@@ -169,7 +182,7 @@ nav .en{display:block;font-size:13px;margin-top:5px}
 </head>
 <body>
 <svg class="frieze" id="edge" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
-<header><b>ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</b><button id="mute" aria-label="Sound on or off">🔔</button></header>
+<header><b>ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</b><button id="mute" aria-label="ଶବ୍ଦ">🔔</button></header>
 
 <div id="notice" role="status" hidden></div>
 <main>
@@ -180,96 +193,105 @@ nav .en{display:block;font-size:13px;margin-top:5px}
       <div class="opts" id="opts"></div>
       <div class="row">
         <button class="ghost" id="prev">← ପଛକୁ</button>
-        <button class="ghost" id="autofill">Demo: fill all</button>
+        <button class="ghost" id="autofill">ସବୁ ଭରନ୍ତୁ</button>
         <button class="ghost" id="next">ଆଗକୁ →</button>
       </div>
     </div>
     <div id="ready" hidden>
-      <h1>ଆପଣଙ୍କ ଚକ ପ୍ରସ୍ତୁତ! <span class="en">Your wheel is ready</span></h1>
+      <h1>ଆପଣଙ୍କ ଚକ ପ୍ରସ୍ତୁତ!</h1>
       <div class="center">
-        <button class="big" id="rollbtn">ଚକ ଗଡ଼ାନ୍ତୁ<span class="en">Roll it</span></button>
-        <button class="big alt" id="again">ବଦଳାନ୍ତୁ<span class="en">Change answers</span></button>
+        <button class="big" id="rollbtn">ଚକ ଗଡ଼ାନ୍ତୁ</button>
+        <button class="big alt" id="again">ବଦଳାନ୍ତୁ</button>
       </div>
     </div>
   </section>
 
   <section class="view" id="paper" hidden>
-    <h1>କାଗଜରୁ ଖେଳକୁ <span class="en">From paper into the game</span></h1>
+    <h1>କାଗଜରୁ ଖେଳକୁ</h1>
     <ol class="route">
-      <li><span>📖</span>ପଢ଼ନ୍ତୁ<br><span class="en" style="all:unset;opacity:.85;font-size:.8em">Read the front</span></li>
-      <li><span>🖍️</span>ରଙ୍ଗ କରନ୍ତୁ<br><span class="en" style="all:unset;opacity:.85;font-size:.8em">Colour the back</span></li>
-      <li><span>📷</span>ଫଟୋ<br><span class="en" style="all:unset;opacity:.85;font-size:.8em">Snap the wheel</span></li>
-      <li><span>🏁</span>ଖେଳ!<br><span class="en" style="all:unset;opacity:.85;font-size:.8em">You're in</span></li>
+      <li><span>📖</span>ପଢ଼ନ୍ତୁ</li>
+      <li><span>🖍️</span>ରଙ୍ଗ କରନ୍ତୁ</li>
+      <li><span>📷</span>ଫଟୋ</li>
+      <li><span>🏁</span>ଖେଳ!</li>
     </ol>
-    <p class="help">ଫୋନ୍ ନାହିଁ? ସ୍ୱେଚ୍ଛାସେବୀଙ୍କୁ କାଗଜ ଦିଅନ୍ତୁ। <span class="en">No phone? Hand it to a volunteer, who takes the photo.</span></p>
+    <p class="help">ଫୋନ୍ ନାହିଁ? ସ୍ୱେଚ୍ଛାସେବୀଙ୍କୁ କାଗଜ ଦିଅନ୍ତୁ।</p>
     <div class="center">
-      <button class="big" id="tryscan">📷 ଦେଖନ୍ତୁ<span class="en">Watch a paper go in</span></button>
-      <button class="big alt" id="print">ପ୍ରିଣ୍ଟ<span class="en">Print both sides</span></button>
+      <button class="big" id="tryscan">📷 ଦେଖନ୍ତୁ</button>
+      <button class="big alt" id="print">ପ୍ରିଣ୍ଟ</button>
     </div>
-    <div class="center nums"><label>ପ୍ରଥମ ନମ୍ବର <span class="en">First sheet no.</span><input type="number" id="pfrom" min="1" max="4095" value="1"></label><label>କେତେ? <span class="en">How many (up to 50)</span><input type="number" id="pmany" min="1" max="50" value="1"></label></div>
+    <div class="center nums"><label>ପ୍ରଥମ ନମ୍ବର<input type="number" id="pfrom" min="1" max="4095" value="1"></label><label>କେତେ?<input type="number" id="pmany" min="1" max="50" value="1"></label></div>
     <div class="sheets" id="sheets"></div>
   </section>
 
   <section class="view" id="scan" hidden>
-    <h1 id="scantitle">ଆପଣଙ୍କ ଚକ ଦେଖାନ୍ତୁ! <span class="en">Show me your wheel</span></h1>
+    <h1 id="scantitle">ଆପଣଙ୍କ ଚକ ଦେଖାନ୍ତୁ!</h1>
     <div class="photo" id="photo">
       <div class="empty" id="empty"><div><svg viewBox="-500 -500 1000 1000" id="ghostwheel"></svg></div></div>
       <canvas id="shot" hidden></canvas><canvas id="over" class="over" hidden></canvas>
     </div>
     <div class="ask" id="ask" hidden></div>
     <div class="center" id="scanbtns">
-      <label class="btn big">📷 ଫଟୋ<span class="en">Photo of my wheel</span><input type="file" id="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
-      <button class="big alt" id="sample">ନମୁନା<span class="en">Try a sample photo</span></button>
+      <label class="btn big">📷 ଫଟୋ<input type="file" id="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+      <button class="big alt" id="sample">ନମୁନା</button>
     </div>
   </section>
 
   <section class="view" id="konark" hidden>
     <div class="count" id="count">0</div>
-    <h1>ଆମ ପୂର୍ବଜ କୋଣାର୍କ ଗଢ଼ିଥିଲେ। ଆଜି ଆମେ ପୁଣି ଗଢ଼ିବା।<br><span class="en">Our ancestors built Konark. Today we build it again.</span></h1>
-    <svg id="scene" viewBox="0 0 1200 560" role="img" aria-label="The Konark Sun Temple being built from everyone’s wheels"></svg>
-    <div class="center"><button class="big" id="add">+ ଚକ<span class="en">Add a wheel</span></button></div>
+    <h1>ଆମ ପୂର୍ବଜ କୋଣାର୍କ ଗଢ଼ିଥିଲେ। ଆଜି ଆମେ ପୁଣି ଗଢ଼ିବା।</h1>
+    <svg id="scene" viewBox="0 0 1200 560" role="img" aria-label="କୋଣାର୍କ ସୂର୍ଯ୍ୟ ମନ୍ଦିର"></svg>
+    <div class="center"><button class="big" id="add">+ ଚକ</button></div>
   </section>
 
   <section class="view" id="board" hidden>
     <div id="live">
-      <h1>କେଉଁ ଗ୍ରାମ ଆଗରେ? <span class="en">Which village is ahead?</span></h1>
+      <h1>କେଉଁ ଗ୍ରାମ ଆଗରେ?</h1>
       <ul class="villages" id="villages"></ul>
       <div class="fresh" id="fresh"></div>
-      <div class="center"><button class="big" id="reveal">🥁 ଫଳ ଘୋଷଣା<span class="en">Reveal the winners</span></button></div>
+      <div class="how" aria-label="ପଏଣ୍ଟ"><span>🔨 ଗଢ଼ନ୍ତୁ <b>+୧</b></span><span>💡 ଠିକ୍ ଉତ୍ତର <b>+୧</b></span><span class="hot">☀️ ସୂର୍ଯ୍ୟ ଚକ <b>+୧୦</b></span></div>
+      <div class="center"><button class="big" id="tosun">☀️ ସୂର୍ଯ୍ୟ ଚକ</button></div>
+    </div>
+    <div id="sunny" hidden>
+      <h1>ସୂର୍ଯ୍ୟ ଚକ</h1>
+      <div class="sunbox"><i></i><div id="sunwheel"></div></div>
+      <div id="sunsay" role="status"></div>
+      <div class="fresh" id="sunnames"></div>
+      <div class="center demo-only"><button class="big" id="sunspin">☀️ ଘୂରାନ୍ତୁ</button><button class="big alt" id="reveal">🔔 ଫଳ ଘୋଷଣା</button></div>
     </div>
     <div id="race" hidden>
       <h1 id="racetitle"></h1>
-      <span class="demo">ନମୁନା ସ୍କୋର · demo scores</span>
+      <span class="demo">ନମୁନା ସ୍କୋର</span>
       <div id="lanes"></div>
+      <div id="awards"></div>
       <div id="mine" hidden></div>
-      <div class="center"><button class="big alt" id="back" hidden>ପୁଣି<span class="en">Back to villages</span></button></div>
+      <div class="center"><button class="big alt" id="back" hidden>ପୁଣି</button></div>
     </div>
   </section>
 </main>
 
 <div id="who" hidden><form id="whoform" autocomplete="off">
-  <h1>ଏହି ଚକ କାହାର? <span class="en">Whose wheel?</span></h1>
-  <label>ନାମ <span class="en">Name</span><input id="wname" maxlength="40" required></label>
-  <label>ଗ୍ରାମ <span class="en">Village</span><input id="wvill" maxlength="40" required></label>
+  <h1>ଏହି ଚକ କାହାର?</h1>
+  <label>ନାମ<input id="wname" maxlength="40" required></label>
+  <label>ଗ୍ରାମ<input id="wvill" maxlength="40" required></label>
   <div class="chips" id="wchips"></div>
-  <p class="en" style="margin:-8px 0 12px">ଏହି ନାମ ବଡ଼ ସ୍କ୍ରିନରେ ଦେଖାଯିବ। This name will show on the big screen.</p>
+  <p style="margin:-8px 0 12px;font-size:16px">ଏହି ନାମ ସମସ୍ତେ ଦେଖିବେ।</p>
   <p id="werr" role="alert" hidden></p>
-  <div class="center" style="margin:0"><button class="big" id="wgo">ଚକ ଗଡ଼ାନ୍ତୁ<span class="en">Roll it</span></button><button type="button" class="ghost" id="wcancel">← ପଛକୁ</button></div>
+  <div class="center" style="margin:0"><button class="big" id="wgo">ଚକ ଗଡ଼ାନ୍ତୁ</button><button type="button" class="ghost" id="wcancel">← ପଛକୁ</button></div>
 </form></div>
 <div id="roll" hidden>
   <div id="rollwheel"></div>
-  <h1 style="margin:0">ଆପଣଙ୍କ ଚକ କୋଣାର୍କରେ ଲାଗିଲା!<br><span class="en">Your wheel is now part of Konark</span></h1>
-  <p id="late" hidden>ଇଣ୍ଟରନେଟ୍ ନାହିଁ। ଏହି ଫୋନରେ ରଖାଗଲା। <span class="en">No internet: saved on this phone, and sent when it is back.</span></p>
-  <div class="center" style="margin:4px"><button class="big" id="torath">କୋଣାର୍କ ଦେଖନ୍ତୁ<span class="en">See Konark</span></button><button class="big alt" id="nextpaper" hidden>📄 ପର କାଗଜ<span class="en">Next paper</span></button></div>
+  <h1 style="margin:0">ଆପଣଙ୍କ ଚକ କୋଣାର୍କରେ ଲାଗିଲା!</h1>
+  <p id="late" hidden>ଇଣ୍ଟରନେଟ୍ ନାହିଁ। ଏହି ଫୋନରେ ରଖାଗଲା।</p>
+  <div class="center" style="margin:4px"><button class="big" id="torath">କୋଣାର୍କ ଦେଖନ୍ତୁ</button><button class="big alt" id="nextpaper" hidden>📄 ପର କାଗଜ</button></div>
 </div>
 <canvas id="petals" hidden></canvas>
 
 <nav>
-  <button data-v="build">ଗଢ଼ନ୍ତୁ<span class="en">Phone</span></button>
-  <button data-v="paper">କାଗଜ<span class="en">Paper</span></button>
-  <button data-v="scan">ଫଟୋ<span class="en">Scan</span></button>
-  <button data-v="konark">କୋଣାର୍କ<span class="en">Big screen</span></button>
-  <button data-v="board">ବିଜେତା<span class="en">Winners</span></button>
+  <button data-v="build">ଗଢ଼ନ୍ତୁ</button>
+  <button data-v="paper">କାଗଜ</button>
+  <button data-v="scan">ଫଟୋ</button>
+  <button data-v="konark">କୋଣାର୍କ</button>
+  <button data-v="board">ବିଜେତା</button>
 </nav>
 
 <script src="config.js"></script>
@@ -335,10 +357,10 @@ function wheelInner(ans,{plain=false,now=-1}={}){
 const svg=(inner,extra="")=>`<svg viewBox="-500 -500 1000 1000" ${extra}>${inner}</svg>`;
 
 function paint(){
-  $("wheelbox").innerHTML=svg(`<g class="spin" id="spin" style="transform:rotate(${rot}deg)">${wheelInner(answers,{now:cur})}</g><text id="hub" text-anchor="middle" y="17" font-size="50" font-weight="800" fill="#ffb000"></text>`,`role="group" aria-label="Your answer wheel"`);
+  $("wheelbox").innerHTML=svg(`<g class="spin" id="spin" style="transform:rotate(${rot}deg)">${wheelInner(answers,{now:cur})}</g><text id="hub" text-anchor="middle" y="17" font-size="50" font-weight="800" fill="#ffb000"></text>`,`role="group" aria-label="ଆପଣଙ୍କ ଚକ"`);
   $("hub").textContent=od(answers.filter(x=>x!=null).length)+"/୨୪";
   $("spin").onclick=e=>{const g=e.target.closest(".spoke");if(!g||lock)return;const q=+g.dataset.q,a=e.target.dataset.a;
-    if(a==null){finish(false);go(q);tok(420)}else choose(q,+a)};
+    if(a==null){finish(false);go(q);knock()}else choose(q,+a)};
 }
 function go(q){
   cur=(q+N)%N;paint();$("spin").getBoundingClientRect();
@@ -354,16 +376,16 @@ let lock=false;
 // Answering the question on show moves on to the next one. Tapping a letter on another spoke
 // brings that question up with the choice made, so nobody answers something they haven't read.
 function choose(q,a){
-  const here=q===cur&&!$("qpanel").hidden;answers[q]=a;store.set("draft",answers);tok(300+q*22);finish(false);go(q);if(!here)return;lock=true;
+  const here=q===cur&&!$("qpanel").hidden;answers[q]=a;store.set("draft",answers);knock(0,.3);veena(TUNE[q]);finish(false);go(q);if(!here)return;lock=true;
   setTimeout(()=>{lock=false;const n=answers.findIndex((v,i)=>v==null&&i>cur),m=n<0?answers.indexOf(null):n;
-    if(m<0){finish(true);bell()}else go(m)},calm?150:480)}
+    if(m<0){finish(true);wheelDone()}else go(m)},calm?150:480)}
 $("opts").onclick=e=>{const b=e.target.closest(".opt");if(b&&!lock)choose(cur,+b.dataset.a)};
 
 /* ---------- turn the wheel by hand ---------- */
 {const box=$("wheelbox");let down=null,raf=0,near=0;
  const angle=e=>{const b=box.firstChild.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)*180/Math.PI};
  const turn=d=>{rot+=d;const s=$("spin");s.style.transition="none";s.style.transform=`rotate(${rot}deg)`;
-   const n=((Math.round(-rot/STEP)%N)+N)%N;if(n!==near){near=n;tok(300+n*22);if(!$("qpanel").hidden){cur=n;question()}}};
+   const n=((Math.round(-rot/STEP)%N)+N)%N;if(n!==near){near=n;knock(0,.35);if(!$("qpanel").hidden){cur=n;question()}}};
  const settle=()=>{raf=0;if($("qpanel").hidden)$("spin").style.transition="";else go(near)};
  box.addEventListener("pointerdown",e=>{if(lock||e.button||down)return;const coasting=raf;cancelAnimationFrame(raf);raf=0;near=((Math.round(-rot/STEP)%N)+N)%N;
    down={id:e.pointerId,x:e.clientX,y:e.clientY,a:angle(e),t:e.timeStamp,v:0,drag:false,coasting}});
@@ -380,24 +402,59 @@ $("opts").onclick=e=>{const b=e.target.closest(".opt");if(b&&!lock)choose(cur,+b
 $("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
 $("again").onclick=()=>{finish(false);go(0)};
 $("autofill").onclick=()=>{let i=0;const t=setInterval(()=>{while(i<N&&answers[i]!=null)i++;
-  if(i>=N){clearInterval(t);finish(true);bell();return}answers[i]=Math.random()*4|0;paint();go(i);tok(300+i*22);},calm?10:90)};
+  if(i>=N){clearInterval(t);finish(true);wheelDone();return}answers[i]=Math.random()*4|0;paint();go(i);veena(TUNE[i],0,.4);},calm?10:90)};
 $("rollbtn").onclick=()=>who({id:kid(phoneId),src:"phone",ans:answers.slice()});
 
-/* ---------- sound ---------- */
-let ac,muted=false;
-function A(){if(muted)return null;ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}
-function tone(f,t0,len,type="sine",vol=.2,f2=f){const c=A();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(c.destination);o.start(t);o.stop(t+len)}
-const tok=f=>{tone(f,0,.09,"triangle",.28);tone(f*2.7,0,.03,"square",.05)};      // wood knock
-const chisel=t=>{tone(1900,t,.05,"square",.07,900);tone(520,t,.08,"triangle",.3,300)}; // mallet on stone
-const drum=t=>{tone(150,t,.32,"sine",.6,48);tone(420,t,.05,"triangle",.2,200)};
-const bell=()=>[880,1320,2210].forEach((f,i)=>tone(f,i*.02,1.3,"sine",.13));
-function conch(t){const c=A();if(!c)return;const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),s=c.currentTime+t;o.type="sawtooth";o.frequency.setValueAtTime(196,s);o.frequency.linearRampToValueAtTime(233,s+.5);f.type="lowpass";f.frequency.value=720;g.gain.setValueAtTime(.001,s);g.gain.linearRampToValueAtTime(.24,s+.5);g.gain.setValueAtTime(.24,s+1.7);g.gain.linearRampToValueAtTime(.001,s+2.3);o.connect(f).connect(g).connect(c.destination);o.start(s);o.stop(s+2.4)}
-$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔕":"🔔"};
+/* ---------- sound: temple and workshop. Everything is made here, no recordings ---------- */
+let ac,hub,muted=false,band=null;
+function A(){if(muted)return null;ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state==="suspended")ac.resume().catch(()=>{});if(!hub||hub.context!==ac)hall();return ac}
+addEventListener("pointerup",()=>A(),{once:true});   // phones allow sound only after a touch
+// A stone hall: every sound goes out dry, and again through an echo
+function hall(){const c=ac,n=c.sampleRate*2.6|0,b=c.createBuffer(2,n,c.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let y=0;for(let i=0;i<n;i++){const t=i/n;y+=((Math.random()*2-1)-y)*(.55-.42*t);d[i]=y*Math.pow(1-t,3.2)}}
+  hub=c.createGain();const out=c.createDynamicsCompressor(),r=c.createConvolver(),w=c.createGain();out.threshold.value=-14;out.ratio.value=6;r.buffer=b;w.gain.value=.34;hub.gain.value=.8;
+  hub.connect(out);hub.connect(r).connect(w).connect(out);out.connect(c.destination)}
+function env(t,peak,len,attack=.004,to=hub){const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+len);g.connect(to);return g}
+function sine(f,t,peak,len,{to=hub,end=f,glide=.08,attack}={}){const o=ac.createOscillator();o.frequency.setValueAtTime(f,t);if(end!==f)o.frequency.exponentialRampToValueAtTime(end,t+glide);o.connect(env(t,peak,len,attack,to));o.start(t);o.stop(t+len+.05)}
+let hiss;function noise(t,peak,len,f,Q=1,to=hub){const c=ac;if(!hiss||hiss.sampleRate!==c.sampleRate){hiss=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const s=c.createBufferSource(),p=c.createBiquadFilter();s.buffer=hiss;s.loop=true;p.type="bandpass";p.frequency.value=f;p.Q.value=Q;s.connect(p).connect(env(t,peak,len,.002,to));s.start(t,Math.random()*.8);s.stop(t+len+.05)}
+const at=t=>ac.currentTime+.01+t, near1=x=>x*(.97+Math.random()*.06);
+// five-note scale: Sa Re Ga Pa Dha
+const note=i=>220*Math.pow(2,Math.floor(i/5))*[1,9/8,5/4,3/2,5/3][(i%5+5)%5];
+const TUNE=[0,1,2,3,2,3,4,5, 4,5,6,7,6,5,4,3, 4,3,2,3,2,1,2,0];   // answering all 24 plays this melody
+const strings=new Map();
+function veena(i,t=0,vol=.55){if(!A())return;const f=note(i),sr=ac.sampleRate,n=Math.round(sr/f-.5);let b=strings.get(i+"/"+sr);
+  if(!b){b=ac.createBuffer(1,sr*2,sr);const d=b.getChannelData(0);let y=0;for(let k=0;k<n;k++){y+=((Math.random()*2-1)-y)*.6;d[k]=y}for(let k=n+1;k<d.length;k++)d[k]=.4985*(d[k-n]+d[k-n-1]);let m=0;for(const v of d)m=Math.max(m,Math.abs(v));for(let k=0;k<d.length;k++)d[k]*=.9/m;strings.set(i+"/"+sr,b)}
+  const s=ac.createBufferSource(),g=ac.createGain(),w=at(t),rate=f*(n+.5)/sr;s.buffer=b;s.playbackRate.setValueAtTime(rate*.965,w);s.playbackRate.linearRampToValueAtTime(rate,w+.07);
+  g.gain.setValueAtTime(vol,w);g.gain.exponentialRampToValueAtTime(.001,w+1.9);s.connect(g).connect(hub);s.start(w);s.stop(w+1.95)}
+const knock=(t=0,vol=.5)=>{if(!A())return;const w=at(t);vol*=2;sine(near1(610),w,vol*.6,.07);sine(near1(1180),w,vol*.25,.04);noise(w,vol*.5,.03,1500,1.5)};      // wooden spoke
+const chisel=(t=0)=>{if(!A())return;const w=at(t);sine(near1(720),w,.6,.09);noise(w,1.2,.045,3400,2);sine(near1(2950),w,.14,.16);noise(w+.05,.2,.16,5200,.8)};   // mallet, chisel, stone chips
+const ge=(t=0,vol=.75,to=hub)=>{if(!A())return;const w=at(t);sine(175,w,vol,.5,{to:to||hub,end:98,glide:.09});sine(350,w,vol*.35,.22,{to:to||hub,end:205,glide:.07});noise(w,vol*.12,.03,700,1,to||hub)}; // mardala, bass side
+const ta=(t=0,vol=.4,to=hub)=>{if(!A())return;const w=at(t),f=near1(392);[[1,1,.2],[2,.5,.14],[3.02,.28,.09]].forEach(([r,v,l])=>sine(f*r,w,vol*v,l,{to:to||hub}));noise(w,vol*.5,.018,2600,1,to||hub)}; // mardala, treble side
+const gini=(t=0,vol=.1,to=hub)=>{if(!A())return;const w=at(t);[[2093,1,1.3],[2121,.8,1.2],[3340,.6,.8],[4870,.4,.5],[6620,.2,.25]].forEach(([f,v,l])=>sine(f,w,vol*v,l,{to:to||hub}))}; // small brass cymbals
+const ghanta=(t=0,vol=.2)=>{if(!A())return;const w=at(t);[[.5,.5,4],[1,1,3.4],[1.004,.7,3.4],[1.19,.55,2.6],[1.5,.35,2],[2,.5,1.7],[2.52,.3,1.1],[3.01,.22,.8],[4.17,.14,.45]].forEach(([r,v,l])=>sine(440*r,w,vol*v,l));noise(w,vol*.5,.02,3000)}; // temple bell
+function blow(points,{wave,vol,attack,release,vib=0,cut,breath,q=1}){ // points: [time, frequency]
+  const c=ac,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),s=points[0][0],e=points[points.length-1][0];
+  o.setPeriodicWave(c.createPeriodicWave(new Float32Array(wave.length),new Float32Array(wave)));o.frequency.setValueAtTime(points[0][1],s);for(const [t,v] of points.slice(1))o.frequency.linearRampToValueAtTime(v,t);
+  const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5.2;lg.gain.setValueAtTime(0,s);lg.gain.linearRampToValueAtTime(vib,s+(e-s)*.6);l.connect(lg).connect(o.detune);l.start(s);l.stop(e+.1);
+  f.type="lowpass";f.frequency.setValueAtTime(cut*.35,s);f.frequency.linearRampToValueAtTime(cut,s+attack*1.5);
+  g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(vol,s+attack);g.gain.setValueAtTime(vol,Math.max(s+attack,e-release));g.gain.linearRampToValueAtTime(.0001,e);
+  o.connect(f).connect(g).connect(hub);o.start(s);o.stop(e+.1);noise(s,breath,e-s,points[0][1]*3,q)}
+const conch=(t=0)=>{if(!A())return;const w=at(t);blow([[w,214],[w+.45,277],[w+2.1,280],[w+2.7,262]],{wave:[0,1,.62,.5,.3,.2,.13,.08,.05],vol:.24,attack:.4,release:.6,vib:9,cut:1500,breath:.05})};
+function flute(list,t=0){if(!A())return;let w=at(t);for(const [i,len] of list){const f=note(i+5);blow([[w,f*.955],[w+.07,f],[w+len,f]],{wave:[0,1,.22,.1,.03],vol:.17,attack:.06,release:Math.min(.14,len*.4),vib:14,cut:3200,breath:.018,q:2});w+=len*.94}}
+// procession: mardala and gini, eight steps to a round
+function procession(len){if(!A())return;stopBand();const g=ac.createGain(),s=.18;g.gain.value=.85;g.connect(hub);band=g;
+  for(let i=0;i*s<len;i++){const k=i%8,t=i*s;if(k===0||k===4||k===5&&i%16>8)ge(t,k?.5:.7,g);if([2,3,6,7].includes(k))ta(t,k===6?.38:.24,g);if(k%4===0)gini(t,k?.05:.08,g)}}
+function stopBand(){if(!band)return;const g=band;band=null;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>g.disconnect(),900)}catch{}}
+const wheelDone=()=>{ghanta(.1);[0,2,3,5,7].forEach((n,i)=>veena(n,.15+i*.13,.4))}, nudge=()=>{veena(3,0,.4);veena(1,.17,.4)};
+const blessing=()=>{conch(0);ghanta(.25,.13);flute([[3,.32],[4,.32],[5,.7],[4,.3],[3,.32],[2,.32],[3,1.1]],2.3);[2.3,2.95,3.6,4.25].forEach((t,i)=>{ge(t,.4);ta(t+.33,.2);gini(t,.05)})};
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔕":"🔔";if(ac)muted?ac.suspend():ac.resume()};
+document.addEventListener("visibilitychange",()=>{if(ac&&!muted)document.hidden?ac.suspend():ac.resume()});
 
 /* ---------- celebration ---------- */
 function roll(ans){
   $("rollwheel").innerHTML=svg(wheelInner(ans));$("roll").hidden=false;$("torath").focus({preventScroll:true});
-  conch(0);[0,.3,.45,.75,1.05,1.2,1.5,1.8,1.95,2.1].forEach(drum);petals();
+  blessing();petals();
 }
 $("torath").onclick=()=>{$("roll").hidden=true;show("konark")};
 function petals(){if(calm)return;const c=$("petals"),x=c.getContext("2d");c.hidden=false;c.width=innerWidth;c.height=innerHeight;
@@ -429,8 +486,8 @@ const qs=Q.map((x,i)=>`<section><b>${od(i+1)}. ${x[0]}</b><ol class="${x.slice(1
 async function sheets(from,n){
   const c=document.createElement("canvas");c.width=c.height=1700;const x=c.getContext("2d");x.scale(1.7,1.7);let s="";const urls=[];
   for(let i=from;i<from+n;i++){drawCard(x,null,i);const u=URL.createObjectURL(await new Promise(r=>c.toBlob(r)));urls.push(u);
-    s+=`<div class="face"><p class="side">ସାମ୍ନା <span class="en">Front</span></p><div class="sheet"><div><h2>${TITLE}</h2><p>ମା’ ରାମଚଣ୍ଡୀଙ୍କ ପୀଠ · ୩୦.୧୨.୨୦୨୬, ବୁଧବାର · <b>${kid(i)}</b></p><div class="qs">${qs}</div><p><b>ପଛ ପଟର ଚକରେ ଉତ୍ତର ରଙ୍ଗ କରନ୍ତୁ।</b> Colour your answers on the wheel, on the back.</p></div></div></div>
-<div class="face"><p class="side">ପଛ <span class="en">Back</span></p><div class="sheet"><div><h2>${TITLE}</h2><div class="fields"><span>ନାମ :</span><span>ଗ୍ରାମ :</span><span class="id">${kid(i)}</span></div><img src="${u}" alt="Answer wheel ${kid(i)}"><p><b>ପ୍ରତି ପ୍ରଶ୍ନ ପାଇଁ ଗୋଟିଏ ଗୋଲ ରଙ୍ଗ କରନ୍ତୁ।</b> Colour one circle for each question.</p><p>ମଝିରେ ଥିବା QR ସ୍କାନ୍ କରନ୍ତୁ, ତା’ପରେ ଚକର ଫଟୋ ଉଠାନ୍ତୁ। Scan the centre, then photograph the wheel.</p></div></div></div>`}
+    s+=`<div class="face"><p class="side">ସାମ୍ନା</p><div class="sheet"><div><h2>${TITLE}</h2><p>ମା’ ରାମଚଣ୍ଡୀଙ୍କ ପୀଠ · ୩୦.୧୨.୨୦୨୬, ବୁଧବାର · <b>${kid(i)}</b></p><div class="qs">${qs}</div><p><b>ପଛ ପଟର ଚକରେ ଉତ୍ତର ରଙ୍ଗ କରନ୍ତୁ।</b></p></div></div></div>
+<div class="face"><p class="side">ପଛ</p><div class="sheet"><div><h2>${TITLE}</h2><div class="fields"><span>ନାମ :</span><span>ଗ୍ରାମ :</span><span class="id">${kid(i)}</span></div><img src="${u}" alt="ଉତ୍ତର ଚକ ${kid(i)}"><p><b>ପ୍ରତି ପ୍ରଶ୍ନ ପାଇଁ ଗୋଟିଏ ଗୋଲ ରଙ୍ଗ କରନ୍ତୁ।</b></p><p>ମଝିରେ ଥିବା QR ସ୍କାନ୍ କରନ୍ତୁ, ତା’ପରେ ଚକର ଫଟୋ ଉଠାନ୍ତୁ।</p><p><b>☀️ ଏହି କାଗଜ ସାଙ୍ଗରେ ରଖନ୍ତୁ।</b> ସୂର୍ଯ୍ୟ ଚକ ଘୂରିବା ବେଳେ ଦରକାର ହେବ।</p></div></div></div>`}
   const old=[...$("sheets").querySelectorAll("img")].map(i=>i.src);$("sheets").innerHTML=s;old.forEach(u=>URL.revokeObjectURL(u));
   await Promise.all([...$("sheets").querySelectorAll("img")].map(i=>i.decode()));
 }
@@ -491,17 +548,17 @@ async function runScan(){
   const id=++runId,c=$("shot"),o=$("over");c.hidden=o.hidden=false;$("empty").hidden=true;$("ask").hidden=true;$("scanbtns").hidden=true;o.width=c.width;o.height=c.height;
   await new Promise(r=>setTimeout(r,350));let res;
   try{res=decode(c.getContext("2d",{willReadFrequently:true}).getImageData(0,0,c.width,c.height))}
-  catch(e){$("scanbtns").hidden=false;const k=$("ask");k.hidden=false;k.innerHTML=`ଚାରି କୋଣର କଳା ଚିହ୍ନ ଦେଖାଯାଉନାହିଁ। ପୁଣି ଫଟୋ ଉଠାନ୍ତୁ।<br><span class="en">I can't see all four black corners. Try another photo.</span>`;return null}
+  catch(e){$("scanbtns").hidden=false;const k=$("ask");k.hidden=false;k.innerHTML=`ଚାରି କୋଣର କଳା ଚିହ୍ନ ଦେଖାଯାଉନାହିଁ। ପୁଣି ଫଟୋ ଉଠାନ୍ତୁ।`;return null}
   const x=o.getContext("2d"),ring=(q,a,col)=>{const [X,Y]=res.f(...bpos(q,a)),[X2,Y2]=res.f(...bpos(q,a).map((v,i)=>i?v:v+BR*1.7)),r=Math.hypot(X2-X,Y2-Y);x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=col;x.fill();x.lineWidth=r*.18;x.strokeStyle="#fff";x.stroke();x.fillStyle=a?"#fff":"#2a0d0b";x.font=`800 ${r*1.25}px sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(L[a],X,Y+r*.08)};
-  for(let q=0;q<N;q++){if(id!==runId)return;const r=res.rows[q];if(r.s==="ok"){ring(q,r.a,COL[r.a]);tok(300+q*22)}await new Promise(r=>setTimeout(r,calm?0:75))}
+  for(let q=0;q<N;q++){if(id!==runId)return;const r=res.rows[q];if(r.s==="ok"){ring(q,r.a,COL[r.a]);veena(TUNE[q],0,.4)}await new Promise(r=>setTimeout(r,calm?0:75))}
   const out=res.rows.map(r=>r.a);
-  for(let q=0;q<N;q++){const r=res.rows[q];if(r.s!=="ask")continue;const v=await askOne(q,r.maybe);if(id!==runId)return;out[q]=v;if(v!=null){ring(q,v,COL[v]);tok(300+q*22)}}
+  for(let q=0;q<N;q++){const r=res.rows[q];if(r.s!=="ask")continue;const v=await askOne(q,r.maybe);if(id!==runId)return;out[q]=v;if(v!=null){ring(q,v,COL[v]);veena(TUNE[q],0,.4)}}
   const blanks=out.filter(v=>v==null).length,k=$("ask");k.hidden=false;
-  k.innerHTML=`${blanks?`${od(blanks)}ଟି ଖାଲି ଅଛି <span class="en">${blanks} left empty</span>`:`ସବୁ ୨୪ଟି ପଢ଼ିଲି! <span class="en">I read all 24</span>`}<div class="center"><button class="big" id="yes">ଚକ ଗଡ଼ାନ୍ତୁ<span class="en">Yes, roll it</span></button><button class="big alt" id="no">ପୁଣି<span class="en">Retake</span></button></div>`;
+  k.innerHTML=`${blanks?`${od(blanks)}ଟି ଖାଲି ଅଛି`:`ସବୁ ୨୪ଟି ପଢ଼ିଲି!`}<div class="center"><button class="big" id="yes">ଚକ ଗଡ଼ାନ୍ତୁ</button><button class="big alt" id="no">ପୁଣି</button></div>`;
   k.scrollIntoView({block:"end",behavior:"smooth"});$("yes").onclick=()=>who({id:kid(res.id),src:"paper",ans:out});$("no").onclick=resetScan;return out;
 }
-function askOne(q,maybe){return new Promise(res=>{const k=$("ask");k.hidden=false;bell();
-  k.innerHTML=`ପ୍ରଶ୍ନ ${od(q+1)}: କେଉଁଟି? <span class="en">Question ${q+1}: which one?</span><div class="center">${maybe.map(a=>`<button class="pick a${a}" style="--c:${COL[a]}" data-a="${a}">${L[a]}</button>`).join("")}<button class="pick none" data-a="">କିଛି ନୁହେଁ</button></div>`;
+function askOne(q,maybe){return new Promise(res=>{const k=$("ask");k.hidden=false;nudge();
+  k.innerHTML=`ପ୍ରଶ୍ନ ${od(q+1)}: କେଉଁଟି?<div class="center">${maybe.map(a=>`<button class="pick a${a}" style="--c:${COL[a]}" data-a="${a}">${L[a]}</button>`).join("")}<button class="pick none" data-a="">କିଛି ନୁହେଁ</button></div>`;
   k.scrollIntoView({block:"end",behavior:"smooth"});
   k.onclick=e=>{const b=e.target.closest(".pick");if(b){k.onclick=null;k.hidden=true;res(b.dataset.a===""?null:+b.dataset.a)}}})}
 function resetScan(){runId++;$("shot").hidden=$("over").hidden=$("ask").hidden=true;$("empty").hidden=$("scanbtns").hidden=false}
@@ -515,21 +572,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"), pick=a=>
 const ONLINE=!!API;document.body.classList.toggle("online",ONLINE);
 const VILL=["ରାମପୁର","ଗୋପାଳପୁର","ନୂଆଗାଁ","ବଡ଼ଗାଁ"], NAMES=["ସୁନୀତା","ରମେଶ","ମମତା","ବିକାଶ","ଲକ୍ଷ୍ମୀ","ପ୍ରକାଶ","ସସ୍ମିତା","ଦୀପକ","ଅନିତା","ମନୋଜ","ପୂଜା","ସଞ୍ଜୟ","ଗୀତା","ଅଶୋକ","ରୀନା","କୈଳାସ","ସରିତା","ଜଗଦୀଶ"];
 let phoneId=501, sampleId=601;
-const demoScore=()=>9+Math.floor(Math.random()*14);   // demo mode only; real scores come from the server
-const sampleP=(name=pick(NAMES))=>({id:kid(sampleId++),name,village:pick(VILL),src:pick(["phone","paper"]),score:demoScore()});
+const chips=p=>`<span class="pts"><span title="ଗଢ଼ା">🔨 ${od(p.built)}</span><span title="ଠିକ୍ ଉତ୍ତର">💡 ${od(p.right)}</span><span title="ସୂର୍ଯ୍ୟ ଚକ">☀️ ${od(p.sun)}</span></span>`;
+const demoRight=()=>9+Math.floor(Math.random()*14);   // demo mode only; the server marks the real wheels
+const sampleP=(name=pick(NAMES))=>({id:kid(sampleId++),name,village:pick(VILL),src:pick(["phone","paper"]),right:demoRight(),answers:Array.from({length:N},()=>Math.random()<.04?"-":pick([...L])).join("")});
 const people=ONLINE?[]:NAMES.slice(0,9).map(sampleP);
 let pending=null, queue=[], view=null;
 
 /* ---------- talking to the server ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("chaka-"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("chaka-"+k,JSON.stringify(v))}catch{}}};
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
-const WHY={not_open:"କୁଇଜ୍ ଖୋଲା ନାହିଁ। The quiz isn't open right now.",name_used:"ଏହି ନାମ ଆଗରୁ ଅଛି। ପୂରା ନାମ ଲେଖନ୍ତୁ। This name is already in the game. Please write the full name.",
-  sheet_used:"ଏହି କାଗଜ ଆଗରୁ ଯୋଡ଼ି ହୋଇସାରିଛି। This sheet is already in the game.",bad_name:"ନାମ ଓ ଗ୍ରାମ ଲେଖନ୍ତୁ। Please write a name and village.",full:"ଖେଳ ପୂର୍ଣ୍ଣ। The game is full."};
-const why=c=>WHY[c]||"ଯୋଡ଼ି ହେଲା ନାହିଁ। It could not be added. Ask a volunteer.";
+const WHY={not_open:"କୁଇଜ୍ ଖୋଲା ନାହିଁ।",name_used:"ଏହି ନାମ ଆଗରୁ ଅଛି। ପୂରା ନାମ ଲେଖନ୍ତୁ।",
+  sheet_used:"ଏହି କାଗଜ ଆଗରୁ ଯୋଡ଼ି ହୋଇସାରିଛି।",bad_name:"ନାମ ଓ ଗ୍ରାମ ଲେଖନ୍ତୁ।",full:"ଖେଳ ପୂର୍ଣ୍ଣ।"};
+const why=c=>WHY[c]||"ଯୋଡ଼ି ହେଲା ନାହିଁ। ସ୍ୱେଚ୍ଛାସେବୀଙ୍କୁ କୁହନ୍ତୁ।";
 // {ok} · {error} = the server said no · {later} = no connection, try again
 async function call(path,body){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),r=await fetch(API+"/api/"+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:c.signal}:{signal:c.signal});
   const d=await r.json();clearTimeout(t);return r.ok?{ok:d}:r.status===429||r.status>=500?{later:true}:{error:d.error}}catch{return {later:true}}}
-const remember=(e,d)=>{store.set("mine",[...store.get("mine",[]).filter(m=>m.id!==d.id),{id:d.id,token:d.token}].slice(-60))};
+const remember=(e,d)=>{store.set("mine",[...store.get("mine",[]).filter(m=>m.id!==d.id),{id:d.id,token:d.token,name:e.name,answers:e.answers}].slice(-60))};
 let flushing=false;
 async function flush(){if(!ONLINE||flushing)return;flushing=true;
   for(const e of store.get("outbox",[])){const r=await call("join",e);if(r.later)break;
@@ -537,27 +595,30 @@ async function flush(){if(!ONLINE||flushing)return;flushing=true;
     if(r.ok){remember(e,r.ok);apply(r.ok.view)}else store.set("refused",[...store.get("refused",[]),{name:e.name,why:r.error}])}
   flushing=false;notice()}
 function notice(){if(!ONLINE)return;const n=store.get("outbox",[]).length,bad=store.get("refused",[]),b=$("notice");let s="";
-  if(bad.length)s=bad.map(x=>`<b>${esc(x.name)}:</b> ${why(x.why)}`).join("<br>")+` <button class="ghost" id="seen">ଠିକ୍ ଅଛି OK</button>`;
-  else if(n)s=`${od(n)}ଟି ଚକ ଇଣ୍ଟରନେଟ୍ ଆସିଲେ ଯିବ। <span class="en">${n} saved on this phone, waiting for internet. Keep this page open.</span>`;
-  else if(view&&view.state==="waiting")s=`କୁଇଜ୍ ଶୀଘ୍ର ଆରମ୍ଭ ହେବ। <span class="en">The quiz opens soon.</span>`;
-  else if(view&&view.state==="closed")s=`କୁଇଜ୍ ସରିଛି। ଫଳ ଶୀଘ୍ର ଆସିବ। <span class="en">The quiz is closed. Results are coming soon.</span>`;
-  else if(view&&view.state==="revealed")s=`ଫଳ ବାହାରିଛି! <span class="en">The results are out: tap ବିଜେତା</span>`;
+  if(bad.length)s=bad.map(x=>`<b>${esc(x.name)}:</b> ${why(x.why)}`).join("<br>")+` <button class="ghost" id="seen">ଠିକ୍ ଅଛି</button>`;
+  else if(n)s=`${od(n)}ଟି ଚକ ଇଣ୍ଟରନେଟ୍ ଆସିଲେ ଯିବ।`;
+  else if(view&&view.state==="waiting")s=`କୁଇଜ୍ ଶୀଘ୍ର ଆରମ୍ଭ ହେବ।`;
+  else if(view&&view.state==="closed"){const c=myCatch();s=c?`☀️ ଆପଣଙ୍କ ଚକରେ ସୂର୍ଯ୍ୟ! +${od(c*10)}`:`☀️ ସୂର୍ଯ୍ୟ ଚକ ଏବେ ଘୂରିବ! ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।`}
+  else if(view&&view.state==="revealed")s=`ଫଳ ବାହାରିଛି!`;
+  if(open("board")&&!bad.length&&!n)s="";   // the board already says it
   b.hidden=!s;b.innerHTML=s;if($("seen"))$("seen").onclick=()=>{store.set("refused",[]);notice()}}
 let ws=null,wait=2000;
 function connect(){if(!ONLINE||ws||document.hidden)return;ws=new WebSocket(API.replace(/^http/,"ws")+"/api/live");
   ws.onmessage=e=>{wait=2000;try{apply(JSON.parse(e.data))}catch{}};
   ws.onclose=()=>{ws=null;setTimeout(connect,wait*(.7+Math.random()*.6));wait=Math.min(60000,wait*1.7)}}
 const open=v=>!$(v).hidden;
-function apply(v){const was=view;view=v;notice();const mine=v.joined&&store.get("mine",[]).some(m=>m.id===v.joined.id);
+function apply(v){const was=view;view=v;const n=v.spins.length;if(!was||n<shown)shown=n;notice();
+  const mine=v.joined&&store.get("mine",[]).some(m=>m.id===v.joined.id),turned=!was||was.state!==v.state;
   if(open("konark")&&v.joined&&!mine)arrive(v.joined);else if(!working&&!waiting.length&&!queue.length)settleCount();
-  if(was&&was.state!==v.state&&(v.state==="revealed"||was.state==="revealed")){if(open("konark")&&v.state==="revealed")return show("board");if(open("board"))return live()}
-  if(open("board")&&!$("live").hidden)villages()}
+  if(!open("board")&&$("who").hidden&&was&&(n>shown||turned&&v.state==="revealed")){$("roll").hidden=true;return show("board")}   // every phone sees the spin together
+  if(open("board")){if(turned||n<(was?was.spins.length:0))return live();if(n>was.spins.length)return sunView();if(!$("live").hidden)villages()}
+  else if(n>shown)setTimeout(()=>{if(!open("board")){shown=Math.max(shown,Math.min(n,spins().length));notice()}},7000)}
 async function showMine(){const l=store.get("mine",[]),b=$("mine");b.hidden=true;if(!ONLINE||!l.length||!view||view.state!=="revealed")return;
-  const r=await call("mine",{list:l});if(!r.ok)return;const m=r.ok.mine.filter(x=>x.rank);if(!m.length)return;b.hidden=false;
-  b.innerHTML=`<h1>ଆପଣଙ୍କ ଚକ <span class="en">Your wheels</span></h1>`+m.map(x=>`<span>${esc(x.name)} <b>${od(x.score)}/୨୪</b> <span class="en">rank ${x.rank} of ${r.ok.of}</span></span>`).join("")}
+  const r=await call("mine",{list:l.map(({id,token})=>({id,token}))});if(!r.ok)return;const m=r.ok.mine.filter(x=>x.rank);if(!m.length)return;b.hidden=false;
+  b.innerHTML=`<h1>ଆପଣଙ୍କ ଚକ</h1>`+m.map(x=>`<span>${esc(x.name)} <b>${od(x.score)}</b> ${chips(x)} <small>${od(r.ok.of)} ଭିତରୁ ସ୍ଥାନ ${od(x.rank)}</small></span>`).join("")}
 
 function who(p){
-  if(!ONLINE&&people.some(x=>x.id===p.id)){const k=$("ask");k.hidden=false;k.innerHTML=why("sheet_used");$("scanbtns").hidden=false;bell();return}
+  if(!ONLINE&&people.some(x=>x.id===p.id)){const k=$("ask");k.hidden=false;k.innerHTML=why("sheet_used");$("scanbtns").hidden=false;nudge();return}
   pending={...p,req:uid()};$("wname").value="";$("wvill").value=p.src==="paper"?store.get("village",""):"";$("werr").hidden=true;
   const names=ONLINE?(view?view.villages.map(x=>x.v):[]):people.map(x=>x.village);
   $("wchips").innerHTML=[...new Set(names)].slice(0,7).map(v=>`<button type="button">${esc(v)}</button>`).join("");
@@ -566,12 +627,12 @@ function who(p){
 $("wchips").onclick=e=>{const b=e.target.closest("button");if(b)$("wvill").value=b.textContent};
 $("wcancel").onclick=()=>{$("who").hidden=true;pending=null};
 $("whoform").onsubmit=async e=>{e.preventDefault();const name=$("wname").value.trim(),village=$("wvill").value.trim(),q=pending;if(!name||!village||!q||q.busy)return;
-  let p={id:q.id,src:q.src,name,village,score:demoScore()},late=false;
+  let p={id:q.id,src:q.src,name,village,right:demoRight(),answers:q.ans.map(a=>a==null?"-":L[a]).join("")},late=false;
   if(ONLINE){
     q.busy=true;$("wgo").disabled=true;$("werr").hidden=true;
     const entry={req:q.req,src:q.src,sheet:q.src==="paper"?q.id:undefined,name,village,answers:q.ans.map(a=>a==null?"-":L[a]).join("")},r=await call("join",entry);
     q.busy=false;$("wgo").disabled=false;if(pending!==q)return;
-    if(r.error){$("werr").textContent=why(r.error);$("werr").hidden=false;bell();return}
+    if(r.error){$("werr").textContent=why(r.error);$("werr").hidden=false;nudge();return}
     if(r.later){late=true;store.set("outbox",[...store.get("outbox",[]).filter(x=>x.req!==entry.req),entry])}
     else{p.id=r.ok.id;remember(entry,r.ok);queue.push(p);apply(r.ok.view)}
     if(q.src==="paper")store.set("village",village);notice();
@@ -590,39 +651,73 @@ function villages(){
   if(ONLINE){rows=(view?view.villages:[]).map(x=>[x.v,x.n]);last=view?view.recent:[]}
   else{const m={};people.forEach(p=>m[p.village]=(m[p.village]||0)+1);rows=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,7);last=people.slice(-6).reverse()}
   const max=rows.length?rows[0][1]:1;
-  $("villages").innerHTML=rows.map(([v,n])=>`<li><span>${esc(v)}</span><div class="rope" data-p="${n/max}"><i style="--p:0"></i>${mini}<b>${od(n)}</b></div></li>`).join("")||`<li style="display:block;text-align:center">ପ୍ରଥମ ଚକ ଆପଣ ଗଢ଼ନ୍ତୁ! <span class="en">Be the first to build a wheel</span></li>`;
+  $("villages").innerHTML=rows.map(([v,n])=>`<li><span>${esc(v)}</span><div class="rope" data-p="${n/max}"><i style="--p:0"></i>${mini}<b>${od(n)}</b></div></li>`).join("")||`<li style="display:block;text-align:center">ପ୍ରଥମ ଚକ ଆପଣ ଗଢ଼ନ୍ତୁ!</li>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".rope").forEach(r=>{r.firstChild.style.setProperty("--p",r.dataset.p);r.children[1].style.transform=`rotate(${r.dataset.p*540}deg)`})));
   $("fresh").innerHTML=last.map(p=>`<span>${p.src==="paper"?"📄":"📱"} ${esc(p.name)}</span>`).join("");
 }
 function live(back){
-  raceId++;$("mine").hidden=true;if(ONLINE&&back!==true&&view&&view.state==="revealed"&&view.top&&view.top.length)return reveal();
-  $("live").hidden=false;$("race").hidden=true;villages();
+  raceId++;$("mine").hidden=true;if(ONLINE&&back!==true&&view&&view.state==="revealed"&&view.top&&view.top.length)return reveal();if(ONLINE&&back!==true&&view&&view.state==="closed")return sunView();
+  sunId++;$("live").hidden=false;$("race").hidden=$("sunny").hidden=true;villages();
 }
 const ranked=l=>l.map(p=>({...p,rank:1+l.filter(o=>o.score>p.score).length})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+/* ---------- Sun wheel: every finished wheel is also a lucky ticket ---------- */
+let demoSpins=[], shown=0, sunId=0, sunRot=0, sunQuiet=true;
+const spins=()=>ONLINE?(view&&view.spins)||[]:demoSpins;
+const sunAns=k=>{const a=Array(N).fill(null);spins().slice(0,k).forEach(s=>a[s.q]=L.indexOf(s.a));return a};
+function sunDraw(k){const s=spins()[k-1];$("sunwheel").innerHTML=svg(wheelInner(sunAns(k),{now:s?s.q:-1}),'aria-hidden="true"');$("sunwheel").style.transform=`rotate(${sunRot}deg)`}
+function sunTell(k){const s=spins()[k-1];
+  $("sunsay").innerHTML=s?`<b>${od(s.q+1)}-${s.a}</b><br>ଏହି ଗୋଲ ରଙ୍ଗ କରିଛନ୍ତି? ହାତ ଟେକନ୍ତୁ!<br>${od(s.hits)}ଟି ଚକକୁ +୧୦`:`ଚକ ଯେଉଁଠି ଅଟକିବ, ସେହି ଗୋଲକୁ +୧୦। କାଗଜ ହାତରେ ରଖନ୍ତୁ!`;
+  const me=store.get("mine",[]).filter(m=>m.answers),won=s?me.filter(m=>m.answers[s.q]===s.a):[];
+  if(s&&me.length)$("sunsay").innerHTML+=`<div class="${won.length?"got":"miss"}">${won.length?`🎉 ଆପଣ ପାଇଲେ! +${od(won.length*10)}${me.length>1?`<small>${won.map(m=>esc(m.name||m.id)).join(", ")}</small>`:""}`:`ଏଥର ନୁହେଁ…`}<small>ମୋଟ ☀️ ${od(myCatch()*10)}</small></div>`;
+  myCatch.now=won.length>0;
+  if(won.length&&!sunQuiet&&navigator.vibrate)navigator.vibrate([120,60,240]);
+  $("sunnames").innerHTML=s&&s.names?s.names.map(n=>`<span>☀️ ${esc(n)}</span>`).join("")+(s.hits>s.names.length?`<span>+${od(s.hits-s.names.length)}</span>`:""):""}
+function sunView(){sunId++;raceId++;$("live").hidden=$("race").hidden=true;$("sunny").hidden=false;const k=spins().length;
+  if(k>shown)return sunTurn();shown=k;if(k)sunRot=-spins()[k-1].q*STEP;sunDraw(k);sunTell(k)}
+function sunTurn(){const id=++sunId,k=spins().length,s=spins()[k-1];sunDraw(k-1);$("sunsay").innerHTML="…";$("sunnames").innerHTML="";
+  const from=sunRot,to=-s.q*STEP-360*Math.ceil((s.q*STEP+from)/-360+5),D=calm?1:6000,t0=performance.now();let tick=0;gini(0,.12);
+  (function f(now){if(id!==sunId)return;const t=Math.min(1,Math.max(0,(now-t0)/D)),r=from+(to-from)*(1-Math.pow(1-t,3)),b=Math.floor(r/STEP);
+    $("sunwheel").style.transform=`rotate(${r}deg)`;if(b!==tick&&t<1){tick=b;knock(0,.35);if(b%8===0)gini(0,.05)}
+    if(t<1)return requestAnimationFrame(f);
+    sunRot=-s.q*STEP;shown=k;sunDraw(k);sunQuiet=false;sunTell(k);sunQuiet=true;notice();ghanta(0);if(myCatch.now||!ONLINE){conch(.35);petals()}})(t0)}
+const myCatch=()=>{let n=0;for(const m of store.get("mine",[]))if(m.answers)for(const s of spins().slice(0,shown))if(m.answers[s.q]===s.a)n++;return n};
+$("tosun").onclick=sunView;
+$("sunspin").onclick=()=>{const b=$("sunspin"),left=[...Array(N).keys()].filter(q=>!demoSpins.some(s=>s.q===q)&&people.some(p=>p.answers[q]!=="-"));if(!left.length)return;
+  const q=pick(left),a=pick([...L].filter(a=>people.some(p=>p.answers[q]===a))),hit=people.filter(p=>p.answers[q]===a).map(p=>p.name);
+  b.disabled=true;setTimeout(()=>b.disabled=false,calm?50:6300);demoSpins.push({q,a,hits:hit.length,names:hit.slice(0,12)});sunTurn()};
+// demo mode only: the server does this for real
+const demoRank=()=>ranked(people.map(p=>{const built=[...p.answers].filter(a=>a!=="-").length,sun=10*demoSpins.filter(s=>p.answers[s.q]===s.a).length;return {...p,built,sun,score:built+p.right+sun}}));
+function demoAwards(){const l=demoRank();let same=0,who=null;l.forEach((a,i)=>l.slice(0,i).forEach(b=>{const n=[...a.answers].filter((x,q)=>x!=="-"&&x===b.answers[q]).length;if(a.village!==b.village&&n>same){same=n;who=[b,a]}}));
+  const g={};l.forEach(p=>{const v=g[p.village]=g[p.village]||{village:p.village,n:0,sum:0};v.n++;v.sum+=p.score});const cup=Object.values(g).filter(v=>v.n>=3).map(v=>({...v,avg:Math.round(v.sum/v.n)})).sort((a,b)=>b.avg-a.avg)[0];
+  return {twins:who&&{same,who},cup}}
+function awards(){const a=ONLINE?(view&&view.awards)||{}:demoAwards();let s="";
+  if(a.twins)s+=`<div><h2>🤝 ଯୋଡ଼ି ଚକ</h2>${a.twins.who.map(p=>`${esc(p.name)} (${esc(p.village)})`).join(" + ")}<small>${od(a.twins.same)}ଟି ଅର ସମାନ। ଦେଖା କରନ୍ତୁ!</small></div>`;
+  if(a.cup)s+=`<div><h2>🏡 ଗ୍ରାମ କପ୍</h2>${esc(a.cup.village)}<small>ହାରାହାରି ${od(a.cup.avg)} · ${od(a.cup.n)}ଟି ଚକ</small></div>`;
+  $("awards").innerHTML=s}
+
 function reveal(){
-  const id=++raceId,top=ONLINE?view.top:ranked(people).slice(0,8),max=top[0].score,order=top.slice().sort(()=>Math.random()-.5);
-  $("live").hidden=true;$("race").hidden=false;$("back").hidden=true;scrollTo(0,0);
-  $("racetitle").innerHTML=`ଚକ ଦୌଡ଼! <span class="en">The wheel race</span>`;
+  const id=++raceId,top=ONLINE?view.top:demoRank().slice(0,8),max=top[0].score||1,order=top.slice().sort(()=>Math.random()-.5);
+  sunId++;$("live").hidden=$("sunny").hidden=true;$("race").hidden=false;$("back").hidden=true;$("awards").innerHTML="";scrollTo(0,0);
+  $("racetitle").innerHTML=`ଚକ ଦୌଡ଼!`;
   $("lanes").innerHTML=order.map(p=>`<div class="lane" data-id="${esc(p.id)}"><div class="rk"></div><div><div class="nm">${esc(p.name)}<small>${esc(p.village)} ${p.src==="paper"?"📄":"📱"}</small></div><div class="track"><div class="rw">${mini}</div></div></div><div class="sc">୦</div></div>`).join("");
   const el=new Map([...$("lanes").children].map(e=>[e.dataset.id,e])),done=new Set();
-  const place1=(p,v)=>{const e=el.get(p.id),w=e.querySelector(".rw");w.style.left=v/N*100+"%";w.firstChild.style.transform=`rotate(${v*75}deg)`;e.querySelector(".sc").textContent=od(Math.floor(v))};
-  const D=calm?1:9500,wait=calm?0:1500,t0=performance.now()+wait;let beat=-1;
-  if(!calm)for(let i=0;i<14;i++)drum(i*.1);
+  const place1=(p,v)=>{const e=el.get(p.id),w=e.querySelector(".rw");w.style.left=v/Math.max(N,max)*100+"%";w.firstChild.style.transform=`rotate(${v*75}deg)`;e.querySelector(".sc").textContent=od(Math.floor(v))};
+  const D=calm?1:9500,wait=calm?0:1500,t0=performance.now()+wait;
+  if(!calm)procession(11);
   (function f(now){if(id!==raceId)return;const t=Math.min(1,Math.max(0,(now-t0)/D)),s=max*(1-Math.pow(1-t,1.7));
-    for(const p of order){place1(p,Math.min(p.score,s));if(s>=p.score-.001&&!done.has(p.id)){done.add(p.id);el.get(p.id).classList.add("stopped");if(p.score<max)tok(260)}}
-    const b=Math.floor(s);if(b!==beat&&t<1){beat=b;drum(0)}
+    for(const p of order){place1(p,Math.min(p.score,s));if(s>=p.score-.001&&!done.has(p.id)){done.add(p.id);el.get(p.id).classList.add("stopped");if(p.score<max)veena(pick([0,2,3]),0,.45)}}
     if(t<1)requestAnimationFrame(f);else setTimeout(()=>id===raceId&&crown(top,el),calm?0:500)})(performance.now());
 }
 function crown(top,el){
   const box=$("lanes"),was=new Map([...el].map(([k,e])=>[k,e.getBoundingClientRect().top]));
-  top.forEach(p=>{const e=el.get(p.id);e.classList.remove("stopped");e.classList.add("r"+p.rank);e.querySelector(".rk").textContent=p.rank===1?"👑":od(p.rank);box.append(e)});
+  top.forEach(p=>{const e=el.get(p.id);e.classList.remove("stopped");e.classList.add("r"+p.rank);e.querySelector(".rk").textContent=p.rank===1?"👑":od(p.rank);e.querySelector(".track").innerHTML=chips(p);box.append(e)});
   if(!calm)el.forEach((e,k)=>{const d=was.get(k)-e.getBoundingClientRect().top;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:900,easing:"cubic-bezier(.3,1.3,.5,1)"})});
-  $("racetitle").innerHTML=`👑 ${top.filter(p=>p.rank===1).map(p=>esc(p.name)).join(" · ")} <span class="en">wins!</span>`;
-  $("back").hidden=false;showMine();conch(0);[0,.3,.45,.75,1.05,1.2,1.5].forEach(drum);petals();
+  $("racetitle").innerHTML=`👑 ${top.filter(p=>p.rank===1).map(p=>esc(p.name)).join(" · ")} ଜିତିଲେ!`;
+  $("back").hidden=false;awards();showMine();stopBand();blessing();petals();
 }
 $("reveal").onclick=reveal;$("back").onclick=()=>live(true);
 
-/* ---------- Konark (shared screen: never shows anybody's answers) ---------- */
+/* ---------- Konark (seen by everyone: never shows anybody's answers) ---------- */
 const SIDE=12, SLOT=i=>140+i*83.6;   // Konark has 24 wheels: 12 on each side of the temple
 let count=people.length, side=0, working=false;const waiting=[];
 {const slabs=(y,n,w0,w1,h)=>{let s="";for(let i=0;i<n;i++){const w=w0+(w1-w0)*i/(n-1),yy=y-(i+1)*h;s+=`<rect x="${600-w/2}" y="${yy}" width="${w}" height="${h-2}" rx="3" fill="${i%2?"#b0734f":"#c4875d"}"/><rect x="${600-w/2}" y="${yy+h-4}" width="${w}" height="3" fill="#6b3d2d"/>`}return s};
@@ -652,12 +747,12 @@ function work(){if(working||!waiting.length)return;working=true;const p=waiting.
     if(k<1)return requestAnimationFrame(f);
     count++;const on=count-side*SIDE;slots[on-1].setAttribute("visibility","visible");g.remove();$("count").textContent=od(count);
     $("men").classList.remove("hit");void $("men").getBoundingClientRect();$("men").classList.add("hit");[0,.2,.4].forEach(chisel);
-    if(on===SIDE){conch(.5);petals()}
+    if(on===SIDE){ghanta(.6);conch(.9);petals()}
     setTimeout(()=>{t.remove();if(on<SIDE)place();else $("sun").style.transform=`translateY(${330-((count-1)%24+1)/24*230}px)`;working=false;if(waiting.length)work();else if(ONLINE&&view&&count!==view.count)settleCount()},calm?1:waiting.length>2?150:750)})(t0)}
 $("add").onclick=()=>{const p=sampleP();people.push(p);arrive(p)};
 
 /* ---------- views ---------- */
-function show(v){for(const s of ["build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;if(v==="board")live();else raceId++;if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(null,"","#"+v)}
+function show(v){stopBand();for(const s of ["build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(null,"","#"+v)}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 const card=()=>sheets(1,1);
 $("pfrom").value=store.get("nextsheet",1); // never print the same number twice from this browser
