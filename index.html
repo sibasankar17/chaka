@@ -200,7 +200,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #gate{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;text-align:center;color:#5a0f22;background:#9fc3f7}
 #gate h1{font-size:clamp(25px,7.2vw,38px);margin:max(18px,env(safe-area-inset-top)) 14px 2px;line-height:1.3}
 #gate p{margin:0 14px;font-weight:700;font-size:clamp(16px,4.4vw,21px);line-height:1.5}
-#gatepic{overflow:visible;position:absolute;left:0;bottom:0;width:100%;height:auto;aspect-ratio:850/1536}#gate h1,#gate p{position:relative;z-index:1}#gate .all{transform-origin:425px 1130px}#gate .l{transform-origin:295px 0}#gate .r{transform-origin:555px 0}#inside{position:absolute;inset:0;background:center bottom/cover no-repeat;opacity:0;pointer-events:none}#gate .lamp{animation:glow 1.8s ease-in-out infinite alternate}@keyframes glow{to{opacity:.35}}
+#gatepic{overflow:visible;position:absolute;left:0;bottom:0;width:100%;height:auto;aspect-ratio:880/1536}#gate h1,#gate p{position:relative;z-index:1}#gate .all{transform-origin:440px 1130px}#gate .road{transform-origin:440px 1120px}#gate .l{transform-origin:296px 0}#gate .r{transform-origin:584px 0}#inside{position:absolute;inset:0;background:#9fc3f7 center bottom/cover no-repeat;opacity:0;pointer-events:none}#gate .lamp{animation:glow 1.8s ease-in-out infinite alternate}@keyframes glow{to{opacity:.35}}
 #gate .big{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;font-size:24px;padding-left:34px;padding-right:34px}
 #cd{width:max-content;margin:8px auto 14px;text-align:center;background:#7a1630;color:#ffe7a8;border:4px solid #f3cf7e;border-radius:24px;padding:6px 26px 4px;white-space:nowrap;box-shadow:0 6px 0 #2a0611}#cd small{display:block;font-size:16px;font-weight:700}#cd b{display:block;font-size:40px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}#cd.last b{font-size:76px;line-height:1.15}
 #lobart{flex:1 1 0;min-height:0;position:relative;overflow:hidden;margin:20px -16px 0}
@@ -227,7 +227,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .field{position:relative;display:block}#who .field input,#lobform .field input{padding-right:54px}.field button{position:absolute;right:4px;bottom:4px;width:44px;height:44px;border-radius:12px;background:none;color:#8a5418;font-size:20px;font-weight:800}.field input:placeholder-shown+button{display:none}
 /* while playing there is only the game */
 .playing nav{display:none}
-#gate.in{pointer-events:none;animation:fadeout .5s 3.1s forwards}#gate.in .leaf{transition:transform .9s cubic-bezier(.5,0,.3,1);transform:scaleX(.1)}#gate.in .all{transition:transform 1.3s .75s cubic-bezier(.6,0,.8,.6);transform:scale(3.4)}#gate.in #inside{opacity:1;transition:opacity .6s 1.35s}#gate.in h1,#gate.in p,#gate.in .big{opacity:0;transition:opacity .3s}@keyframes fadeout{to{opacity:0}}
+#gate.in{pointer-events:none;animation:fadeout .5s 4.7s forwards}#gate.in .road{opacity:0;transform:scale(2.6);transition:transform 1.2s cubic-bezier(.5,0,.8,.6),opacity .5s .75s}#gate.in .leaf{transition:transform .9s 1.7s cubic-bezier(.5,0,.3,1);transform:scaleX(.1)}#gate.in .all{transition:transform 1.2s 2.45s cubic-bezier(.6,0,.8,.6);transform:scale(3.4)}#gate.in #inside{opacity:1;transition:opacity .6s 3s}#gate.in h1,#gate.in p,#gate.in .big{opacity:0;transition:opacity .3s}@keyframes fadeout{to{opacity:0}}
 /* Konark scene */
 #look{flex:1 1 0;min-height:240px;margin:0 -16px;overflow:hidden;background:#8ea6cf}#scene{display:block;width:100%;height:100%;overflow:visible}#sun,#men{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}.mallet{transform-origin:5px -56px;transform-box:view-box}.hit .mallet{animation:hit .2s ease-in 4}@keyframes hit{50%{transform:rotate(38deg)}}
 #konark h1{font-size:clamp(18px,5vw,28px);line-height:1.35;margin:0 0 10px}
@@ -258,7 +258,7 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper *,body.dawn #lobby
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gatet" hidden>
   <h1 id="gatet">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</h1>
   <p>ମା’ ରାମଚଣ୍ଡୀଙ୍କ ପୀଠ<br><span id="gatetime"></span></p>
-  <svg id="gatepic" viewBox="0 0 850 1536" aria-hidden="true"></svg><div id="inside" aria-hidden="true"></div>
+  <svg id="gatepic" viewBox="0 0 880 1536" aria-hidden="true"></svg><div id="inside" aria-hidden="true"></div>
   <button class="big" id="enter">ଭିତରକୁ ଆସନ୍ତୁ</button>
 </div>
 <div id="notice" role="status" hidden></div>
@@ -404,7 +404,7 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper *,body.dawn #lobby
 
 <script src="config.js?v=44de006c"></script>
 <script src="qr-v3.js?v=0c46d1cd"></script>
-<script src="stories.js?v=7e97e899"></script>
+<script src="stories.js?v=24acb5a3"></script>
 <script>
 "use strict";
 // No answer key in this file: the server marks the wheels.
@@ -537,7 +537,7 @@ function choose(q,a){
 $("opts").onclick=e=>{const b=e.target.closest(".opt");if(b&&!lock)choose(cur,+b.dataset.a)};
 
 /* ---------- pictures: shown at once from the site, and kept on the phone in the background ---------- */
-const pics=new Map(), ART=["gate","side","rim","broad","thin","lobby",...Array.from({length:24},(_,i)=>"s"+String(i+1).padStart(2,"0"))], artUrl=n=>`art/${n}.webp?v=${ART_V}`, art=n=>pics.get(n)||artUrl(n);
+const pics=new Map(), ART=["road","gate","side","rim","broad","thin","lobby",...Array.from({length:24},(_,i)=>"s"+String(i+1).padStart(2,"0"))], artUrl=n=>`art/${n}.webp?v=${ART_V}`, art=n=>pics.get(n)||artUrl(n);
 async function stockArt(){let c=null;try{c=await caches.open("art-"+ART_V);for(const k of await caches.keys())if(k.startsWith("art-")&&k!=="art-"+ART_V)caches.delete(k)}catch{}
   for(const n of ART){if(pics.has(n))continue;const u=artUrl(n);
     try{let r=c&&await c.match(u).catch(()=>null);if(!r){const net=navigator.connection||{};if(net.saveData||/2g/.test(net.effectiveType||""))continue;r=await fetch(u);if(!r.ok)throw 0;if(c)await c.put(u,r.clone()).catch(()=>{})}pics.set(n,URL.createObjectURL(await r.blob()))}
@@ -1033,17 +1033,19 @@ function work(){if(working||!waiting.length)return;working=true;const p=waiting.
     setTimeout(()=>{t.remove();if(on<SIDE)place();else $("sun").style.transform=`translateY(${330-((count-1)%24+1)/24*230}px)`;working=false;if(waiting.length)work();else if(ONLINE&&view&&count!==view.count)settleCount()},calm?1:waiting.length>2?150:750)})(t0)}
 $("add").onclick=()=>{const p=sampleP();people.push(p);arrive(p)};
 
-/* ---------- welcome: the entrance of the venue; the silver gates open and the temple is inside ---------- */
+/* ---------- welcome: the road gate of the venue; through it to the entrance, whose silver gates open to the temple ---------- */
 function gatePic(){
-  const pic=`<image href="${art("gate")}" x="-87" y="0" width="1024" height="1536"/>`, door=(c,x)=>`<clipPath id="door${c}"><rect x="${x}" y="1028" width="130" height="203"/></clipPath><g class="leaf ${c}"><g clip-path="url(#door${c})">${pic}</g></g>`;
-  return `<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9fc3f7"/><stop offset="1" stop-color="#9fc3f7" stop-opacity="0"/></linearGradient><g class="all">${pic}<rect x="-90" y="-3" width="1030" height="330" fill="url(#sky)"/><circle class="lamp" cx="424" cy="737" r="34" fill="#ffb62e" opacity=".5"/><svg x="295" y="1028" width="260" height="203" viewBox="0 560 1024 800" preserveAspectRatio="xMidYMid slice"><image href="${art("side")}" width="1024" height="1536"/></svg>${door("l",295)}${door("r",425)}<text x="424" y="873" text-anchor="middle" font-size="30" font-weight="800" fill="#ffe7a8">ମା’ ରାମଚଣ୍ଡୀ ପୀଠ</text></g>`}
+  const img=n=>`<image href="${art(n)}" x="-72" y="0" width="1024" height="1536"/>`, sky=`<rect x="-76" y="-3" width="1032" height="330" fill="url(#sky)"/>`, door=(c,x)=>`<clipPath id="door${c}"><rect x="${x}" y="1030" width="144" height="205"/></clipPath><g class="leaf ${c}"><g clip-path="url(#door${c})">${img("gate")}</g></g>`;
+  // the wheel on the road gate: eight broad and eight thin spokes, as at Konark
+  const small=`<g transform="translate(436 721.300)" stroke="#f1e0d0" fill="none"><circle r="35" fill="#a53a24" stroke="none"/><circle r="31.500" stroke-width="3.600"/>${Array.from({length:16},(_,i)=>`<path d="M0 -7V-30" stroke-width="${i%2?1.1:4}" transform="rotate(${i*22.5})"/>`).join("")}<circle r="7.500" fill="#f1e0d0" stroke="none"/><circle r="2.600" fill="#a53a24" stroke="none"/></g>`;
+  return `<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9fc3f7"/><stop offset="1" stop-color="#9fc3f7" stop-opacity="0"/></linearGradient><g class="all">${img("gate")}${sky}<svg x="296" y="1030" width="288" height="205" viewBox="0 200 1024 1230" preserveAspectRatio="xMidYMax slice"><image href="${art("side")}" width="1024" height="1536"/></svg>${door("l",296)}${door("r",440)}<text x="440" y="871" text-anchor="middle" font-size="29" font-weight="800" fill="#ffe7a8">ମା’ ରାମଚଣ୍ଡୀ ପୀଠ</text></g><g class="road">${img("road")}${sky}${small}</g>`}
 function welcome(on){if(on)closeStory();else if(open("build"))carve();const g=$("gate");g.hidden=!on;for(const e of document.querySelectorAll("body>header,body>main,body>nav,#notice"))e.inert=on;if(on){clock();$("gatepic").innerHTML=gatePic();$("inside").style.backgroundImage=`url("${art("side")}")`;$("enter").focus({preventScroll:true})}stayAwake()}
 // phone Back button and the title both lead back to the entrance
 addEventListener("popstate",e=>{const s=e.state||{};if(s.front){stopBand();$("roll").hidden=true;welcome(true)}else if(s.inside)welcome(false)});
 // from anywhere to the courtyard; from the courtyard to the entrance
 $("title").onclick=()=>$("home").click();
 $("home").onclick=()=>{if(!open("lobby"))return show("lobby");if((history.state||{}).inside)return history.back();history.replaceState({front:1},"");stopBand();welcome(true)};
-$("enter").onclick=e=>{if(e.isTrusted&&canFull&&store.get("full",false)&&!isFull())fill(true);history.pushState({inside:1},"");if(!open("scan"))show("lobby");conch(0);ghanta(.5,.12);if(e.isTrusted&&!talk){player.muted=true;player.src=bag.get("f/a2")||clip("f","a2");player.play().then(()=>{if(!talk)player.pause()},()=>{}).then(()=>player.muted=false)}$("gate").classList.add("in");setTimeout(()=>{welcome(false);$("gate").classList.remove("in");if(open("lobby")&&me().name&&canPlay())begin()},calm?300:3600)};   // somebody we know goes straight into the game
+$("enter").onclick=e=>{if(e.isTrusted&&canFull&&store.get("full",false)&&!isFull())fill(true);history.pushState({inside:1},"");if(!open("scan"))show("lobby");conch(0);ghanta(.5,.12);if(e.isTrusted&&!talk){player.muted=true;player.src=bag.get("f/a2")||clip("f","a2");player.play().then(()=>{if(!talk)player.pause()},()=>{}).then(()=>player.muted=false)}$("gate").classList.add("in");setTimeout(()=>{welcome(false);$("gate").classList.remove("in");if(open("lobby")&&me().name&&canPlay())begin()},calm?300:5200)};   // somebody we know goes straight into the game
 
 /* ---------- clock: India time from the server, so a wrong phone clock does no harm ---------- */
 let skew=0, lastSec=-1, asked=0;
