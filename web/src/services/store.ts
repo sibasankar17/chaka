@@ -10,7 +10,7 @@ export interface Kept {
   me: { name: string; village: string }; village: string;
   at: number; draft: Answer[] | null; helped: number[]; heard: number[];
   run: string | null; firsts: string;
-  mine: MyWheel[]; outbox: JoinBody[]; refused: { name: string; why: string }[];
+  mine: MyWheel[]; outbox: JoinBody[]; refused: { name: string; why: string; entry?: JoinBody }[];
   seen: { state: string; start: number | null; skew: number; at: number; round?: string } | null;
 }
 export const store = {

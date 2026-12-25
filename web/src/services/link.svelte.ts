@@ -15,6 +15,8 @@ export interface Backend {
   /** Needs no answer, and is not kept: the current state is told again after reconnecting. */
   tell(what: Do, data: unknown): void;
   ask<T>(what: Do, data: unknown): Promise<Result<T>>;
+  /** Something should have happened by now: ask what the state is. */
+  refresh(): void;
 }
 const PATIENCE = 12000;
 
@@ -43,6 +45,7 @@ export class Link implements Backend {
       this.again = window.setTimeout(() => this.connect(), this.wait * (.7 + Math.random() * .6)); this.wait = Math.min(60000, this.wait * 1.7);
     };
   }
+  refresh() { void this.post([]); }
   /** Closes the line for a moment; it comes back by itself. */
   drop() { this.ws?.close(); }
   private hear(d: Push) {

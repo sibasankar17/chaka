@@ -26,11 +26,12 @@ export class Demo implements Backend {
   private news(joined?: Joined) { this.on.view(this.view(), joined); }
 
   start(on: Listener) { this.on = on; this.news(); on.opened(); }
-  wake() {} tell() {}
+  wake() {} tell() {} refresh() {}
   async ask<T>(what: Do, data: unknown): Promise<Result<T>> {
     try {
       if (what === "mine") { const { key, ...r } = this.party.mine(data as MineBody); return { ok: (ON_SECRET ? r : { ...r, key }) as T }; }   // made-up answers are never shown as right
       if (what !== "join") return { error: "bad" };
+      if (this.party.crossed) this.again();                 // the demo never ends
       const { wheel } = this.party.join(data as JoinBody, Date.now()); return { ok: this.party.reply(wheel, this.view()) as T };
     } catch (e) { if (e instanceof Refuse) return { error: e.code }; throw e; }
   }
