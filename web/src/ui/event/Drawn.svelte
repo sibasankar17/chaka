@@ -17,7 +17,7 @@
   {#if !board.telling}…
   {:else if s}<b>{S.landed[0]}{num(s.q + 1)}{S.landed[1]}{letter(letterOf(s.a) ?? LETTERS[0])}</b><br>{S.hands}<br>{num(s.hits)}{S.hits}
     {#if hit.own.length}<div class={hit.won.length ? "got" : "miss"}>{#if hit.won.length}{fill(S.got, hit.won.length * POINTS.sun)}{#if hit.own.length > 1}<small>{hit.won.map(m => m.name || m.id).join(", ")}</small>{/if}{:else}{S.missed}{/if}<small>{S.total} +{num(caught() * POINTS.sun)}</small></div>{/if}
-  {:else}<b>{B.wait}</b><br>{S.wait}{/if}
+  {:else}<b class="wait">{B.wait}</b><br>{S.wait}{/if}
 </div>
 <div class="fresh" id="sunnames">{#if board.telling && s?.names}{#each s.names as name}<span>{name}</span>{/each}{#if more > 0}<span>+{num(more)}</span>{/if}{/if}</div>
 {#if !ONLINE}<div class="center"><button class="big" id="sunspin" disabled={!board.telling} onclick={demoSpin}>{S.spin}</button><button class="big alt" id="reveal" onclick={demoReveal}>{B.reveal}</button></div>{/if}

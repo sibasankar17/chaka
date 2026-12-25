@@ -18,7 +18,7 @@ export const newRound = ({ choices, twice }: Shape, random: Random = Math.random
   const of = <T>(v: T): T[] => Array(choices.length).fill(v);
   return { choices, second: choices.map((_, q) => twice.has(q)), answers: of<Answer>(null), cur: 0, last: [], guess: of<Answer>(null), helped: of(false),
     spent: of(0), heard: of(false), asked: of(false), carved: of(false), readyAt: of(0), kept: of(false), weigh: -1, rush: 0, skips: 0, taps: [],
-    inviteAt: 3 + Math.floor(random() * 2) };
+    inviteAt: 4 + Math.floor(random() * 3) };
 };
 
 /** A word of praise when a quarter, a half and three quarters are answered: which of the three, or -1. */

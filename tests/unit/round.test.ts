@@ -49,7 +49,7 @@ describe("a wheel in the making", () => {
     R.tapped(r, 99999); expect(r.taps).toHaveLength(1);
   });
   it("PLAY-8 the wheel invites every 4 to 6 answers, and not near the end", () => {
-    const r = R.newRound(shape(24), seeded(3)); expect([3, 4]).toContain(r.inviteAt); say(r, 0, 0); say(r, 1, 1);
+    const r = R.newRound(shape(24), seeded(3)); expect([4, 5, 6]).toContain(r.inviteAt); say(r, 0, 0); say(r, 1, 1);
     for (let i = 0; i < 100; i++) { R.planInvite(r); expect(r.inviteAt - 2).toBeGreaterThanOrEqual(4); expect(r.inviteAt - 2).toBeLessThanOrEqual(6); }
     r.inviteAt = 5; expect(R.mayInvite(r, 4)).toBe(false); expect(R.mayInvite(r, 5)).toBe(true); expect(R.mayInvite(r, 21)).toBe(false);
   });
