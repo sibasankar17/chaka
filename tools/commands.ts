@@ -35,6 +35,7 @@ export async function run(words: readonly string[]): Promise<number> {
     say(`${file} is ready, with three example questions.\nPlay it: npm run quiz -- dev ${name}`); return 0;
   }
   process.env.QUIZ = name;                                    // vite.config.ts reads it
+  process.env.VITE_CONFIG_NATIVE_IGNORE_WARNING ??= "true"; // nothing a developer of a quiz can do about it
   if (what === "check") {
     const l = await sound(name); if (!l) return 1; const { questions: q } = l.quiz, stories = q.filter(x => x.story).length;
     say(`${name} is all right: ${many(q.length, "question")}, ${stories === 1 ? "1 story" : stories + " stories"}${l.quiz.voices ? `, ${l.quiz.voices.clips.length * l.quiz.voices.speakers.length} clips` : ""}`); return 0;
