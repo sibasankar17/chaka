@@ -47,7 +47,7 @@ td:nth-child(2){white-space:normal;min-width:110px}td button{min-height:38px;pad
 "use strict";
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let pin="",data=null,arm=null;
-const SAY={wrong_pin:"That PIN is not right.",slow_down:"Too many tries. Wait 10 minutes.",no_pin:"ADMIN_PIN is missing in Cloudflare, or shorter than 8 characters.",bad_time:"That time has already passed, or is too far away.",cannot_count:"The countdown works only before the quiz opens.",not_closed:"Close the quiz first, then spin.",already_spun:"That spin already happened. Tap Refresh.",enough:"That was the last spin.",empty:"There is nothing to spin for yet.",spun:"The Sun wheel has already been spun, so nobody new can join. To practise again, delete all entries.",not_found:"That entry is already gone."};
+const SAY={wrong_pin:"That PIN is not right.",slow_down:"Too many tries. Wait 10 minutes.",no_pin:"ADMIN_PIN is missing in Cloudflare, or shorter than 8 characters.",bad_time:"That time has already passed, or is too far away.",cannot_count:"The countdown works only before the quiz opens.",not_closed:"Close the quiz first, then spin.",already_spun:"That spin already happened. Tap Refresh.",enough:"That was the last spin.",empty:"There is nothing to spin for yet.",spun:"The Sun wheel has been spun or the winners were shown, so nobody new can join. To practise again, delete all entries.",not_found:"That entry is already gone."};
 const STATE={waiting:"Not open yet",open:"Open: people can join",closed:"Closed: nobody can join",revealed:"Winners are showing"};
 const say=t=>{$("msg").textContent=t;$("msg").hidden=!t};
 async function ask(body){say("");
