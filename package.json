@@ -17,6 +17,7 @@
     "@cloudflare/workers-types": "^5.20261223.1",
     "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "playwright": "^1.66.1",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
     "typescript": "^7.1.2",
