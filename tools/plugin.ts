@@ -1,7 +1,7 @@
 // Hands the chosen quiz to the framework at build time: its content, its own look, and which options are on.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import type { Plugin, PreviewServer, UserConfig, ViteDevServer } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { TOP, loadQuiz, type Loaded } from "./load";
@@ -41,7 +41,7 @@ function handOver(first: Loaded): Plugin {
       const again = async (path: string) => {
         if (!now.sources.includes(path) && !(path.startsWith(first.dir) && /questions\.md$|quiz\.ts$/.test(path))) return;
         try {
-          now = await loadQuiz(first.quiz.name); if (JSON.stringify(now.quiz.options) !== key) return void server.restart();
+          now = await loadQuiz(first.quiz.name, dirname(first.dir)); if (JSON.stringify(now.quiz.options) !== key) return void server.restart();
           const m = server.moduleGraph.getModuleById("\0virtual:quiz"); if (m) server.moduleGraph.invalidateModule(m);
           server.ws.send(now.mistakes.length ? { type: "error", err: { message: now.mistakes.join("\n"), stack: "" } } : { type: "full-reload" });
         } catch (e) { server.ws.send({ type: "error", err: { message: String(e), stack: "" } }); }
@@ -75,8 +75,8 @@ function testServerOnly(): Plugin {
   return { name: "test-server-only", apply: "serve", configureServer: use, configurePreviewServer: use };
 }
 
-export async function configFor(name: string, mode: string): Promise<UserConfig> {
-  const l = await loadQuiz(name), pub = resolve(l.dir, "public"), o = l.quiz.options, port = +(process.env.QUIZ_PORT || 5173);
+export async function configFor(name: string, mode: string, quizzes?: string): Promise<UserConfig> {
+  const l = await loadQuiz(name, quizzes), pub = resolve(l.dir, "public"), o = l.quiz.options, port = +(process.env.QUIZ_PORT || 5173);
   const on = { TOGETHER: o.together, SECRET: o.secret, SUNWHEEL: o.sunwheel, GROUPS: o.groups, OTHERS: o.others, HELP: o.help, TWICE: o.twice.length > 0,
     STORIES: l.quiz.questions.some(q => q.story), VOICES: !!l.quiz.voices, PICTURES: !!l.quiz.pictures, HOOKS: mode === "hooks" };
   return {

@@ -9,8 +9,8 @@ import { checkOptions, readQuestions } from "../engine/read";
 export const TOP = process.cwd(), QUIZZES = resolve(TOP, "quizzes");
 export interface Loaded { quiz: Quiz; file: QuizFile; dir: string; mistakes: string[]; sources: string[] }
 
-export async function loadQuiz(name: string): Promise<Loaded> {
-  const dir = resolve(QUIZZES, name), md = resolve(dir, "questions.md"), ts = resolve(dir, "quiz.ts"), at = `quizzes/${name}/`;
+export async function loadQuiz(name: string, quizzes = QUIZZES): Promise<Loaded> {
+  const dir = resolve(quizzes, name), md = resolve(dir, "questions.md"), ts = resolve(dir, "quiz.ts"), at = `quizzes/${name}/`;
   if (!/^[a-z][a-z0-9-]*$/.test(name)) throw Error(`“${name}” cannot be the name of a quiz: small letters, digits and - only`);
   if (!existsSync(md)) throw Error(`${at}questions.md is missing. A new quiz begins with: npm run quiz -- new ${name}`);
   const read = readQuestions(readFileSync(md, "utf8")), sources = [md]; let file: QuizFile = {}, code = "";
