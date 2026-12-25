@@ -16,8 +16,8 @@ import { enter, openGate, show } from "./flow.svelte";
 
 /* ---------- what is kept on the phone. In demo mode the wheels are only in memory ---------- */
 function kept<K extends keyof Kept>(k: K, first: Kept[K], real = true) {
-  let v = $state.raw(real ? store.get(k, first) : first);
-  if (real) addEventListener("storage", e => { if (e.key === quiz.storage + k) v = store.get(k, first); });      // another window of the same phone
+  let v = $state.raw(ON_TOGETHER && real ? store.get(k, first) : first);
+  if (ON_TOGETHER && real) addEventListener("storage", e => { if (e.key === quiz.storage + k) v = store.get(k, first); });      // another window of the same phone
   return { get now() { return v; }, set now(x: Kept[K]) { v = x; if (real) store.set(k, x); }, again() { v = store.get(k, first); } };
 }
 export const person = kept("me", { name: "", village: "" }), sent = kept("mine", [], ONLINE), outbox = kept("outbox", [], ONLINE), refused = kept("refused", [], ONLINE);
@@ -81,7 +81,7 @@ export function setPerson(name: string, village: string) { person.now = { name, 
 const here = () => backend.tell("lamp", person.now.name ? person.now : null);
 export function tellFirsts() { const { run, firsts } = firstAnswers, r = view?.round; if (run && r && /[A-D]/.test(firsts)) backend.tell("firsts", { round: r, run, firsts }); }
 
-const { fitting } = searchBy(quiz.event.sounds); export { fitting };
+export const fitting = ON_TOGETHER ? searchBy(quiz.event.sounds).fitting : null!;
 export const groups = () => groupList(view?.places ?? [], view?.lobby?.villages ?? [], (view?.villages ?? []).map(g => g.v));
 let lastTag = "";
 /** A game tag for everybody who does not want to type a name; none that somebody here already has. */
@@ -149,7 +149,7 @@ export async function flush() {
 }
 
 /* ---------- the clock: the server's time, so a wrong phone clock does no harm ---------- */
-export const clock = clockIn(W.event.calendar, W.digits, quiz.event.zone);
+export const clock = ON_TOGETHER ? clockIn(W.event.calendar, W.digits, quiz.event.zone) : null!;
 let asked = 0, lastSec = -1;
 function tick() {
   const start = counting(), ms = start - now(), sec = start ? Math.ceil(ms / 1000) : Math.floor(now() / 1000); if (sec === lastSec) return; lastSec = sec;
