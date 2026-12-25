@@ -28,8 +28,9 @@ The stories in `voice/` were made with [Indic Tiny TTS: Odia](https://huggingfac
 by sulabhkatiyar (CC BY 4.0), trained on the Rasa voices of AI4Bharat. The words are in `stories.js`.
 To use a family member's voice instead, replace `voice/f/01.mp3` to `24.mp3` (or `voice/m/`).
 
-The three female wheel prompts (`voice/f/r1.mp3` through `r3.mp3`) and the wood, chisel and bell effects
-in `snd/` were generated with Sound. The game caches the effects with the voices and synthesises
+The wheel prompts use the same Odia model. Their text is in `LUCK` in `index.html`.
+The wood, chisel and bell effects in `snd/` were generated with Sound.
+The game caches the effects with the voices and synthesises
 the cues while the recordings are unavailable.
 
 ## Weak signal
