@@ -68,7 +68,7 @@ export const ENGLISH = {
     lobby: {
       another: "Is somebody else playing?", which: "Where are you from?", ready: "You are ready!", come: "Come, let us play!", closed: "Answering is over!", results: "The results are out!",
       sayForm: "# questions are waiting for you.", sayWait: "The game starts by itself. Keep this page open.", sayClosed: "The end is coming. Do not close the game.",
-      start: "Start the game", resume: "Go on playing", join: "Join in", board: "See the results", wipe: "Clear it and start again", wipeSure: "All answers will be cleared. Tap again", until: "Starts in", lit: " waiting",
+      start: "Start the game", resume: "Go on playing", join: "Join in", board: "See the results", wipe: "Clear it and start again", wipeSure: "All answers will be cleared. Tap again", until: "Starts in", lit: "waiting",
     },
     notice: { outbox: "Answers of # players will be sent when there is a signal.", soon: "The quiz starts soon.", over: "The results come soon! Do not close the game." },
     /** Why the server did not take the answers. */

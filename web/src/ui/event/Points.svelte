@@ -1,4 +1,4 @@
-<!-- Where the points of a wheel come from. -->
+<!-- Where the points come from. -->
 <script lang="ts">
   import type { Marks } from "../../../../engine/protocol";
   import { W, num } from "../../facts";

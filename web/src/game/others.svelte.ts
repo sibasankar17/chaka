@@ -6,7 +6,7 @@ import { uid } from "../services/env";
 import { store } from "../services/store";
 import { event, tellFirsts } from "./event.svelte";
 
-/** This wheel's first answers: only they count. `run` is a new random name for every wheel. */
+/** The first answers of this game: only they count. `run` is a new random name for every game. */
 export const mine = { run: ON_TOGETHER ? store.get("run", null) : null, firsts: ON_TOGETHER ? store.get("firsts", blank(N)) : "" };
 let turn = Math.floor(Math.random() * 3);
 

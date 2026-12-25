@@ -37,6 +37,7 @@ export class Demo implements Backend {
   }
 
   /* ---------- the organiser's buttons ---------- */
+  names() { return this.party.wheels.map(w => w.name); }
   add() { let n = 1, name = pick(people); const used = new Set(this.party.wheels.map(w => w.name)); while (used.has(name)) name = `${pick(people)} ${num(++n)}`; this.news(this.sample(name)); }
   spin() { try { if (this.party.state === "open") this.party.close(); this.party.spin(this.party.spins.length); this.news(); } catch { /* no spoke left */ } }
   reveal() { this.party.close(); this.party.reveal(); this.news(); }

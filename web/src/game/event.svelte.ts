@@ -1,6 +1,6 @@
-// The event as this phone knows it: what the server says, who plays here, and the wheels that were sent from here.
+// The event as this phone knows it: what the server says, who plays here, and what was sent from here.
 import type { JoinBody, JoinReply, Joined, MineReply, View } from "../../../engine/protocol";
-import { LETTERS, unpack, type Answer } from "../../../engine/rules";
+import { pack, unpack, type Answer } from "../../../engine/rules";
 import { clockIn, clean, groupList, searchBy, tagFor } from "../../../engine/text";
 import { N, W, fill, quiz } from "../facts";
 import { backend, demo } from "../services/backend";
@@ -8,22 +8,23 @@ import { ONLINE, uid } from "../services/env";
 import { sounds } from "../services/sound";
 import { store, type Kept, type MyWheel } from "../services/store";
 import { asking, at, petals, round, ui } from "./state.svelte";
+import { say } from "./say.svelte";
 import { announce, hush } from "./story.svelte";
 import * as P from "./play.svelte";
 import { mine as firstAnswers, newRun } from "./others.svelte";
-import { board, live, results, sunView } from "./board.svelte";
+import { board, live, results, reveal, sunView } from "./board.svelte";
 import { enter, openGate, show } from "./flow.svelte";
 
-/* ---------- what is kept on the phone. In demo mode the wheels are only in memory ---------- */
+/* ---------- what is kept on the phone. In demo mode what was sent is only in memory ---------- */
 function kept<K extends keyof Kept>(k: K, first: Kept[K], real = true) {
   let v = $state.raw(ON_TOGETHER && real ? store.get(k, first) : first);
   if (ON_TOGETHER && real) addEventListener("storage", e => { if (e.key === quiz.storage + k) v = store.get(k, first); });      // another window of the same phone
   return { get now() { return v; }, set now(x: Kept[K]) { v = x; if (real) store.set(k, x); }, again() { v = store.get(k, first); } };
 }
 export const person = kept("me", { name: "", village: "" }), sent = kept("mine", [], ONLINE), outbox = kept("outbox", [], ONLINE), refused = kept("refused", [], ONLINE);
-/** Own wheels that still have to roll into the temple. */
+/** One's own that still have to arrive on the screen with everybody's. */
 export const queue: Joined[] = [];
-/** The screen with everybody's wheels: somebody's wheel arrives; the number has changed. */
+/** The screen with everybody's: somebody has finished; the number has changed. */
 export const place = { arrive: (_: Joined) => {}, settle: () => {} };
 
 /* ---------- the server's word ---------- */
@@ -42,20 +43,24 @@ export function canPlay(): boolean {
   const v = view ?? old!; if (!view && v.state === "waiting" && !v.start) return false;
   return v.state === "open" || v.state === "waiting" && !!v.start && !backend.linked && Date.now() + (view ? skew : old!.skew) > v.start + 1500;
 }
-/** Closed, but nothing has been revealed yet: a full wheel can still be sent. */
+/** Closed, but nothing has been revealed yet: what is finished can still be sent. */
 export const canRoll = () => canPlay() || !!view && view.state === "closed" && !view.spins.length && P.done() === N;
 /** The moment of the start, or 0. */
 export const counting = () => ONLINE && view?.state === "waiting" && view.start || 0;
 
-/** A new round: the wheels and answers of the old one are forgotten. A wheel that was not sent yet is refused by the server, and that is said. */
-function forget() { sent.now = []; newRun(); if (round.answers.some(a => a != null)) P.newWheel(); }
+/** A new round: the answers of the old one are forgotten, sent or in the making. What was not sent yet is refused by the server, and that is said. */
+function forget() {
+  sent.now = []; refused.now = refused.now.filter(r => !r.entry); if (pending) { pending = null; ui.form = false; }
+  newRun(); if (round.answers.some(a => a != null)) P.anew();
+}
 
 function apply(v: View, joined?: Joined) {
   const was = view, before = was?.round ?? seen()?.round, n = v.spins.length, turned = was?.state !== v.state; view = v; skew = v.now - Date.now();
   if (v.state !== "revealed") { results.now = null; board.raced = false; }
   if (ONLINE) {
     store.set("seen", { state: v.state, start: v.start, skew, at: Date.now(), round: v.round });
-    if (before && before !== v.round || v.state === "waiting" && !v.count && (sent.now.length || P.done())) forget();
+    if (before && v.round ? before !== v.round : v.state === "waiting" && !v.count && (sent.now.length || P.done())) forget();      // a server of version 1 has no name for the round
+    if (!was) tellFirsts();
   }
   // it begins: everybody in the lobby starts together
   if (was?.state === "waiting" && v.state === "open") {
@@ -69,7 +74,9 @@ function apply(v: View, joined?: Joined) {
   if (news && ui.gate) openGate(false);
   if (news && !at("board") && !ui.form) { ui.roll = null; show("board"); return; }                                  // every phone sees the spin together
   if (was && turned && v.state === "waiting" && (at("board") || at("own") || at("place")) && !ui.form) { ui.roll = null; show("lobby"); return; }
-  if (at("board")) { if (turned || n < (was?.spins.length ?? 0)) live(); else if (n > (was?.spins.length ?? 0)) sunView(); }
+  if (at("board")) {                                                                                                // the demo's own buttons stand on that page
+    const old = was?.spins.length ?? 0; if (!ONLINE && turned && v.state === "revealed") reveal(); else if (ONLINE && turned || n < old) live(); else if (n > old) sunView();
+  }
   else if (n > board.shown) setTimeout(() => { if (!at("board")) board.shown = Math.max(board.shown, Math.min(n, view?.spins.length ?? 0)); }, 7000);
 }
 /** Nobody sees a question before the start, or after the close. */
@@ -86,64 +93,82 @@ export const groups = () => groupList(view?.places ?? [], view?.lobby?.villages 
 let lastTag = "";
 /** A game tag for everybody who does not want to type a name; none that somebody here already has. */
 export const newTag = () => lastTag = tagFor(quiz.event.tags, new Set([...view?.lobby?.names ?? [], ...(view?.recent ?? []).map(w => w.name), lastTag]));
+/** Whether there are any. */
+export const TAGGED = ON_TOGETHER && quiz.event.tags.length > 0;
 export const isTag = (s: string) => !!s && s === lastTag;
 
-/* ---------- own wheels ---------- */
+/* ---------- one's own ---------- */
 export interface Own { id: string; name: string; answers: string; place: number }
-export const myWheels = (): Own[] => [...sent.now, ...outbox.now.map(e => ({ id: e.req, name: e.name, answers: e.answers, place: 0 }))].filter(m => m.answers);
+/** Kept here until there is a signal. What is on its way at this moment does not count yet. */
+const unsent = () => outbox.now.filter(e => e.req !== form.sending);
+export const myWheels = (): Own[] => [...sent.now, ...unsent().map(e => ({ id: e.req, name: e.name, answers: e.answers, place: 0 }))].filter(m => m.answers);
 export const resultOf = (id: string) => results.now?.mine.find(m => m.id === id && (m.rank || m.guest && m.answers)) ?? null;
 export async function askMine() {
   const l = sent.now; if (!ONLINE || !l.length || view?.state !== "revealed") return;
   const r = await backend.ask<MineReply>("mine", { list: l.map(({ id, token }) => ({ id, token })) }); if (!r.ok || (view as View | null)?.state !== "revealed") return;
   results.now = r.ok; const by = new Map(r.ok.mine.map(m => [m.id, m]));
-  sent.now = sent.now.flatMap(m => { const x = by.get(m.id); return x ? [{ ...m, place: x.place }] : l.includes(m) ? [] : [m]; });      // a wheel the server no longer knows is forgotten
+  sent.now = sent.now.flatMap(m => { const x = by.get(m.id); return x ? [{ ...m, place: x.place }] : l.includes(m) ? [] : [m]; });      // what the server no longer knows is forgotten
 }
 
-/* ---------- sending a finished wheel ---------- */
-/** The name form: over the page if there is no name yet, or if the server did not take it. */
-export const form = $state({ name: "", village: "", why: "", busy: false });
-let pending: { req: string; answers: Answer[]; helped: number; round?: string; again?: JoinBody } | null = null;
+/* ---------- sending what is finished ---------- */
+/** The name form: over the page if there is no name yet, or if the server did not take it. `sending`: the request that is on its way. */
+export const form = $state({ name: "", village: "", why: "", busy: false, sending: "" });
+/** `again`: it was refused because of its name. `asked`: somebody wanted to see that form, so leaving it gives the entry up. */
+let pending: { req: string; answers: Answer[]; helped: number; round?: string; again?: JoinBody; asked?: boolean } | null = null;
 export const why = (code: string) => (W.event.why as Record<string, string>)[code] ?? W.event.whyElse;
 
-/** One tap rolls the finished wheel. */
+/** One tap sends the finished answers. They belong to the round of this moment, however long the form stays open. */
 export function roll() {
-  hush(); const { name, village } = person.now;
-  pending = { req: uid(), answers: [...round.answers], helped: round.helped.filter(Boolean).length }; Object.assign(form, { name, village, why: "" });
-  if (name) void send(); else ui.form = true;
+  if (form.busy) return; hush(); const { name, village } = person.now;
+  pending = { req: uid(), answers: [...round.answers], helped: round.helped.filter(Boolean).length, round: view?.round ?? seen()?.round };
+  Object.assign(form, { name, village, why: "" }); if (name) void send(); else ui.form = true;
 }
-/** A wheel that was refused because of its name: correct it and send it again. */
-export function correctName(entry: JoinBody, code: string) {
-  pending = { req: entry.req, answers: unpack(entry.answers), helped: entry.helped, round: entry.round, again: entry };
+/** Refused because of the name: correct it and send it again. */
+function correctName(entry: JoinBody, code: string, asked = false) {
+  pending = { req: entry.req, answers: unpack(entry.answers), helped: entry.helped, round: entry.round, again: entry, asked };
   Object.assign(form, { name: entry.name, village: entry.village, why: why(code) }); ui.form = true;
 }
-export function dropForm() { ui.form = false; pending = null; hold(); }
+const offered = new Set<string>();
+/** The form comes by itself once, as soon as nobody is in the middle of something. */
+function offerName() {
+  if (!refused.now.length || asking() || ui.form || ui.gate || ui.roll || ui.prefs || form.busy) return;
+  const r = refused.now.find(r => r.entry && !offered.has(r.entry.req)); if (r) { offered.add(r.entry!.req); correctName(r.entry!, r.why); }
+}
+/** The line about what was refused has been read. If only a name is wrong, the form comes back. */
+export function understood() { refused.now = refused.now.filter(r => r.entry); const r = refused.now[0]; if (r && !form.busy) correctName(r.entry!, r.why, true); }
+export function dropForm() {
+  const p = pending; ui.form = false; pending = null; if (p?.asked) refused.now = refused.now.filter(r => r.entry?.req !== p.req); hold();
+}
+/** It is kept on the phone first and only then sent, with the same request id every time: nothing is lost if the page is closed or
+ *  the reply does not come, and nothing arrives twice. */
 export async function send() {
   const p = pending, name = clean(form.name), village = clean(form.village); if (!p || form.busy || !name || ON_GROUPS && !village) return;
-  const known = p.round ?? view?.round ?? seen()?.round, entry: JoinBody = { req: p.req, ...(known && { round: known }), name, village, answers: p.answers.map(a => a == null ? "-" : LETTERS[a]).join(""), helped: p.helped };
-  form.busy = true; form.why = ""; const r = await backend.ask<JoinReply>("join", entry); form.busy = false; if (pending !== p) return;
+  const entry: JoinBody = { req: p.req, ...(p.round && { round: p.round }), name, village, answers: pack(p.answers), helped: p.helped };
+  form.busy = true; form.why = ""; form.sending = p.req; outbox.now = [...outbox.now.filter(e => e.req !== p.req), entry]; refused.now = refused.now.filter(r => r.entry?.req !== p.req);
+  const r = await backend.ask<JoinReply>("join", entry); form.busy = false; form.sending = "";
+  if (!r.later) outbox.now = outbox.now.filter(e => e.req !== p.req);
+  if (r.ok) { remember(entry, r.ok); queue.push({ id: r.ok.id, name }); } else if (r.error && p.again) refused.now = [...refused.now, { name, why: r.error, entry }];
+  if (pending !== p) return;                                                     // a new round has begun meanwhile
   if (r.error) { form.why = why(r.error); ui.form = true; sounds.nudge(); return; }
-  if (r.later) outbox.now = [...outbox.now.filter(e => e.req !== entry.req), entry];
-  else { remember(entry, r.ok!); queue.push({ id: r.ok!.id, name }); }
-  pending = null; ui.form = false; if (p.again) refused.now = refused.now.filter(x => x.entry?.req !== p.req); else { setPerson("", village); newRun(); P.newWheel(); }
+  pending = null; ui.form = false; if (!p.again) finished(village);
   ui.roll = { answers: p.answers, kept: !!r.later, guest: !!r.ok?.guest }; if (r.ok) apply(r.ok.view); if (!ui.roll) return;
   sounds.blessing(); petals();
 }
+/** Sent: the next person can play on the same phone. */
+function finished(village: string) { setPerson("", village); newRun(); P.anew(); }
 const remember = (e: JoinBody, d: JoinReply) => {
   const m: MyWheel = { id: d.id, token: d.token, place: d.place, name: e.name, answers: e.answers, ...(d.guest && { guest: true as const }) };
   sent.now = [...sent.now.filter(x => x.id !== m.id), m].slice(-60);
 };
 let flushing = false;
-/** Wheels that could not be sent are sent as soon as there is a signal. */
+/** What could not be sent goes as soon as there is a signal. */
 export async function flush() {
   if (!ONLINE || flushing) return; flushing = true; outbox.again();
-  for (const e of outbox.now) {
+  for (const e of unsent()) {
     const r = await backend.ask<JoinReply>("join", e); if (r.later) break;
     outbox.now = outbox.now.filter(x => x.req !== e.req);
-    if (r.ok) { remember(e, r.ok); apply(r.ok.view); }
-    else {
-      const wrong = r.error === "name_used" || r.error === "bad_name"; refused.now = [...refused.now, { name: e.name, why: r.error!, ...(wrong && { entry: e }) }];
-      if (wrong && !asking() && !ui.form && !ui.gate) correctName(e, r.error!);
-    }
+    if (r.ok) { remember(e, r.ok); apply(r.ok.view); if (r.ok.guest) say(W.event.roll.guest, 9000); }
+    else refused.now = [...refused.now, { name: e.name, why: r.error!, ...((r.error === "name_used" || r.error === "bad_name") && { entry: e }) }];
   }
   flushing = false;
 }
@@ -153,7 +178,7 @@ export const clock = ON_TOGETHER ? clockIn(W.event.calendar, W.digits, quiz.even
 let asked = 0, lastSec = -1;
 function tick() {
   const start = counting(), ms = start - now(), sec = start ? Math.ceil(ms / 1000) : Math.floor(now() / 1000); if (sec === lastSec) return; lastSec = sec;
-  time.now = now(); time.left = start ? ms : 0;
+  time.now = now(); time.left = start ? ms : 0; offerName();
   if (start && !ui.gate && at("lobby") && sec <= 10 && sec > 0) { sounds.drum(0, .6); sounds.small(0, .08); }
   if (start && ms < -2000 && Date.now() - asked > 4000) { asked = Date.now(); backend.refresh(); }
 }
@@ -163,7 +188,7 @@ export const countdown = () => { void time.now; const s = counting(); return s &
 /* ---------- the line under the header ---------- */
 export type Notice = { bad: Kept["refused"] } | { text: string } | null;
 export function notice(): Notice {
-  if (!ONLINE) return null; const bad = refused.now, n = outbox.now.length, L = W.event.lobby;
+  if (!ONLINE) return null; const bad = refused.now, n = unsent().length, L = W.event.lobby;
   if (bad.length) return { bad }; if (n) return { text: fill(W.event.notice.outbox, n) };
   if (at("lobby") || at("board") || at("own") && view?.state === "revealed" || !view) return null;             // the page says it itself
   if (counting()) return { text: `${L.until}: ${clock.left((void time.now, counting() - now()))}` };
@@ -171,22 +196,23 @@ export function notice(): Notice {
   if (view.state === "closed") { const c = ON_SUNWHEEL ? caught() : 0; return { text: !ON_SUNWHEEL ? W.event.notice.over : c ? fill(W.sun.caught, c * 10) : W.sun.soon }; }
   return null;
 }
-/** How often the Sun wheel has stopped on a wheel of this phone. */
+/** How often the draw has hit something sent from this phone. */
 export const caught = () => sent.now.reduce((n, m) => n + (view?.spins ?? []).slice(0, board.shown).filter(s => m.answers?.[s.q] === s.a).length, 0);
 export const typing = () => at("lobby") && !person.now.name && (canPlay() || (view?.state ?? "waiting") === "waiting");
 /** Who waits here now: names, and how many. */
-export const waiting = () => { const l = view?.lobby; return !ONLINE ? { n: view?.count ?? 0, names: (view?.recent ?? []).map(r => r.name) } : view?.state === "waiting" && l ? { n: l.n, names: l.names } : { n: 0, names: [] }; };
+export const waiting = () => { const l = view?.lobby; return !ONLINE ? { n: view?.count ?? 0, names: demo?.names() ?? [] } : view?.state === "waiting" && l ? { n: l.n, names: l.names } : { n: 0, names: [] }; };
 export const demoAdd = () => demo?.add();
 
 export function startEvent() {
+  // the page was closed while the answers were on their way: they are in the outbox, so they are not a game to go on with
+  if (P.done() === N && outbox.now.some(e => e.answers === pack(round.answers))) { finished(person.now.village); if (at("build")) show("lobby"); }
   backend.start({ view: apply, note: announce, opened: () => { here(); tellFirsts(); void flush(); } });
   setInterval(tick, 200);
   // the countdown ran out while there was no signal: begin anyway
   let knew = canPlay(); setInterval(() => { const p = canPlay(); if (p === knew) return; knew = p; if (p && at("lobby") && !ui.gate && !backend.linked && person.now.name && view?.state === "waiting") { sounds.call(0); play(); } }, 700);
   if (!ONLINE) return;
-  setInterval(() => { if (outbox.now.length) void flush(); }, 20000); addEventListener("online", () => void flush());
+  setInterval(() => { if (unsent().length) void flush(); }, 20000); addEventListener("online", () => void flush());
   document.addEventListener("visibilitychange", () => { if (!document.hidden) void flush(); });
-  if (refused.now.some(r => r.entry)) { const r = refused.now.find(r => r.entry)!; setTimeout(() => { if (!asking() && !ui.form && !ui.gate) correctName(r.entry!, r.why); }, 1500); }
 }
 /** The menu is away while somebody plays, or has only to say a name and wait. */
 export const menu = () => !at("build") && !(at("lobby") && ONLINE && !myWheels().length && (canPlay() || (view?.state ?? "waiting") === "waiting"));

@@ -1,17 +1,17 @@
-/* Everybody together: lobby, sending the wheel, all wheels, the winners. Left out of a quiz for one. */
+/* Everybody together: lobby, sending the answers, who has finished, the winners. Left out of a quiz for one. */
 body:not(.playing){padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom))}
 #roll{position:fixed;inset:0;background:var(--deep);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;overflow:hidden}
-#roll>:not(:first-child){flex:none}#roll>p:not(#late){margin:0;max-width:440px;font-weight:600;font-size:17px;line-height:1.45;text-wrap:balance}
+#roll>:not(:first-child){flex:none}#roll>p:not(#late){margin:0;max-width:440px;font-weight:600;font-size:17px;line-height:1.45;text-wrap:balance}#roll h1{margin:0}#roll .center{margin:4px}
 
-/* whose wheel? */
+/* who is this? */
 #who{position:fixed;inset:0;background:color-mix(in srgb,var(--night) 88%,transparent);z-index:19;display:grid;place-items:center;padding:16px;overflow:auto}
 #who form{background:var(--ivory);color:var(--ink);border-top:8px solid var(--trim2);border-radius:24px;padding:18px 20px 22px;width:min(100%,440px)}
-#who h1{font-size:28px}
+#who h1{font-size:28px}#who .seen{margin:8px 0 12px;font-size:16px}#whoform>.center,#lobform>.center{margin:0}
 #who label{display:block;font-weight:700;margin-top:10px}
 #who input{display:block;width:100%;font:inherit;font-size:21px;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--trim2);border-radius:16px;padding:9px 14px;min-height:54px}
 #who input:focus{outline:4px solid var(--A);outline-offset:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
-.chips.many{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,46px);justify-content:start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:14px;--m:linear-gradient(90deg,#0000,#000 var(--lf,0px),#000 calc(100% - var(--rf,0px)),#0000);-webkit-mask-image:var(--m);mask-image:var(--m)}.chips.many button{white-space:nowrap}/* more villages to the left or right: an arrow at that edge sways that way, and can be tapped */
+.chips.many{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,46px);justify-content:start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-14px;padding-right:14px;--m:linear-gradient(90deg,#0000,#000 var(--lf,0px),#000 calc(100% - var(--rf,0px)),#0000);-webkit-mask-image:var(--m);mask-image:var(--m)}.chips.many button{white-space:nowrap}/* more groups to the left or right: an arrow at that edge sways that way, and can be tapped */
 .sideways{position:relative}.sideways.l .chips{--lf:52px}.sideways.r .chips{--rf:52px}.sideways>button{display:none;position:absolute;top:50%;z-index:1;width:44px;height:64px;margin-top:-32px;padding:0;background:none}.sideways>button svg{display:block;width:32px;height:32px;margin:auto;border-radius:50%;background:var(--red);fill:none;stroke:var(--cream);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;animation:sway .8s ease-in-out infinite alternate}.sideways>.toleft{left:-14px;transform:scaleX(-1)}.sideways>.toright{right:-16px}.sideways.l>.toleft,.sideways.r>.toright{display:block}@keyframes sway{from{transform:translateX(-5px)}to{transform:translateX(3px)}}
 .chips button{background:var(--trim);color:var(--ink);font-weight:700;border-radius:20px;padding:7px 15px;min-height:42px}
 
@@ -19,12 +19,12 @@ body:not(.playing){padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom))
 #notice .ghost{background:var(--ink);color:#fff;margin-left:8px}
 #werr{background:var(--bad);border-radius:12px;padding:8px 12px;font-weight:700;margin:0 0 12px}
 #late{background:var(--pale);color:var(--ink);border-radius:14px;padding:8px 16px;font-weight:700;margin:0}
-/* my own wheel: the way to it, and the page itself */
+/* the way to one's own answers */
 .mycard{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:10px;width:100%;max-width:440px;margin:8px auto;padding:8px 16px 8px 10px;text-align:left;background:var(--ivory);color:var(--ink);border:3px solid var(--A);border-radius:18px;font-weight:800;font-size:clamp(17px,5.3vw,20px);line-height:1.3}
 .mycard svg{display:block;width:54px;height:54px}.mycard>span{min-width:0}.mycard:after{content:"›";font-size:30px;line-height:1;color:var(--red)}.mycard small{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:100%}
 /* leaderboard */
 .villages{list-style:none;margin:14px 0;padding:0}
-.villages li{display:grid;grid-template-columns:minmax(90px,150px) 1fr;align-items:center;gap:12px;font-weight:700;font-size:20px;margin:0;padding:6px 0;border-bottom:1px solid #ffffff26}
+.villages li{display:grid;grid-template-columns:minmax(90px,150px) 1fr;align-items:center;gap:12px;font-weight:700;font-size:20px;margin:0;padding:6px 0;border-bottom:1px solid #ffffff26}.villages .none{display:block;text-align:center}
 .rope{height:52px;position:relative;display:flex;align-items:center}
 .rope i{display:block;height:9px;border-radius:5px;background:linear-gradient(90deg,var(--trim2),var(--glow));width:calc((100% - 96px)*var(--p));transition:width 1s cubic-bezier(.3,1.2,.5,1)}
 .rope svg{width:52px;height:52px;flex:none;margin-left:-4px;transition:transform 1s}
@@ -45,14 +45,14 @@ body:not(.playing){padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom))
 .lane.r2 .rk{background:#e8e8ee;color:var(--ink)}.lane.r3 .rk{background:#d08a4a;color:var(--ink)}.lane.r1 .rk{background:var(--ink);color:var(--A)}
 .lane.stopped .track{opacity:.75}
 @media (min-width:700px){.lane>div:nth-child(2){display:grid;grid-template-columns:240px 1fr;align-items:center}.lane .nm{font-size:20px}}
-.how{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;background:var(--ivory);color:var(--ink);border-radius:18px;padding:12px 4px;text-align:center;font-weight:700;font-size:15px;line-height:1.3}.how b{display:block;font-size:26px;line-height:1.2;color:var(--red)}.how span+span{border-left:1px solid var(--line)}.how p{grid-column:1/-1;margin:10px 10px 0;padding-top:8px;border-top:1px solid var(--line);font-weight:600;text-wrap:balance}
+.how{display:grid;grid-template-columns:repeat(var(--n,3),1fr);margin:18px 0;background:var(--ivory);color:var(--ink);border-radius:18px;padding:12px 4px;text-align:center;font-weight:700;font-size:15px;line-height:1.3}.how b{display:block;font-size:26px;line-height:1.2;color:var(--red)}.how span+span{border-left:1px solid var(--line)}.how p{grid-column:1/-1;margin:10px 10px 0;padding-top:8px;border-top:1px solid var(--line);font-weight:600;text-wrap:balance}
 .lane .track:has(.pts){background:none;height:auto;opacity:1;margin:0}
 #awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;max-width:900px;margin:14px auto}
 #awards div{background:var(--ivory);color:var(--ink);border-radius:20px;padding:14px 18px;text-align:center;font-weight:700;font-size:21px;line-height:1.5}
 #awards h2{margin:0;font-size:24px}#awards small{display:block;font-weight:500;font-size:16px}
 #cd{width:max-content;margin:8px auto 14px;text-align:center;background:var(--red);color:var(--cream);border:4px solid var(--trim);border-radius:24px;padding:6px 26px 4px;white-space:nowrap;box-shadow:0 6px 0 var(--night)}#cd small{display:block;font-size:16px;font-weight:700}#cd b{display:block;font-size:40px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}#cd.last b{font-size:76px;line-height:1.15}
 #lobart{flex:1 1 0;min-height:0;position:relative;overflow:hidden;margin:20px -16px 0}
-/* the courtyard: everybody who has come lights a lamp */
+/* the lobby: everybody who has come lights a lamp */
 #lobby>p{text-align:center;font-weight:600;font-size:18px;margin:4px 0 10px}#lobby>h1{margin-top:14px}
 #lobform{background:var(--ivory);color:var(--ink);border-top:8px solid var(--trim2);border-radius:24px;padding:12px 18px 20px;width:100%;max-width:440px;margin:14px auto}
 #lobme{text-align:center;font-weight:700;font-size:22px;line-height:1.3}#lobme small{font-size:17px;font-weight:500}#lobme small:before{content:" · "}#lobme .ghost{font-size:16px;text-decoration:underline;text-underline-offset:5px;padding:8px}
@@ -67,7 +67,7 @@ body:not(.playing){padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom))
 /* ✕ inside a filled box clears it */
 .field{position:relative;display:block}#who .field input,#lobform .field input{padding-right:54px}.field button{position:absolute;right:4px;bottom:4px;width:44px;height:44px;border-radius:12px;background:none;color:var(--brown);font-size:20px;font-weight:800}.field input:placeholder-shown+button{display:none}
 .field button{top:4px;height:auto}#lobform .field input,#who .field input,#lobby.more1 #lobform .field input{padding-top:0;padding-bottom:0;line-height:1.8}#lobby.more1 #lobform .field input{padding-right:46px}#lobby.more1 #lobform .field #lname{padding-right:94px}
-/* the small wheel beside the name turns and brings another game tag */
+/* the sign beside the name turns and brings another game tag */
 #lobform .field #lname,#who .field #wname{padding-right:98px}.field input:is(#lname,#wname)+button{right:50px}.field .retag{display:grid;place-items:center;background:var(--red)}.retag svg{width:32px;height:32px;fill:none;stroke:var(--trim);stroke-width:2.6;transition:transform .9s cubic-bezier(.3,0,.2,1)}.retag .hub{fill:var(--A);stroke:none}
 /* while playing there is only the game */
 .playing nav{display:none}
@@ -76,5 +76,5 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:flex;j
 nav button{flex:1;max-width:150px;min-width:0;background:transparent;color:var(--ivory);border-radius:16px;padding:8px 2px 4px;font-weight:700;font-size:clamp(14px,3.9vw,18px);line-height:1.15}
 nav button[aria-current=page]{background:var(--trim);color:var(--ink)}
 
-/* all wheels, plainly; a quiz may bring its own place */
-.wheels{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;text-align:center;font-weight:600;font-size:14px;line-height:1.25}.wheels svg{display:block;width:62px;margin:0 auto 2px}.wheels li{overflow-wrap:anywhere}.wheels .you{color:var(--A)}
+/* who has finished, plainly; a quiz may bring its own place */
+.signs{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;text-align:center;font-weight:600;font-size:14px;line-height:1.25}.signs svg{display:block;width:62px;margin:0 auto 2px}.signs li{overflow-wrap:anywhere}.signs .you{color:var(--A)}

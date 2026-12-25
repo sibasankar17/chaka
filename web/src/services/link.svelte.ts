@@ -30,7 +30,7 @@ export class Link implements Backend {
   start(on: Listener) {
     this.on = on; this.connect();
     setTimeout(() => { if (!this.known && !this.room) void this.post([]); }, 5000);
-    addEventListener("online", () => { this.wait = 2000; this.connect(); });
+    addEventListener("online", () => { this.wait = 2000; this.connect(); }); addEventListener("offline", () => this.gone());
     document.addEventListener("visibilitychange", () => this.wake());
   }
   wake() { if (!document.hidden) { this.wait = Math.min(this.wait, 2000); this.connect(); } }
@@ -40,14 +40,17 @@ export class Link implements Backend {
     const ws = this.ws = new WebSocket(SERVER.replace(/^http/, "ws") + "/api" + this.room);
     ws.onopen = () => { this.linked = true; this.on.opened(); };
     ws.onmessage = e => { this.wait = 2000; try { this.hear(JSON.parse(e.data)); } catch (x) { console.error(x); } };
-    ws.onclose = () => {
-      this.ws = null; this.linked = false; for (const done of this.asked.values()) done({ later: true }); this.asked.clear();
-      this.again = window.setTimeout(() => this.connect(), this.wait * (.7 + Math.random() * .6)); this.wait = Math.min(60000, this.wait * 1.7);
-    };
+    ws.onclose = () => this.gone(ws);
+  }
+  /** The line is dead. A phone that loses its signal is not told so for a long time, so nobody waits for the socket to say it. */
+  private gone(ws = this.ws) {
+    if (!ws || this.ws !== ws) return; ws.onopen = ws.onmessage = ws.onclose = null; ws.close(); this.ws = null; this.linked = false;
+    for (const done of this.asked.values()) done({ later: true }); this.asked.clear();
+    this.again = window.setTimeout(() => this.connect(), this.wait * (.7 + Math.random() * .6)); this.wait = Math.min(60000, this.wait * 1.7);
   }
   refresh() { void this.post([]); }
   /** Closes the line for a moment; it comes back by itself. */
-  drop() { this.ws?.close(); }
+  drop() { this.gone(); }
   private hear(d: Push) {
     if ("view" in d) this.take(d.view);
     else if ("patch" in d) { if (!this.view) return; const [one, ...more] = d.joined ?? [], v = { ...this.view, ...d.patch } as View; this.take(v, one); for (const j of more) this.on.view(v, j); }
@@ -59,10 +62,10 @@ export class Link implements Backend {
 
   tell(what: Do, data: unknown) { if (this.linked) this.ws!.send(JSON.stringify([{ id: ++this.calls, do: what, data } satisfies Command])); }
   async ask<T>(what: Do, data: unknown): Promise<Result<T>> {
-    const id = ++this.calls, list: Command[] = [{ id, do: what, data }]; if (!this.linked) return this.post<T>(list);
+    const id = ++this.calls, list: Command[] = [{ id, do: what, data }], ws = this.ws; if (!this.linked || !ws) return this.post<T>(list);
     return Promise.race([
-      new Promise<Result<T>>(done => { this.asked.set(id, done as (r: Result<never>) => void); this.ws!.send(JSON.stringify(list)); }),
-      pause(PATIENCE).then((): Result<T> => { this.asked.delete(id); return { later: true }; }),
+      new Promise<Result<T>>(done => { this.asked.set(id, done as (r: Result<never>) => void); ws.send(JSON.stringify(list)); }),
+      pause(PATIENCE).then((): Result<T> => { if (this.asked.has(id)) this.gone(); return { later: true }; }),
     ]);
   }
   /** The same content as a plain request. As text/plain the browser does not first ask for permission with a second request. */

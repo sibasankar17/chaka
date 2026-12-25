@@ -1,29 +1,14 @@
-<!-- The winners' page: villages while people play, then the Sun wheel, then the race. -->
+<!-- The winners' page: the groups while people play, then the draw, then the race. Every phone sees it together. -->
 <script lang="ts">
-  import { LETTERS, letterOf } from "../../../../engine/rules";
-  import "../styles/sun.css";
-  import { W, letter, num } from "../../facts";
-  import { board, marked, spins } from "../../game/board.svelte";
-  import { event } from "../../game/event.svelte";
+  import { board } from "../../game/board.svelte";
   import { at } from "../../game/state.svelte";
-  import { Draw, Sign } from "../slots";
-  import Points from "./Points.svelte";
-
-  const B = W.event.board, v = $derived(event.view), s = $derived(ON_SUNWHEEL ? spins()[board.drawn - 1] : undefined);
+  import Drawn from "./Drawn.svelte";
+  import Leading from "./Leading.svelte";
+  import Race from "./Race.svelte";
 </script>
 
 <section class="view" id="board" hidden={!at("board")}>
-  <div id="live" hidden={board.part !== "live"}>
-    <h1>{B.leading}</h1>
-    <ul class="villages" id="villages">{#each v?.villages ?? [] as { v: name, n } (name)}<li><span>{name}</span><div class="rope"><i style:--p={n / (v!.villages[0]?.n || 1)}></i><Sign /><b>{num(n)}</b></div></li>{:else}<li>{B.first}</li>{/each}</ul>
-  </div>
-  {#if ON_SUNWHEEL}<div id="sunny" hidden={board.part !== "sun"}>
-    <h1>{W.sun.title}</h1>
-    {#if board.part === "sun"}<Draw answers={marked(board.drawn)} now={s?.q ?? -1} turned={board.rot} moving={!board.telling} />{/if}
-    <div id="sunsay" role="status">{#if !board.telling}…{:else if s}<b>{W.sun.landed[0]}{num(s.q + 1)}{W.sun.landed[1]}{letter(letterOf(s.a) ?? LETTERS[0])}</b>{:else}{W.sun.wait}{/if}</div>
-  </div>{/if}
-  <div id="race" hidden={board.part !== "race"}>
-    <h1 id="racetitle">{board.over ? `${board.lanes.filter(l => l.p.rank === 1).map(l => l.p.name).join(" · ")} ${B.won}` : B.race}</h1>
-    <div id="lanes">{#each board.lanes as l (l.p.id)}<div class={["lane", board.over && `r${l.p.rank}`, { stopped: l.stopped }]}><div class="rk">{board.over ? num(l.p.rank) : ""}</div><div><div class="nm">{l.p.name}<small>{l.p.village}</small></div><div class="track">{#if board.over}<Points of={l.p} />{/if}</div></div><div class="sc">{num(Math.floor(l.v))}</div></div>{/each}</div>
-  </div>
+  <div id="live" hidden={board.part !== "live"}><Leading /></div>
+  {#if ON_SUNWHEEL}<div id="sunny" hidden={board.part !== "sun"}><Drawn /></div>{/if}
+  <div id="race" hidden={board.part !== "race"}><Race /></div>
 </section>

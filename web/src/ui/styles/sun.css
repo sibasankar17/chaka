@@ -1,4 +1,4 @@
-/* The Sun wheel. */
+/* The draw. */
 #sunny:not([hidden]){flex:1;display:flex;flex-direction:column;justify-content:center}
 #sunny{overflow-x:clip;margin:0 -16px;padding:0 16px}
 #sunsay{text-align:center;font-weight:700;font-size:clamp(19px,2.6vw,26px);line-height:1.5;min-height:3em}
