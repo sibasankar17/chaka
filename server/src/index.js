@@ -2,7 +2,7 @@
 // One Durable Object holds the whole event, so two entries can never race each other.
 import { DurableObject } from "cloudflare:workers";
 
-const QUESTIONS = 24, MAX_ENTRIES = 3000, MAX_SCREENS = 600, TOP = 8, SUN = 10, MAX_SPINS = 12, GROUP = 5;
+const QUESTIONS = 24, MAX_ENTRIES = 3000, MAX_SCREENS = 600, TOP = 8, SUN = 10, MAX_SPINS = 12, PASS_DAYS = 14;
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
 });
@@ -52,6 +52,11 @@ export class Game extends DurableObject {
     if (!at || Date.now() < at) return false;
     this.unset("start"); this.set("state", "open"); return true;
   }
+  // Closed or revealed with no wheel left means the round is over: go back to the start, or every phone waits for a spin that cannot come.
+  empty() {
+    if (!["closed", "revealed"].includes(this.get("state", "waiting")) || this.sql.exec("SELECT 1 FROM entries LIMIT 1").toArray().length) return false;
+    this.sql.exec("DELETE FROM live"); this.sql.exec("DELETE FROM meta WHERE k NOT IN ('places', 'passes')"); return true;
+  }
   async alarm() {
     if (this.due()) return this.tell(this.view());
     const at = +this.get("start", 0); if (at) await this.ctx.storage.setAlarm(at);
@@ -60,7 +65,7 @@ export class Game extends DurableObject {
   async fetch(req) {
     try {
       const path = new URL(req.url).pathname.slice(5), ip = req.headers.get("cf-connecting-ip") || "local";
-      if (this.due()) this.tell(this.view());
+      if (this.due() || this.empty()) this.tell(this.view());
       if (path === "live") return this.screen(req);
       if (path === "state" && req.method === "GET") return json(this.view());
       if (req.method !== "POST") throw new Refuse("not_found", 404);
@@ -179,6 +184,7 @@ export class Game extends DurableObject {
     const state = this.get("state", "waiting"), v = {
       now: Date.now(), start: +this.get("start", 0) || null,
       state, count: this.sql.exec("SELECT COUNT(*) n FROM entries").one().n,
+      places: JSON.parse(this.get("places", "[]")),
       villages: this.sql.exec("SELECT village v, COUNT(*) n FROM entries GROUP BY village ORDER BY n DESC, v LIMIT 7").toArray(),
       recent: this.sql.exec("SELECT name, src FROM entries ORDER BY at DESC, rowid DESC LIMIT 6").toArray(),
     };
@@ -212,7 +218,16 @@ export class Game extends DurableObject {
     const lock = "pin:" + ip, h = this.hits.get(lock);
     if (h && h.until > Date.now() && h.n >= 10) throw new Refuse("slow_down", 429);
     const dig = s => crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)), [x, y] = await Promise.all([dig(pin), dig(given)]);
-    if (!crypto.subtle.timingSafeEqual(x, y)) { this.limit(lock, 1e9, 600000); throw new Refuse("wrong_pin", 401); }
+    // Signed in: after the PIN a browser gets a random pass, so it never has to keep the PIN itself.
+    // Only a hash of pass and PIN is stored here; a new PIN in Cloudflare ends every pass.
+    const now0 = Date.now(), passes = JSON.parse(this.get("passes", "[]")).filter(p => p.until > now0), isPass = /^s:[0-9a-f]{64}$/.test(given);
+    const mark = async t => [...new Uint8Array(await dig(t + "|" + pin))].map(b => b.toString(16).padStart(2, "0")).join("");
+    let pass = null;
+    if (isPass) { const m = await mark(given); if (!passes.some(p => p.m === m)) throw new Refuse("signed_out", 401); pass = m; }
+    else if (!crypto.subtle.timingSafeEqual(x, y)) { this.limit(lock, 1e9, 600000); throw new Refuse("wrong_pin", 401); }
+    let fresh = null;
+    if (b.do === "login") { fresh = "s:" + hex(32); this.set("passes", JSON.stringify([...passes, { m: await mark(fresh), until: now0 + PASS_DAYS * 864e5 }].slice(-10))); }
+    else if (b.do === "logout") { this.set("passes", JSON.stringify(b.all ? [] : passes.filter(p => p.m !== pass))); return json({ bye: true }); }
 
     const states = { open: "open", close: "closed", reveal: "revealed" };
     if (states[b.do]) {
@@ -229,6 +244,27 @@ export class Game extends DurableObject {
       this.unset("start"); await this.ctx.storage.deleteAlarm(); this.tell(this.view());
     } else if (b.do === "spin") {
       this.spin(b.n); this.tell(this.view());
+    } else if (b.do === "unspin") {
+      const spins = this.spins();
+      if (this.get("state") !== "closed") throw new Refuse("not_closed", 409);
+      if (!spins.length || b.n !== spins.length) throw new Refuse("already_spun", 409);
+      this.set("spins", JSON.stringify(spins.slice(0, -1))); this.tell(this.view());
+    } else if (b.do === "note") {                                   // a line on every open phone; nothing is stored
+      const note = clean(b.text); if (!note || note.length > 90) throw new Refuse("bad_text");
+      this.tell({ note });
+    } else if (b.do === "places") {                                 // the villages offered on the name form
+      if (!Array.isArray(b.list) || b.list.length > 60) throw new Refuse("bad");
+      const list = [], seen = new Set();
+      for (const x of b.list) { const v = clean(x), k = same(v); if (!k || v.length > 40 || seen.has(k)) continue; seen.add(k); list.push(v); }
+      this.set("places", JSON.stringify(list.slice(0, 30))); this.tell(this.view());
+    } else if (b.do === "edit") {                                   // a misspelt name, or a village typed in two ways
+      const name = clean(b.name), village = clean(b.village), rows = typeof b.from === "string" ? this.sql.exec("SELECT id, name FROM entries WHERE village=?", b.from).toArray() : this.sql.exec("SELECT id, name FROM entries WHERE id=?", String(b.id)).toArray();
+      if (!rows.length) throw new Refuse("not_found", 404);
+      if (!same(village) || village.length > 40 || typeof b.from !== "string" && (!same(name) || name.length > 40)) throw new Refuse("bad_name");
+      try { this.ctx.storage.transactionSync(() => { for (const e of rows) { const n = typeof b.from === "string" ? e.name : name; this.sql.exec("UPDATE entries SET name=?, village=?, who=? WHERE id=?", n, village, same(n) + "|" + same(village), e.id); } }); }
+      catch { throw new Refuse("name_used", 409); }
+      if (this.get("state") === "revealed") this.awards();
+      this.tell(this.view());
     } else if (b.do === "remove") {
       if (!this.sql.exec("DELETE FROM entries WHERE id=? RETURNING id", String(b.id)).toArray().length) throw new Refuse("not_found", 404);
       if (this.get("state") === "revealed") this.awards();
@@ -236,11 +272,12 @@ export class Game extends DurableObject {
     } else if (b.do === "reset") {
       if (b.confirm !== "DELETE ALL") throw new Refuse("confirm");
       await this.ctx.storage.deleteAlarm();
-      this.ctx.storage.transactionSync(() => { this.sql.exec("DELETE FROM entries"); this.sql.exec("DELETE FROM live"); this.sql.exec("DELETE FROM meta"); });
+      this.ctx.storage.transactionSync(() => { this.sql.exec("DELETE FROM entries"); this.sql.exec("DELETE FROM live"); this.sql.exec("DELETE FROM meta WHERE k NOT IN ('places', 'passes')"); });
       this.tell(this.view());
-    } else if (b.do !== "list") throw new Refuse("bad");
+    } else if (b.do !== "list" && b.do !== "login") throw new Refuse("bad");
+    if (this.empty()) this.tell(this.view());
     const all = this.ranked();
-    return json({ ...this.view(), key: !!this.key(), screens: this.ctx.getWebSockets().length, lobby: this.crowd().n, entries: all });
+    return json({ ...this.view(), key: !!this.key(), screens: this.ctx.getWebSockets().length, lobby: this.crowd().n, entries: all, typed: this.sql.exec("SELECT village v, COUNT(*) n FROM entries GROUP BY village ORDER BY village").toArray(), ...(fresh ? { pass: fresh } : {}) });
   }
 
   screen(req) {
@@ -270,18 +307,15 @@ export class Game extends DurableObject {
     this.soon = setTimeout(() => { this.soon = null; if (this.get("state", "waiting") === "waiting") this.tell({ lobby: this.crowd() }); }, 500);
   }
 
-  // How the others are doing, question by question: n = wheels that answered it, r = how many were right.
-  // Only the first answer of each wheel counts, and r moves only when another five have answered,
-  // so nobody can find the right letter by changing an answer and watching the number.
-  stats() { const s = JSON.parse(this.get("told", "null")); return s ? { n: s.n, r: s.r } : null; }
+  // How many wheels chose each of the four answers, question by question. Only the first answer of each wheel counts.
+  // It never says how many were right: beside these numbers that would give the key away.
+  stats() { const s = JSON.parse(this.get("told", "null")); return s && s.c ? s : null; }
   countOthers() {
-    const key = this.key(), old = JSON.parse(this.get("told", "null")), zero = () => Array(QUESTIONS).fill(0), n = zero(), r = zero();
+    const c = Array.from({ length: QUESTIONS }, () => [0, 0, 0, 0]);
     for (const { a } of this.sql.exec("SELECT first a FROM live UNION ALL SELECT answers a FROM entries WHERE src='paper'"))
-      for (let q = 0; q < QUESTIONS; q++) if (a[q] !== "-") { n[q]++; if (key && a[q] === key[q]) r[q]++; }
-    const g = old ? old.g : zero(), shown = old ? old.r : zero();
-    for (let q = 0; q < QUESTIONS; q++) { const k = Math.floor(n[q] / GROUP); if (k > g[q]) { g[q] = k; shown[q] = r[q]; } }
-    const now = JSON.stringify({ n, r: shown, g });
-    if (old && now === JSON.stringify({ n: old.n, r: old.r, g: old.g })) return;
+      for (let q = 0; q < QUESTIONS; q++) { const k = "ABCD".indexOf(a[q]); if (k >= 0) c[q][k]++; }
+    const now = JSON.stringify({ c });
+    if (now === this.get("told", "null")) return;
     this.set("told", now); this.tell({ stats: this.stats() });
   }
   othersChanged() {

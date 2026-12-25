@@ -2,70 +2,118 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Chaka · Organiser</title>
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#4a0d1d;color:#fff6e2;font:18px/1.45 "Noto Sans Oriya","Nirmala UI",system-ui,sans-serif}
-main{max-width:920px;margin:auto;padding:18px 16px 60px}
-h1{font-size:28px;margin:4px 0 14px}
-.card{background:#fff6e2;color:#24151a;border-radius:20px;padding:18px;margin:0 0 16px}
-button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 20px;min-height:48px;cursor:pointer;background:#ff9d00;color:#24151a}
-button.quiet{background:#f3cf7e}button.danger{background:#fff;color:#a3201a;border:2px solid #a3201a}button:disabled{opacity:.4;cursor:default}
-button:focus-visible,input:focus-visible{outline:4px solid #5a50b8;outline-offset:2px}
-input{font:inherit;width:100%;border:2px solid #c98a30;border-radius:12px;padding:11px 13px;background:#fff;color:#24151a}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.now{font-size:24px;font-weight:700;margin:0 0 4px}
-#msg{background:#ffe08a;color:#24151a;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:700}
-.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:8px;border-bottom:1px solid #dcc79f;white-space:nowrap}
-td:nth-child(2){white-space:normal;min-width:110px}td button{min-height:38px;padding:4px 12px;font-size:15px}
-@media (max-width:640px){th:nth-child(3),td:nth-child(3),th:nth-child(5),td:nth-child(5),th:nth-child(7),td:nth-child(7){display:none}td{padding:8px 4px}.row button{flex:1 1 40%}}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#4a0d1d;color:#fff6e2;font:17px/1.45 "Noto Sans Oriya","Nirmala UI",system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:4px 0 12px}
+#top{position:sticky;top:0;z-index:2;margin:-12px -12px 12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#33070f;border-bottom:2px solid #c98a30}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#33070f;border-top:2px solid #c98a30}
+#tabs button{background:none;color:#fff6e2;padding:6px 2px;min-height:52px;font-size:16px}#tabs [aria-selected=true]{background:#f3cf7e;color:#24151a}
+button,summary,a{-webkit-user-select:none;user-select:none;touch-action:manipulation}button:active{transform:scale(.98)}
+.acts button{min-height:56px}.acts button.go{order:-1;grid-column:1/-1;min-height:72px;font-size:22px}h2{font-size:21px;line-height:1.3;margin:0 0 6px}
+.card{background:#fff6e2;color:#24151a;border-radius:18px;padding:16px;margin:0 0 14px}.card>p{margin:0 0 12px}
+button{font:inherit;font-weight:700;border:0;border-radius:13px;padding:10px 16px;min-height:48px;cursor:pointer;background:#f3cf7e;color:#24151a}
+button.go{background:#ff9d00}button.danger{background:#fff;color:#a3201a;border:2px solid #a3201a}button.sure{background:#a3201a;color:#fff;border-color:#a3201a}button:disabled{opacity:.4;cursor:default}
+input:focus-visible,textarea:focus-visible{outline:4px solid #5a50b8;outline-offset:2px}
+input,textarea{font:inherit;width:100%;border:2px solid #c98a30;border-radius:12px;padding:10px 12px;background:#fff;color:#24151a}textarea{min-height:190px;resize:vertical}
+label{display:block;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}.row{display:flex;gap:10px;align-items:center}.row input{flex:1;min-width:0}
+.now{font-size:21px;font-weight:700;line-height:1.3;margin:0}
+#facts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 0;text-align:center;font-size:13px;line-height:1.2;color:#f3cf7e}#facts b{display:block;font-size:23px;line-height:1.2;color:#fff}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;max-width:496px;margin:auto;background:#ffe08a;color:#24151a;border-radius:14px;padding:13px 16px;font-weight:700;box-shadow:0 6px 22px #000a}
+.warn{background:#ffe0d6;border-radius:12px;padding:10px 12px;font-weight:600}
+ul.list{list-style:none;margin:12px 0 0;padding:0}ul.list li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #dcc79f}ul.list li>span{flex:1;min-width:0;overflow-wrap:anywhere}ul.list small{display:block;color:#6b4a3a}ul.list button{min-height:42px;padding:6px 12px;font-size:15px}
+summary{font-size:21px;font-weight:700;cursor:pointer;min-height:32px}details[open] summary{margin-bottom:10px}ol{margin:0;padding-left:22px}a{color:#7a1630}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,420px);background:#fff6e2;color:#24151a}dialog::backdrop{background:#000a}dialog label{margin-bottom:12px}
 </style>
 </head>
 <body><main>
-<h1>Chaka · Organiser</h1>
+<h1 id="title">Chaka · Organiser</h1>
 <p id="msg" role="status" hidden></p>
 <form class="card" id="login"><label for="pin">Organiser PIN</label>
-  <div class="row" style="margin-top:6px"><input id="pin" type="password" autocomplete="current-password" required style="flex:1;min-width:200px"><button>Enter</button></div></form>
+  <div class="row" style="margin-top:6px"><input id="pin" type="password" autocomplete="current-password" required><button class="go">Enter</button></div>
+  <p style="margin:10px 0 0">This browser then stays signed in for 14 days.</p></form>
 <div id="desk" hidden>
-  <div class="card"><p class="now" id="now"></p><p id="facts" style="margin:0 0 14px"></p>
-    <div class="row"><button data-do="open">Open the quiz</button><button data-do="close" class="quiet">Close the quiz</button><button id="spin">☀️ Spin the Sun wheel</button><button data-do="reveal">Reveal the winners</button><button data-do="list" class="quiet">Refresh</button></div></div>
-  <div class="card"><p class="now">Start countdown</p><p id="cdnow" style="margin:0 0 10px"></p>
-    <div class="row" id="cdset"><button data-min="1" class="quiet">1 min</button><button data-min="5" class="quiet">5 min</button><button data-min="10" class="quiet">10 min</button><button data-min="30" class="quiet">30 min</button>
-      <label style="flex:1 1 100%">Or pick the day and time<input type="datetime-local" id="cdat" style="margin-top:4px"></label><button id="cdgo">Start countdown</button></div>
+  <div id="top"><p class="now" id="now"></p><div id="facts"></div></div>
+  <section data-tab="run">
+  <div class="card"><p id="hint" style="font-weight:600"></p>
+    <div class="grid acts"><button data-do="open">Open the quiz</button><button data-do="close">Close the quiz</button><button id="spin">Spin the Sun wheel</button><button id="unspin">Undo last spin</button><button data-do="reveal">Reveal the winners</button><button id="reset" class="danger wide">Reset the quiz</button></div>
+    <p style="margin:10px 0 0">Reset deletes every wheel and starts a new round. The list is downloaded first. Your villages stay.</p></div>
+  <div class="card" id="cdcard"><h2>Start countdown</h2><p id="cdnow"></p>
+    <div class="grid" id="cdset"><button data-min="1">1 min</button><button data-min="5">5 min</button><button data-min="10">10 min</button><button data-min="30">30 min</button>
+      <label class="wide">Or pick the day and time<input type="datetime-local" id="cdat" style="margin-top:4px"></label><button id="cdgo" class="wide">Start countdown</button></div>
     <button id="cdstop" class="danger" hidden>Stop countdown</button></div>
-  <div class="card"><p class="now">On the day</p><ol style="margin:0;padding-left:22px"><li><a href="./#paper" target="_blank" rel="noopener">Print the paper sheets</a>, all from this one browser.</li><li>Everyone opens the game, writes their name and waits in the lobby. Start the countdown, or tap Open: all their phones begin together. Everyone builds a wheel.</li><li>Somebody without a phone? Give them a paper sheet. When it is coloured, scan its QR code, or open “କାଗଜରେ ଖେଳିବେ?” in the lobby, and photograph the wheel.</li><li>Close it. Ask everyone to keep the game open on their phone.</li><li>Spin the Sun wheel about 5 times. It turns on every phone together. Call it out too, for people with paper: “Who coloured 7-B? Hands up!”</li><li>Reveal the winners. If there is a tie at the top, close, spin once more, reveal again.</li></ol></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><p class="now">Entries</p><button class="quiet" id="csv">Download list</button></div>
-    <input id="find" placeholder="Find a name, village or number" aria-label="Find" style="margin:10px 0"><div class="wrap"><table><thead><tr><th>No.</th><th>Name</th><th>Village</th><th>Points</th><th>Sun</th><th>Rank</th><th>Empty</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
-  <div class="card"><p class="now">Start again</p><p style="margin:0 0 10px">Deletes every entry. Use it after practice, before the real quiz. Type DELETE ALL to confirm.</p>
-    <div class="row"><input id="sure" aria-label="Type DELETE ALL" style="max-width:220px"><button class="danger" id="reset" disabled>Delete all entries</button></div></div>
+  <form class="card" id="noteform"><h2>Message to every phone</h2><p>Shows at the top of every open game for 12 seconds. Write it in Odia.</p>
+    <div class="row"><input id="note" maxlength="90" required aria-label="Message"><button>Send</button></div></form>
+  </section><section data-tab="places" hidden>
+  <form class="card" id="placeform"><h2>Villages</h2><p>One village on each line. People tap theirs instead of typing it.</p>
+    <textarea id="places" aria-label="Villages, one on each line"></textarea><button style="margin-top:10px">Save villages</button>
+    <div id="typedbox"><p style="margin:16px 0 0;font-weight:600">Used on the wheels so far. If one village is written in two ways, rename it so that the village cup is fair.</p><ul class="list" id="typed"></ul></div></form>
+  </section><section data-tab="wheels" hidden>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Wheels</h2><button id="csv">Download list</button></div>
+    <input id="find" placeholder="Find a name, village or number" aria-label="Find" style="margin:10px 0 0"><ul class="list" id="rows"></ul></div>
+  </section><section data-tab="more" hidden>
+  <div class="card"><h2>Steps for the day</h2><ol><li><a href="./#paper" target="_blank" rel="noopener">Print the paper sheets</a>, all from this one browser.</li><li>Everyone opens the game, writes their name and waits in the lobby. Start the countdown, or tap Open: all their phones begin together.</li><li>Somebody without a phone? Give them a paper sheet. When it is coloured, scan its QR code, or open “କାଗଜରେ ଖେଳିବେ?” in the lobby, and photograph the wheel.</li><li>Close the quiz. Ask everyone to keep the game open on their phone.</li><li>Spin the Sun wheel about 5 times. It turns on every phone together. Call it out too, for people with paper: “Who coloured 7-ଖ? Hands up!”</li><li>Reveal the winners. If there is a tie at the top, close, spin once more, reveal again.</li></ol></div>
+  <div class="grid"><button id="out">Sign out</button><button id="outall">Sign out everywhere</button></div>
+  </section>
+  <div id="tabs" role="tablist"><button role="tab" data-to="run">Run</button><button role="tab" data-to="places">Villages</button><button role="tab" data-to="wheels">Wheels</button><button role="tab" data-to="more">Steps</button></div>
 </div>
+<dialog id="edit"><form method="dialog" id="editform"><h2 id="edith"></h2><label id="editn">Name<input id="ename" maxlength="40"></label><label>Village<input id="evill" maxlength="40" required list="vlist"></label><datalist id="vlist"></datalist><div class="grid"><button type="button" id="ecancel">Cancel</button><button class="go" value="ok">Save</button></div></form></dialog>
 </main>
 <script src="config.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-let pin="",data=null,arm=null;
-const SAY={wrong_pin:"That PIN is not right.",slow_down:"Too many tries. Wait 10 minutes.",no_pin:"ADMIN_PIN is missing in Cloudflare, or shorter than 8 characters.",bad_time:"That time has already passed, or is too far away.",cannot_count:"The countdown works only before the quiz opens.",not_closed:"Close the quiz first, then spin.",already_spun:"That spin already happened. Tap Refresh.",enough:"That was the last spin.",empty:"There is nothing to spin for yet.",spun:"The Sun wheel has been spun or the winners were shown, so nobody new can join. To practise again, delete all entries.",not_found:"That entry is already gone."};
+const PASS="chaka-organiser";let pass="",data=null,arm=null,busy=0;try{pass=localStorage.getItem(PASS)||""}catch{}
+const SAY={wrong_pin:"That PIN is not right.",signed_out:"Please enter the PIN again.",slow_down:"Too many tries. Wait 10 minutes.",no_pin:"ADMIN_PIN is missing in Cloudflare, or shorter than 8 characters.",bad_time:"That time has already passed, or is too far away.",cannot_count:"The countdown works only before the quiz opens.",not_closed:"Close the quiz first.",already_spun:"The page was out of date. Look again, then try once more.",enough:"That was the last spin.",empty:"There is nothing to spin for yet.",spun:"The Sun wheel has been spun or the winners were shown, so nobody new can join. Reset the quiz to play again.",not_found:"That is already gone.",bad_name:"Write a name and a village, up to 40 letters each.",name_used:"That name is already there for that village.",bad_text:"Write a message of up to 90 letters."};
 const STATE={waiting:"Not open yet",open:"Open: people can join",closed:"Closed: nobody can join",revealed:"Winners are showing"};
-const say=t=>{$("msg").textContent=t;$("msg").hidden=!t};
-async function ask(body){say("");
-  try{const r=await fetch(API+"/api/admin",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+pin},body:JSON.stringify(body)}),d=await r.json();
-    if(!r.ok){say(SAY[d.error]||"Something went wrong ("+d.error+").");return false}data=d;skew=d.now-Date.now();draw();count();return true}
-  catch{say("No connection to the quiz server.");return false}}
-function draw(){$("login").hidden=true;$("desk").hidden=false;$("now").textContent=STATE[data.state];
-  $("facts").textContent=`${data.count} wheels · ${data.screens} phones connected · ${data.lobby} in the lobby · ${data.spins.length} Sun spins`+(data.key?"":" · No answer key: right answers get no points");rows()}
-function rows(){const f=$("find").value.trim().toLowerCase();
-  $("rows").innerHTML=data.entries.filter(e=>!f||[e.id,e.name,e.village].join(" ").toLowerCase().includes(f)).map(e=>`<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(e.village)}</td><td>${esc(e.score)}</td><td>${e.sun||""}</td><td>${esc(e.rank??"–")}</td><td>${[...e.answers].filter(a=>a==="-").length||""}</td><td><button class="danger" data-id="${esc(e.id)}">Remove</button></td></tr>`).join("")||`<tr><td colspan="8">No entries.</td></tr>`}
-$("login").onsubmit=async e=>{e.preventDefault();pin=$("pin").value.trim();if(!API)return say("The quiz server is not connected yet.");if(await ask({do:"list"}))$("pin").value=""};
-document.querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>twice(b,b.dataset.do==="list"||b.dataset.do==="open"&&data.state==="waiting",()=>ask({do:b.dataset.do})));
+let sayT;const say=t=>{clearTimeout(sayT);$("msg").textContent=t;$("msg").hidden=!t;if(t)sayT=setTimeout(()=>$("msg").hidden=true,6000)};$("msg").onclick=()=>say("");
+function tab(t){document.querySelectorAll("[data-tab]").forEach(x=>x.hidden=x.dataset.tab!==t);document.querySelectorAll("[data-to]").forEach(b=>b.setAttribute("aria-selected",b.dataset.to===t));scrollTo(0,0)}
+document.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>tab(b.dataset.to));tab("run");
+// the screen stays on while the organiser is at work
+let lamp=null;async function awake(){try{if(data&&!document.hidden&&!lamp&&navigator.wakeLock){lamp=await navigator.wakeLock.request("screen");lamp.onrelease=()=>lamp=null}}catch{lamp=null}}addEventListener("pointerup",awake);
+function keep(p){pass=p;try{p?localStorage.setItem(PASS,p):localStorage.removeItem(PASS)}catch{}}
+function door(){data=null;$("title").hidden=false;$("login").hidden=false;$("desk").hidden=true}
+// quiet: the page refreshing itself, which must not wipe a message or disturb a button
+async function ask(body,{quiet=false,pin}={}){if(!quiet){say("");busy++}
+  try{const r=await fetch(API+"/api/admin",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+(pin||pass)},body:JSON.stringify(body)}),d=await r.json();
+    if(!r.ok){if(d.error==="signed_out"){keep("");door()}if(!quiet||d.error==="signed_out")say(SAY[d.error]||"Something went wrong ("+d.error+").");return false}
+    if(d.bye)return true;if(d.pass)keep(d.pass);if(quiet&&(busy||arm))return true;data=d;skew=d.now-Date.now();draw();count();return true}
+  catch{if(!quiet)say("No connection to the quiz server.");return false}finally{if(!quiet)busy--}}
+function draw(){$("title").hidden=$("login").hidden=true;$("desk").hidden=false;const s=data.state,n=data.spins.length;$("now").textContent=STATE[s];
+  $("hint").textContent=(s==="waiting"?data.start?"The countdown is running.":"Next: start the countdown or open the quiz.":s==="open"?"Next: close it when everybody has finished.":s==="closed"?n<5?`Next: spin the Sun wheel (${n} of about 5).`:"Next: reveal the winners.":"Finished. Reset the quiz to play again.")+(data.key?"":" No answer key is set, so right answers get no points.");
+  $("facts").innerHTML=[[data.count,"wheels"],[data.screens,"phones"],[data.lobby,"in the lobby"],[n,"Sun spins"]].map(([v,t])=>`<span><b>${v}</b>${t}</span>`).join("");
+  const next=s==="waiting"?"open":s==="open"?"close":s==="closed"?n<5&&data.count?"spin":"reveal":"";
+  for(const b of document.querySelectorAll("[data-do]")){const d=b.dataset.do;b.classList.toggle("go",d===next);b.disabled=d==="open"?s==="open"||n>0||s==="revealed":d==="close"?s==="closed"||s==="waiting":s==="revealed"||!data.count||s==="waiting";b.hidden=b.disabled}
+  $("spin").classList.toggle("go",next==="spin");if(!spinning)$("spin").disabled=s!=="closed"||!data.count;$("spin").hidden=s!=="closed"||!data.count;$("unspin").disabled=spinning;$("unspin").hidden=s!=="closed"||!n;$("cdcard").hidden=s==="open"||s==="revealed"||n>0;
+  if(document.activeElement!==$("places")&&!dirty)$("places").value=(data.places||[]).join("\n");
+  $("typedbox").hidden=!data.typed.length;$("typed").innerHTML=data.typed.map(t=>`<li><span>${esc(t.v)}<small>${t.n} ${t.n===1?"wheel":"wheels"}</small></span><button type="button" data-v="${esc(t.v)}">Rename</button></li>`).join("");
+  $("vlist").innerHTML=[...new Set([...(data.places||[]),...data.typed.map(t=>t.v)])].map(v=>`<option value="${esc(v)}">`).join("");rows()}
+function rows(){const f=$("find").value.trim().toLowerCase(),shown=data.entries.filter(e=>!f||[e.id,e.name,e.village].join(" ").toLowerCase().includes(f));
+  $("rows").innerHTML=shown.map(e=>{const empty=[...e.answers].filter(a=>a==="-").length;return `<li><span>${esc(e.rank)}. ${esc(e.name)}<small>${esc(e.village)} · ${esc(e.score)} points${empty?` · ${empty} empty`:""} · ${esc(e.id)}</small></span><button data-e="${esc(e.id)}">Edit</button><button class="danger" data-id="${esc(e.id)}">Remove</button></li>`}).join("")||`<li><span>${f?"Nobody found.":"No wheels yet."}</span></li>`}
+$("login").onsubmit=async e=>{e.preventDefault();const p=$("pin").value.trim();if(!API)return say("The quiz server is not connected yet.");if(await ask({do:"login"},{pin:p}))$("pin").value=""};
+document.querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>twice(b,b.dataset.do==="open"&&data.state==="waiting",()=>ask({do:b.dataset.do})));
 // Second tap confirms anything that people will notice.
-function twice(b,now,go){if(now)return go();if(arm&&arm.b===b){clearTimeout(arm.t);b.textContent=arm.x;arm=null;return go()}
-  if(arm){clearTimeout(arm.t);arm.b.textContent=arm.x}const x=b.textContent;b.textContent="Tap again to confirm";arm={b,x,t:setTimeout(()=>{b.textContent=x;arm=null},4000)}}
-$("rows").onclick=e=>{const b=e.target.closest("[data-id]");if(b)twice(b,false,()=>ask({do:"remove",id:b.dataset.id}))};
+function twice(b,now,go,q="Tap again to confirm"){if(now)return go();const off=()=>{if(!arm)return;clearTimeout(arm.t);arm.b.textContent=arm.x;arm.b.classList.remove("sure");arm=null};
+  if(arm&&arm.b===b){off();return go()}off();arm={b,x:b.textContent,t:setTimeout(off,5000)};b.textContent=q;b.classList.add("sure")}
+$("rows").onclick=e=>{const b=e.target.closest("[data-id]"),c=e.target.closest("[data-e]");if(b)twice(b,false,()=>ask({do:"remove",id:b.dataset.id}));if(c){const x=data.entries.find(y=>y.id===c.dataset.e);if(x)edit("Edit "+x.id,x.name,x.village,(name,village)=>({do:"edit",id:x.id,name,village}))}};
+$("typed").onclick=e=>{const b=e.target.closest("[data-v]");if(b)edit("Rename the village on all its wheels",null,b.dataset.v,(n,village)=>({do:"edit",from:b.dataset.v,village}))};
+let saveEdit=null;function edit(h,name,village,body){$("edith").textContent=h;$("editn").hidden=name===null;$("ename").value=name||"";$("evill").value=village;saveEdit=body;$("edit").returnValue="";$("edit").showModal()}
+$("ecancel").onclick=()=>$("edit").close();$("edit").onclose=()=>{if($("edit").returnValue==="ok"&&saveEdit)ask(saveEdit($("ename").value,$("evill").value)).then(ok=>ok&&say("Saved."));saveEdit=null};
+let dirty=false;$("places").oninput=()=>dirty=true;
+$("placeform").onsubmit=async e=>{e.preventDefault();dirty=false;$("places").blur();if(await ask({do:"places",list:$("places").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30)}))say(data.places.length?`Saved. ${data.places.length} villages are on every phone.`:"Saved. The list is empty.");else dirty=true};
+$("noteform").onsubmit=async e=>{e.preventDefault();if(await ask({do:"note",text:$("note").value})){$("note").value="";say(`Sent to ${data.screens} phones.`)}};
+$("out").onclick=async()=>{await ask({do:"logout"});keep("");door();say("Signed out.")};
+$("outall").onclick=()=>twice($("outall"),false,async()=>{if(await ask({do:"logout",all:true})){keep("");door();say("Signed out on every phone and computer.")}});
 const KA=a=>"କଖଗଘ"["ABCD".indexOf(a)]||a;
-$("spin").onclick=async()=>{const b=$("spin");b.disabled=true;const ok=await ask({do:"spin",n:data.spins.length});if(ok){const s=data.spins.at(-1);say(`Spinning… it will land on ${s.q+1}-${KA(s.a)} (${s.hits} wheels)`)}setTimeout(()=>b.disabled=false,ok?8000:800)};
+let spinning=false;
+$("spin").onclick=async()=>{spinning=true;$("spin").disabled=true;const ok=await ask({do:"spin",n:data.spins.length});if(ok){if(navigator.vibrate)navigator.vibrate(80);const s=data.spins.at(-1);say(`Spinning… it will land on ${s.q+1}-${KA(s.a)} (${s.hits} wheels)`)}setTimeout(()=>{spinning=false;if(data)draw()},ok?8500:800)};
+$("unspin").onclick=()=>twice($("unspin"),false,async()=>{if(await ask({do:"unspin",n:data.spins.length}))say("The last spin is taken back.")});
 let skew=0,late=0;const left=()=>data.start-(Date.now()+skew);
 function count(){if(!data)return;const on=!!data.start,s=Math.max(0,Math.ceil(left()/1000)),p=n=>String(n).padStart(2,"0");
   $("cdset").hidden=on;$("cdstop").hidden=!on;
@@ -75,10 +123,15 @@ setInterval(count,250);
 document.querySelectorAll("[data-min]").forEach(b=>b.onclick=()=>ask({do:"countdown",at:Date.now()+skew+b.dataset.min*60000}));
 $("cdgo").onclick=()=>{const t=new Date($("cdat").value).getTime();if(!t)return say("Pick the day and time first.");ask({do:"countdown",at:t})};
 $("cdstop").onclick=()=>twice($("cdstop"),false,()=>ask({do:"stop_countdown"}));
-$("find").oninput=rows;$("sure").oninput=()=>$("reset").disabled=$("sure").value!=="DELETE ALL";
-$("reset").onclick=async()=>{if(await ask({do:"reset",confirm:$("sure").value})){$("sure").value="";$("reset").disabled=true;say("All entries deleted. The quiz is not open.")}};
-$("csv").onclick=()=>{const c=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
+$("find").oninput=()=>data&&rows();
+$("reset").onclick=()=>{const n=data.count;twice($("reset"),false,async()=>{if(n)saveList();if(await ask({do:"reset",confirm:"DELETE ALL"}))say(n?`Reset. ${n} ${n===1?"wheel":"wheels"} deleted, the list was downloaded first.`:"Reset. The quiz is not open.")},n?`Tap again: delete ${n} ${n===1?"wheel":"wheels"}`:"Tap again to reset")};
+$("csv").onclick=()=>saveList();
+function saveList(){const c=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
   const t="\ufeff"+[["No","Name","Village","From","Points","Built","Right","Sun","Surprise","Rank","Answers","Time"],...data.entries.map(e=>[e.id,e.name,e.village,e.src,e.score,e.built,e.right,e.sun,e.own,e.rank,e.answers,new Date(e.at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})])].map(r=>r.map(c).join(",")).join("\r\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="chaka-entries.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="chaka-entries.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+// stays signed in, and looks again every few seconds
+if(pass&&API)ask({do:"list"});
+setInterval(()=>{if(data&&!document.hidden&&!busy&&!arm&&!$("edit").open)ask({do:"list"},{quiet:true})},5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&data)ask({do:"list"},{quiet:true})});
 </script>
 </body></html>
