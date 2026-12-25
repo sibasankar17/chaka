@@ -8,9 +8,9 @@ async function playing(name, { draft = [], cur = 0, ...kept } = {}) {
   await p.addInitScript(({ all, cur, kept }) => {
     if (!sessionStorage.begun) { sessionStorage.begun = 1; for (const [k, v] of Object.entries({ draft: all, at: cur, ...kept })) localStorage.setItem("chaka-" + k, JSON.stringify(v)); }
     const Own = window.Audio; window.Audio = function (...a) { return window.player = new Own(...a); };
-    window.said = []; addEventListener("DOMContentLoaded", () => setInterval(() => { const f = !player.paused && !player.muted && player.dataset.file; if (f && said.at(-1) !== f) said.push(f); if (!f && said.at(-1)) said.push(""); }, 30));
+    window.said = []; addEventListener("DOMContentLoaded", () => setInterval(() => { if (!window.player) return; const f = !player.paused && !player.muted && player.dataset.file; if (f && said.at(-1) !== f) said.push(f); if (!f && said.at(-1)) said.push(""); }, 30));
   }, { all, cur, kept });
-  await p.goto(URL); await p.waitForSelector("#qpanel"); await p.waitForSelector("#opts:not(.wait)"); await Z(1200); return p;
+  await p.goto(URL); await p.waitForSelector("#qpanel"); await p.waitForFunction(() => window.player && window.said); await p.waitForSelector("#opts:not(.wait)"); await Z(1200); return p;
 }
 const say = p => p.evaluate(() => document.getElementById("say").hidden ? "" : document.getElementById("say").textContent), voice = p => p.evaluate(() => player.paused ? "" : player.dataset.file);
 const heard = (p, re, timeout = 6000) => p.waitForFunction(re => said.some(f => new RegExp(re).test(f)), re, { timeout }).then(() => true, () => false);
