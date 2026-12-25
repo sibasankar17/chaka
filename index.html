@@ -14,50 +14,75 @@
 :root{
   --red:#7a1630; --deep:#3a0a18; --stone:#f3cf7e; --stone2:#c98a30; --lilac:#574f9c; --ivory:#fff6e2; --ink:#2a0d0b;
   --A:#ff9d00; --B:#d6246e; --C:#0f8a4b; --D:#5a50b8;
-  --D0:min(116vw,74vh);
+  --D0:min(116vw,56vh); --bar:60px;
 }
 *{box-sizing:border-box}
-html{height:100%}body{margin:0;min-height:100%}
-body{background:linear-gradient(#4a0d1d,#74162c 42%,#99303a 76%,#c0603a) fixed;color:var(--ivory);font:500 18px/1.4 "Baloo Bhaina 2","Noto Sans Oriya","Nirmala UI",system-ui,sans-serif;overflow-x:hidden;padding-bottom:84px}
+html{height:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(#4a0d1d,#74162c 42%,#99303a 76%,#c0603a) fixed;color:var(--ivory);font:500 18px/1.4 "Baloo Bhaina 2","Noto Sans Oriya","Nirmala UI",system-ui,sans-serif;overflow-x:hidden;padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom))}
+body.playing{padding-bottom:env(safe-area-inset-bottom)}
 button,label.btn{font:inherit;cursor:pointer;border:0}
 button:focus-visible,label.btn:focus-within,a:focus-visible{outline:4px solid #fff;outline-offset:3px}
 [hidden]{display:none!important}
 
 /* carved stone frieze */
-.frieze{display:block;width:100%;height:26px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px 2px;max-width:1000px;margin:auto}
-header #home{font-weight:700;font-size:16px;line-height:1.25;background:none;color:inherit;text-align:left;padding:8px 0;min-height:44px}#home:before{content:"‹ ";color:var(--A);font-size:1.3em;line-height:1}
-#mute{background:var(--deep);color:var(--ivory);width:44px;height:44px;border-radius:50%;font-size:20px;flex:none}
+.frieze{display:block;width:100%;height:20px;flex:none}
+/* one line at the top: where we are, or what the game has to say. It never changes height */
+header{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;padding:0 8px 0 16px;width:100%;max-width:1000px;margin:0 auto}
+header #home{font-weight:700;font-size:clamp(12px,3.7vw,16px);white-space:nowrap;line-height:1.25;background:none;color:inherit;text-align:left;padding:0;height:100%}#home:before{content:"‹ ";color:var(--A);font-size:1.3em;line-height:1}
+header.saying #home{visibility:hidden}
+#say{position:absolute;left:16px;right:64px;top:0;height:100%;margin:0;display:flex;align-items:center;color:#ffd78a;font-weight:700;font-size:16px;line-height:1.25}
+#gear{background:none;color:var(--ivory);width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center}#gear svg{width:26px;height:26px}
 
-main{max-width:1000px;margin:auto}
-.view{padding:0 16px}
+main{max-width:1000px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column}
+.view{flex:1;display:flex;flex-direction:column;padding:0 16px}.view>*{flex:none}
 h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;text-align:center;text-wrap:balance}
 
-/* Build: the wheel rises like the sun above the question */
-.rise{position:relative;height:calc(var(--D0)*.63);overflow:hidden;margin:0 -16px;transition:height .8s cubic-bezier(.3,1.3,.5,1)}
-.rise svg{position:absolute;left:50%;top:6px;width:var(--D0);height:var(--D0);margin-left:calc(var(--D0)/-2)}
-.done .rise{--D0:min(94vw,56vh);height:calc(var(--D0) + 12px)}
-.panel{position:relative;background:var(--ivory);color:var(--ink);border-radius:26px;padding:16px 16px 14px;max-width:760px;margin:-8px auto 0;box-shadow:0 -9px 0 var(--stone2),0 -15px 0 #8a5418}
-.q{font-size:clamp(20px,3.6vw,27px);font-weight:700;line-height:1.35;margin:0 0 12px;min-height:2.7em;display:flex;align-items:center;gap:12px;text-wrap:pretty}
-.q i{font-style:normal;flex:none;min-width:48px;height:48px;padding:0 6px;border-radius:24px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:23px}
-.draft{font-size:13px;background:#ffe08a;border-radius:8px;padding:2px 8px;font-weight:700;margin-left:auto;flex:none}
-#build{position:relative}#say{position:fixed;z-index:12;left:50%;top:calc(4px + env(safe-area-inset-top));pointer-events:none;transform:translateX(-50%);width:max-content;max-width:96%;margin:0;background:var(--lilac);color:#fff;border:3px solid var(--stone);border-radius:20px;padding:4px 14px;font-weight:700;font-size:16px;line-height:1.3;text-align:center}
-.wait .opt{animation:carve .32s var(--d) both;cursor:default}@keyframes carve{0%{opacity:0;transform:scale(.8) rotate(-2deg)}60%{opacity:1;transform:scale(1.05) rotate(1deg)}}
-/* a long answer takes a full row by itself */
-.opts{display:flex;flex-wrap:wrap;gap:10px}.opts .opt{flex:1 1 calc(50% - 6px);min-width:min-content}
-@media (max-width:420px){.opts{gap:8px}.opt{gap:7px!important;padding:8px 7px!important}.opt span{width:32px!important;height:32px!important;font-size:17px!important}.row .ghost{white-space:nowrap;padding-left:6px;padding-right:6px}}
-.opt{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;color:var(--ink);border:3px solid #e6c277;border-radius:18px;padding:9px 10px;min-height:64px;font-weight:700;font-size:clamp(16px,2.6vw,21px);line-height:1.25;transition:transform .12s}
-.opt:active{transform:scale(.96)}
-.opt span{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c);font-size:19px}
+/* question page: the wheel takes what is left; every part below has a fixed place, so nothing moves from question to question */
+.building .frieze{display:none}
+.building{height:100vh;height:100dvh;overflow:hidden}
+.building main,#build{min-height:0}
+#build{padding:0;--q:21px;--leaf:166px;--o:56px;--gap:10px;--pad:14px;--row:48px}
+.rise{position:relative;overflow:hidden}
+#build>.rise{flex:1 1 0;min-height:0}
+.rise svg{position:absolute;left:50%;top:4px;width:var(--D0);height:var(--D0);margin-left:calc(var(--D0)/-2)}
+.panel{display:grid;grid-template-rows:calc(var(--q)*4.05) var(--leaf) calc(var(--o)*4 + var(--gap)*3) var(--row);gap:var(--gap);background:var(--ivory);color:var(--ink);border-top:8px solid var(--stone2);border-radius:24px 24px 0 0;padding:var(--pad) 16px 6px;width:100%;max-width:760px;margin:0 auto}
+/* number, story and answers share one left edge */
+.q,#leaf,.opt{display:flex;align-items:center;gap:12px;padding:0 12px 0 10px;text-align:left}
+.q{margin:0;font-size:var(--q);font-weight:700;line-height:1.35;border:solid #0000;border-width:0 2px;text-wrap:pretty}.q.long{font-size:calc(var(--q)*.84)}
+.q i,#hint,.opt span{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:19px;line-height:1}
+.q i{background:var(--red);color:#fff}
+#leaf{min-height:0;border-radius:14px;cursor:pointer;color:#3a1a08;background:linear-gradient(90deg,#e6bf78,#f7e2b0 8%,#f9e6b8 92%,#e6bf78);border:2px solid #b98433}
+#hint{background:#9a5a14;color:#fff;padding:0}#hint svg{width:18px;height:18px;fill:currentColor}
+#hint .stop,#leaf.now #hint .play,#leaf.read #hint .play,#leaf:not(.read) #hint .page{display:none}#leaf.now #hint .stop{display:block}
+#storyt{--l:25px;--n:6;margin:0;flex:1;font-weight:700;font-size:19px;line-height:var(--l);max-height:calc(var(--l)*var(--n));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#storyt::-webkit-scrollbar{display:none}
+#leaf.on #storyt{font-size:17px;font-weight:600}
+#leaf.more #storyt{-webkit-mask-image:linear-gradient(#000 calc(100% - var(--l)),#0005 calc(100% - 5px),#0000 0);mask-image:linear-gradient(#000 calc(100% - var(--l)),#0005 calc(100% - 5px),#0000 0)}
+#leaf.now{border-color:var(--red)}
+#leaf.call{animation:call 1.1s ease-in-out infinite alternate}@keyframes call{to{box-shadow:0 0 0 4px #ffb000}}
+.opts{display:grid;grid-template-rows:repeat(4,var(--o));gap:var(--gap)}
+.opt{background:#fff;color:var(--ink);border:2px solid #e6c277;border-radius:14px;font-weight:700;font-size:19px;line-height:1.2;transition:transform .12s}
+.opt:active{transform:scale(.98)}
+.opt{padding-top:4px}.opt span{color:#fff;background:var(--c);margin-top:-4px}
 .opt.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#fff)}
 .opt[data-a="0"] span,.a0{color:var(--ink)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.opt.hop,.opt.guess{border-color:var(--lilac);background:#eeebfb}.opt.guess:after{content:"ଚକର ଅନ୍ଦାଜ";margin-left:auto;font-size:14px;color:var(--lilac)}
+.wait .opt{animation:carve .32s var(--d) both;cursor:default}@keyframes carve{0%{opacity:0}}
+.row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.row #next{justify-self:end}.row #prev{justify-self:start}
+.row .ghost{padding:4px 10px 0;font-size:17px}
+#aid{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#6b3d2d}#aid.off{visibility:hidden}
+#aid i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;font-variant-numeric:tabular-nums;background:radial-gradient(circle,var(--ivory) 58%,#0000 61%),conic-gradient(var(--A) calc(var(--p)*1%),#ead9b4 0)}
+@media (max-height:800px){#build{--q:19px;--leaf:134px;--o:50px;--gap:8px;--pad:10px;--row:46px}#storyt{--l:24px;--n:5}}
+@media (max-height:690px){header{height:48px}#build{--q:18px;--leaf:102px;--o:46px;--gap:7px;--pad:8px;--row:44px}#storyt{--l:22px;--n:4}#leaf.on #storyt{font-size:16px}.opt{font-size:18px}}
+@media (max-height:620px){#build{--q:17px;--leaf:94px;--o:42px;--gap:6px;--row:42px}#storyt{--l:20px}#leaf.on #storyt{font-size:15px}.q i,#hint,.opt span{width:32px;height:32px}}
+/* finished */
+.done>.rise{--D0:min(96vw,60vh)}#build.done>.rise{flex:0 0 calc(var(--D0) + 8px)}
+#ready{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 16px}
+
 .ghost{background:transparent;color:inherit;font-weight:700;padding:8px 14px;border-radius:14px;min-height:44px}
 .panel .ghost,#who .ghost{color:var(--deep)}
-.ghost:hover{background:#0001}
-.big{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;background:var(--A);color:var(--ink);font-weight:800;font-size:24px;padding:12px 30px 10px;border-radius:22px;box-shadow:0 6px 0 #a85f00;transition:transform .1s,box-shadow .1s}
-.big:active{transform:translateY(5px);box-shadow:0 1px 0 #a85f00}
-.big.alt{background:var(--ivory);box-shadow:0 6px 0 var(--stone2)}
+.big{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;background:var(--A);color:var(--ink);font-weight:800;font-size:24px;padding:12px 30px 10px;border-radius:18px;box-shadow:0 5px 0 #a85f00;transition:transform .1s,box-shadow .1s}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #a85f00}
+.big.alt{background:var(--ivory);box-shadow:0 5px 0 var(--stone2)}
 .center{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:16px 0}
 
 /* wheel */
@@ -88,7 +113,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 
 /* roll */
 #roll{position:fixed;inset:0;background:var(--deep);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;overflow:hidden}
-#rollwheel{width:min(80vw,56vh);height:min(80vw,56vh)}
+#rollwheel{width:min(94vw,58vh);height:min(94vw,58vh)}
 #rollwheel svg{width:100%;height:100%;animation:rollin 2.2s cubic-bezier(.2,.75,.3,1) both,turn 14s linear 2.2s infinite}
 @keyframes rollin{from{transform:translateX(-120vw) rotate(-720deg)}to{transform:none}}
 @keyframes turn{to{transform:rotate(360deg)}}
@@ -105,13 +130,13 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .qs li::before{content:attr(data-l);font-weight:800;margin-right:.7cqw;color:#8a5418}
 .route{display:flex;justify-content:center;gap:6px;margin:10px auto 0;padding:0;list-style:none;max-width:720px}
 .route li{flex:1;text-align:center;font-weight:700;font-size:clamp(14px,2.4vw,19px);line-height:1.2;position:relative}
-.route li span{display:grid;place-items:center;width:clamp(52px,11vw,76px);height:clamp(52px,11vw,76px);margin:0 auto 6px;border-radius:50%;background:var(--ivory);font-size:clamp(26px,5vw,38px);border:4px solid var(--A)}
+.route li span{display:grid;place-items:center;width:clamp(52px,11vw,76px);height:clamp(52px,11vw,76px);margin:0 auto 6px;border-radius:50%;background:var(--ivory);font-size:clamp(26px,5vw,38px);font-weight:800;color:var(--red);border:4px solid var(--A)}
 .route li+li::before{content:"";position:absolute;left:-28%;width:46%;top:clamp(28px,5.5vw,40px);border-top:4px dotted var(--A)}
 .help{text-align:center;font-weight:700;margin:12px auto;max-width:640px}
 
 /* whose wheel? */
 #who{position:fixed;inset:0;background:#2a0611e0;z-index:19;display:grid;place-items:center;padding:16px;overflow:auto}
-#who form{background:var(--ivory);color:var(--ink);border-radius:26px;padding:18px 20px 22px;width:min(100%,440px);box-shadow:0 -9px 0 var(--stone2),0 -15px 0 #8a5418}
+#who form{background:var(--ivory);color:var(--ink);border-top:8px solid var(--stone2);border-radius:24px;padding:18px 20px 22px;width:min(100%,440px)}
 #who h1{font-size:28px}
 #who label{display:block;font-weight:700;margin-top:10px}
 #who input{display:block;width:100%;font:inherit;font-size:21px;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--stone2);border-radius:16px;padding:9px 14px;min-height:54px}
@@ -126,10 +151,11 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #mine{text-align:center;font-weight:700;margin:14px 0}
 #mine>span{display:inline-block;background:var(--ivory);color:var(--ink);border-radius:16px;padding:8px 16px;margin:4px;font-size:20px}
 .nums label{font-weight:700;text-align:center}.nums input{display:block;width:150px;margin:4px auto 0;font:inherit;font-size:22px;font-weight:700;text-align:center;border:3px solid var(--stone2);border-radius:14px;padding:6px;background:#fff;color:var(--ink)}
-.online #tosun,.online #autofill,.online #sample,.online #tryscan,.online #add,.online #reveal,.online .demo{display:none!important}
+.online #tosun,.online #sample,.online #tryscan,.online #add,.online #reveal,.online .demo{display:none!important}
 /* leaderboard */
-.villages{list-style:none;margin:14px auto;padding:0;max-width:820px}
-.villages li{display:grid;grid-template-columns:minmax(90px,150px) 1fr;align-items:center;gap:12px;font-weight:700;font-size:20px;margin:8px 0}
+#sunny:not([hidden]){flex:1;display:flex;flex-direction:column;justify-content:center}
+.villages{list-style:none;margin:14px 0;padding:0}
+.villages li{display:grid;grid-template-columns:minmax(90px,150px) 1fr;align-items:center;gap:12px;font-weight:700;font-size:20px;margin:0;padding:6px 0;border-bottom:1px solid #ffffff26}
 .rope{height:52px;position:relative;display:flex;align-items:center}
 .rope i{display:block;height:9px;border-radius:5px;background:linear-gradient(90deg,#c98a30,#ffc24d);width:calc((100% - 96px)*var(--p));transition:width 1s cubic-bezier(.3,1.2,.5,1)}
 .rope svg{width:52px;height:52px;flex:none;margin-left:-4px;transition:transform 1s}
@@ -138,7 +164,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .fresh span{background:var(--lilac);border-radius:18px;padding:6px 14px;font-weight:700}
 .demo{display:block;width:max-content;margin:0 auto;background:#ffe08a;color:var(--ink);border-radius:10px;padding:2px 12px;font-weight:700;font-size:15px}
 #lanes{display:grid;gap:7px;margin:12px auto;max-width:900px}
-.lane{display:grid;grid-template-columns:46px 1fr 56px;align-items:center;gap:10px;background:var(--deep);border-radius:18px;padding:5px 12px 5px 8px}
+.lane{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:8px;background:var(--deep);border-radius:18px;padding:5px 12px 5px 8px}
 .lane .rk{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;background:#0003}
 .lane .nm{font-weight:700;font-size:18px;line-height:1.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lane .nm small{font-weight:500;opacity:.85;font-size:14px;margin-left:6px}
@@ -152,9 +178,8 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 @media (min-width:700px){.lane>div:nth-child(2){display:grid;grid-template-columns:240px 1fr;align-items:center}.lane .nm{font-size:20px}}
 /* Sun wheel */
 #sunny{overflow-x:clip;margin:0 -16px;padding:0 16px}
-.how{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
-.how span{background:var(--ivory);color:var(--ink);border-radius:16px;padding:8px 16px;font-weight:700;font-size:19px;text-align:center}.how .hot{background:var(--A)}.how small{display:block;font-weight:500;font-size:14px}
-.sunbox{position:relative;width:min(92vw,52vh,560px);margin:20px auto 6px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;background:var(--ivory);color:var(--ink);border-radius:18px;padding:12px 4px;text-align:center;font-weight:700;font-size:15px;line-height:1.3}.how b{display:block;font-size:26px;line-height:1.2;color:var(--red)}.how span+span{border-left:1px solid #e6c277}
+.sunbox{position:relative;width:min(92vw,56vh,560px);margin:20px auto 6px}
 .sunbox:before{content:"";position:absolute;inset:-9%;border-radius:50%;background:radial-gradient(#ffc24d 55%,#ffc24d00 71%)}
 .sunbox svg{display:block;width:100%;position:relative}#sunwheel{position:relative;will-change:transform}
 .sunbox i{position:absolute;z-index:2;left:50%;top:-20px;margin-left:-19px;border:19px solid transparent;border-top:34px solid #d6246e;border-bottom:0;filter:drop-shadow(0 2px 2px #0008)}
@@ -162,7 +187,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #sunsay b{display:inline-block;font-size:clamp(44px,8vw,76px);line-height:1.2;color:var(--A)}
 #sunsay .got,#sunsay .miss{width:max-content;max-width:100%;margin:8px auto;border-radius:18px;padding:8px 22px;background:var(--lilac)}#sunsay .got{background:var(--A);color:var(--ink)}#sunsay small{display:block;font-size:15px;font-weight:600}
 .online .demo-only{display:none}
-.pts{display:flex;flex-wrap:wrap;gap:2px 14px;font-weight:700;font-size:17px;line-height:36px;white-space:nowrap}.lane .track:has(.pts){background:none;height:auto;opacity:1;margin:0}
+.pts{display:flex;flex-wrap:wrap;gap:0 8px;font-weight:600;font-size:clamp(13px,3.8vw,15px);line-height:1.6;white-space:nowrap}.lane .track:has(.pts){background:none;height:auto;opacity:1;margin:0}
 #awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;max-width:900px;margin:14px auto}
 #awards div{background:var(--ivory);color:var(--ink);border-radius:20px;padding:14px 18px;text-align:center;font-weight:700;font-size:21px;line-height:1.5}
 #awards h2{margin:0;font-size:24px}#awards small{display:block;font-weight:500;font-size:16px}
@@ -173,52 +198,45 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #gate svg{overflow:visible;flex:1;min-height:0;width:100%;display:block}#gate .all{transform-origin:200px 428px}#gate .leaf{transform-box:fill-box}#gate .l{transform-origin:0 50%}#gate .r{transform-origin:100% 50%}#gate .lamp{animation:glow 1.8s ease-in-out infinite alternate}@keyframes glow{to{opacity:.35}}
 #gate .big{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;font-size:24px;padding-left:34px;padding-right:34px}
 #cd{width:max-content;margin:8px auto 14px;text-align:center;background:#7a1630;color:#ffe7a8;border:4px solid #f3cf7e;border-radius:24px;padding:6px 26px 4px;white-space:nowrap;box-shadow:0 6px 0 #2a0611}#cd small{display:block;font-size:16px;font-weight:700}#cd b{display:block;font-size:40px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}#cd.last b{font-size:76px;line-height:1.15}
+#lobart{flex:1 1 0;min-height:0;position:relative;overflow:hidden;margin:20px -16px 0}#lobart svg{position:absolute;left:50%;top:0;width:118vw;height:118vw;margin-left:-59vw}#lobart svg>g{animation:turn 90s linear infinite}
 /* the courtyard: everybody who has come lights a lamp */
-#lobby>p{text-align:center;font-weight:700;font-size:20px;margin:6px 0 12px}
-#lobform,#lobme{background:var(--ivory);color:var(--ink);border-radius:26px;padding:14px 18px 18px;max-width:440px;margin:14px auto;box-shadow:0 -9px 0 var(--stone2),0 -15px 0 #8a5418}
-#lobme{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:22px;line-height:1.3;padding:10px 10px 10px 18px}#lobme small{display:block;font-size:16px;font-weight:500}#lobme .ghost{color:var(--deep);font-size:16px;flex:none}
+#lobby>p{text-align:center;font-weight:600;font-size:18px;margin:4px 0 10px}#lobby>h1{margin-top:14px}
+#lobform{background:var(--ivory);color:var(--ink);border-top:8px solid var(--stone2);border-radius:24px;padding:12px 18px 20px;width:100%;max-width:440px;margin:14px auto}
+#lobme{text-align:center;font-weight:700;font-size:22px;line-height:1.3}#lobme small{font-size:17px;font-weight:500}#lobme small:before{content:" · "}#lobme .ghost{font-size:16px;text-decoration:underline;text-underline-offset:5px;padding:8px}
 #lobform label{display:block;font-weight:700;margin-top:8px}#lobform input{display:block;width:100%;font:inherit;font-size:21px;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--stone2);border-radius:16px;padding:8px 14px;min-height:52px}#lobform input:focus{outline:4px solid var(--A);outline-offset:0}
 #lobform .chips{margin:10px 0}#lobn{color:var(--A)}
-#lamps{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px;margin:10px auto;max-width:700px}
+#lamps{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px;margin:10px auto;max-width:700px;align-content:flex-start}
 #lamps button{background:none;color:inherit;font-weight:700;font-size:15px;line-height:1.25;width:78px;padding:2px;overflow-wrap:anywhere}#lamps button.you{color:var(--A)}
 #lamps svg{display:block;width:56px;height:52px;margin:0 auto 2px;overflow:visible}#lamps .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flick .9s var(--w) ease-in-out infinite alternate}@keyframes flick{to{transform:scale(.86,1.12) skewX(4deg)}}
 #lamps button.ring .fl{animation:flare .6s}@keyframes flare{40%{transform:scale(1.7)}}
-#onpaper{max-width:440px;margin:18px auto 0;text-align:center;font-weight:700}#onpaper summary{list-style:none;cursor:pointer;display:block;width:max-content;margin:auto;min-height:44px;padding:9px 14px;font-size:16px;text-decoration:underline;text-underline-offset:5px;opacity:.9}#onpaper summary::-webkit-details-marker{display:none}#onpaper summary:after{content:" ▾"}#onpaper[open] summary:after{content:" ▴"}#onpaper p{margin:12px 0 0;font-size:16px}#onpaper .center{margin:14px 0 8px}
-#lobby #stock{font-size:15px;opacity:.9;margin:10px 0}
-.sets{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 8px}.sets button{display:flex;align-items:center;gap:8px;background:var(--deep);color:var(--ivory);border-radius:22px;padding:6px 12px;min-height:44px;font-weight:700;font-size:15px}
-.sets button:after{content:"";width:38px;height:22px;border-radius:11px;background:radial-gradient(circle at 11px 11px,#fff6e2 8px,#0000 8.5px),#8a6a70}.sets button[aria-checked=true]:after{background:radial-gradient(circle at 27px 11px,#fff6e2 8px,#0000 8.5px),var(--C)}
+#onpaper{width:100%;max-width:440px;margin:8px auto 0;text-align:center;font-weight:700}#onpaper summary{list-style:none;cursor:pointer;display:block;width:max-content;margin:auto;min-height:44px;padding:9px 14px;font-size:16px;text-decoration:underline;text-underline-offset:5px;opacity:.9}#onpaper summary::-webkit-details-marker{display:none}#onpaper summary:after{content:" ▾"}#onpaper[open] summary:after{content:" ▴"}#onpaper p{margin:12px 0 0;font-size:16px}#onpaper .center{margin:14px 0 8px}
+/* settings: everything that can be switched, in one place */
+#prefs{position:fixed;inset:0;z-index:25;background:#2a0611b8;display:flex;align-items:flex-end;justify-content:center}
+#prefs>div{background:var(--ivory);color:var(--ink);width:100%;max-width:560px;max-height:100%;overflow:auto;border-top:8px solid var(--stone2);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom))}
+#prefs h2{font-size:22px;margin:0;display:flex;align-items:center;justify-content:space-between}#prefs h2 button{width:48px;height:48px;background:none;color:inherit;font-size:22px;margin-right:-12px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;background:none;color:inherit;font-weight:700;font-size:18px;text-align:left;padding:0}#prefs .sw{border-top:1px solid #e6d3a3}
+.sw:after{content:"";flex:none;width:50px;height:28px;border-radius:14px;background:radial-gradient(circle at 14px 14px,#fff 10px,#0000 10.5px),#b9a68a}.sw[aria-checked=true]:after{background:radial-gradient(circle at 36px 14px,#fff 10px,#0000 10.5px),var(--C)}
+.vs{border-top:1px solid #e6d3a3;padding:12px 0 14px;font-weight:700;font-size:18px}.vs div{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;border:2px solid var(--stone2);border-radius:14px;overflow:hidden}.vs button{min-height:48px;background:#fff;color:inherit;font-weight:700}.vs button[aria-pressed=true]{background:var(--red);color:#fff}
+#stock{border-top:1px solid #e6d3a3;margin:0;padding-top:12px;font-size:15px}
 /* ✕ inside a filled box clears it */
 .field{position:relative;display:block}#who .field input,#lobform .field input{padding-right:54px}.field button{position:absolute;right:4px;bottom:4px;width:44px;height:44px;border-radius:12px;background:none;color:#8a5418;font-size:20px;font-weight:800}.field input:placeholder-shown+button{display:none}
 /* while playing there is only the game */
-.playing nav{display:none}body.playing{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-/* the story: a palm-leaf page over the wheel */
-.panel .hintbtn{background:var(--A);color:var(--ink);font-weight:800;border-radius:16px;padding:7px 14px;min-height:44px;white-space:nowrap;box-shadow:0 4px 0 #a85f00}.panel .hintbtn[aria-expanded=true]{background:var(--stone);box-shadow:none}
-#aid{position:absolute;z-index:4;left:50%;bottom:calc(100% + 1px);transform:translateX(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;background:var(--deep);color:#ffe7a8;border:2px solid var(--stone);border-radius:18px;padding:2px 12px 2px 5px;font-weight:700;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
-#aid i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--deep) 45%,#0000 48%),conic-gradient(var(--A) calc(var(--p)*1%),#ffffff33 0)}#aid.near{background:#8c2a10}
-.opt.hop{border-color:var(--lilac)!important;background:#e4e0f7}.opt.guess{border-style:dashed;border-color:var(--lilac);background:#eeebfb}.opt.guess:after{content:"🎡";margin-left:auto;font-size:20px}
-.hintbtn.call{animation:call 1.1s ease-in-out infinite alternate}@keyframes call{to{box-shadow:0 4px 0 #a85f00,0 0 0 7px #ffb00055,0 0 22px 6px #ffb000aa}}
-#story{color:#3a1a08;background:repeating-linear-gradient(#0000 0 25px,#b9843322 25px 26px),linear-gradient(90deg,#d9a95a,#f5dca4 7%,#f9e6b8 50%,#f5dca4 93%,#d9a95a);border:2px solid #9a6424;border-radius:12px;padding:7px 14px;margin:0 0 10px}
-.telling .rise{transition:none;height:calc(var(--D0)*.42)}
-#story p{margin:0;padding-bottom:4px;overflow-y:auto;overscroll-behavior:contain;font-weight:700;font-size:17px;line-height:1.45}
-.vs{display:flex;gap:6px;margin-top:10px}.vs button{flex:1;min-height:44px;min-width:0;border-radius:14px;background:#fff8e6;color:#3a1a08;border:2px solid #b98433;font-weight:700;font-size:14px;line-height:1.15;padding:3px 2px;white-space:nowrap}.vs i{display:block;font-style:normal;font-size:17px;line-height:1.1}.vs #auto{border-style:dashed}.vs #auto[aria-checked=true]{background:var(--C);color:#fff;border:2px solid var(--C)}.vs button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}.vs .now{animation:speak .7s ease-in-out infinite alternate}@keyframes speak{to{background:#c23a5c}}.vs #storyx{flex:0 0 44px;font-size:18px}
+.playing nav{display:none}
 #gate .flag{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.6s ease-in-out infinite alternate}@keyframes wave{to{transform:skewY(14deg) scaleX(.86)}}
 #gate.in{pointer-events:none;animation:fadeout .5s 1.75s forwards}#gate.in .leaf{transition:transform .9s cubic-bezier(.5,0,.3,1);transform:scaleX(.1)}#gate.in .all{transition:transform 1.5s .75s cubic-bezier(.6,0,.8,.6);transform:scale(8)}#gate.in h1,#gate.in p,#gate.in .big{opacity:0;transition:opacity .3s}@keyframes fadeout{to{opacity:0}}
 /* Konark scene */
-#scene{display:block;width:100%;border-radius:22px;background:#8ea6cf}#sun,#men{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}.mallet{transform-origin:5px -56px;transform-box:view-box}.hit .mallet{animation:hit .2s ease-in 4}@keyframes hit{50%{transform:rotate(38deg)}}
-#konark h1{font-size:clamp(20px,3.3vw,31px);margin:2px 0 10px}
-.count{font-size:clamp(44px,8vw,68px);line-height:1;font-weight:800;color:var(--A);text-align:center;font-variant-numeric:tabular-nums}
+#look{flex:1 1 0;min-height:240px;margin:0 -16px;overflow:hidden;background:#8ea6cf}#scene{display:block;width:100%;height:100%;overflow:visible}#sun,#men{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}.mallet{transform-origin:5px -56px;transform-box:view-box}.hit .mallet{animation:hit .2s ease-in 4}@keyframes hit{50%{transform:rotate(38deg)}}
+#konark h1{font-size:clamp(18px,5vw,28px);line-height:1.35;margin:0 0 10px}
+.count{font-size:52px;line-height:1.1;font-weight:800;color:var(--A);text-align:center;font-variant-numeric:tabular-nums}
 
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
-nav button{flex:1;max-width:150px;min-width:0;background:transparent;color:var(--ivory);border-radius:16px;padding:6px 2px;font-weight:700;font-size:clamp(14px,3.9vw,18px);line-height:1.15}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:flex;justify-content:center;gap:4px;height:calc(var(--bar) + env(safe-area-inset-bottom));padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;max-width:150px;min-width:0;background:transparent;color:var(--ivory);border-radius:16px;padding:8px 2px 4px;font-weight:700;font-size:clamp(14px,3.9vw,18px);line-height:1.15}
 nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
 
-@media (max-height:760px){.q{min-height:0}#build:not(.done):not(.telling) .rise{height:calc(var(--D0)*.5)}.telling .rise{height:calc(var(--D0)*.34)}}
-@media (max-width:340px) and (max-height:700px){.opt{min-height:44px!important}.opts{gap:6px!important}.q{font-size:17px!important}}
-@media (max-height:700px) and (max-width:600px){header{padding:2px 16px 0}header #home{font-size:14px;padding:4px 0}#mute{width:38px;height:38px}.frieze{height:18px}#build:not(.done):not(.telling) .rise{height:calc(var(--D0)*.44)}.panel{padding:10px 12px 8px}.q{font-size:18px;margin-bottom:8px}.q i{min-width:40px;height:40px;font-size:20px}.opt{min-height:50px;padding:5px 7px!important}.row{margin-top:4px}#story{padding:4px 12px;margin-bottom:7px}#story p{font-size:16px;line-height:1.38}.vs{margin-top:6px}#build.telling:not(.done) .rise{height:calc(var(--D0)*.27)}}
 @media (prefers-reduced-motion:reduce){*,.spin{animation:none!important;transition:none!important}}
 @media print{
   @page{margin:8mm}
-  body{background:#fff;padding:0}
+  body{background:#fff;padding:0;display:block}main,.view{display:block}
   body>*:not(main),main>*:not(#paper),#paper>*:not(.sheets),.side{display:none!important}
   .view{padding:0}.sheets{display:block}.sheet{width:190mm;box-shadow:none;margin:0 auto;break-inside:avoid}.face:not(:last-child){break-after:page}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -227,7 +245,7 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
 </head>
 <body>
 <svg class="frieze" id="edge" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
-<header><button id="home" aria-label="ମୁଖ୍ୟ ପୃଷ୍ଠା">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</button><button id="mute" aria-label="ଶବ୍ଦ">🔔</button></header>
+<header><button id="home" aria-label="ମୁଖ୍ୟ ପୃଷ୍ଠା">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</button><p id="say" role="status" hidden></p><button id="gear" aria-label="ସେଟିଂ" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg></button></header>
 
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gatet" hidden>
   <h1 id="gatet">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</h1>
@@ -236,7 +254,15 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
   <button class="big" id="enter">ଭିତରକୁ ଆସନ୍ତୁ</button>
 </div>
 <div id="notice" role="status" hidden></div>
-<p id="say" role="status" hidden></p>
+<div id="prefs" role="dialog" aria-modal="true" aria-labelledby="prefst" hidden><div>
+  <h2><span id="prefst">ସେଟିଂ</span><button id="prefsx" aria-label="ବନ୍ଦ କରନ୍ତୁ">✕</button></h2>
+  <div class="vs">କାହାଣୀର ସ୍ୱର<div><button data-voice="f">ନାରୀ</button><button data-voice="m">ପୁରୁଷ</button><button data-voice="">କେବଳ ଲେଖା</button></div></div>
+  <button class="sw" id="auto" role="switch">କାହାଣୀ ଆପେ ଆସିବ</button>
+  <button class="sw" id="mute" role="switch" aria-checked="true">ଶବ୍ଦ</button>
+  <button class="sw" id="awake" role="switch" hidden>ସ୍କ୍ରିନ୍ ଖୋଲା ରଖନ୍ତୁ</button>
+  <button class="sw" id="full" role="switch" hidden>ପୂରା ସ୍କ୍ରିନ୍</button>
+  <p id="stock"></p>
+</div></div>
 <main>
   <section class="view" id="lobby" hidden>
     <h1 id="lobh"></h1>
@@ -254,34 +280,30 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
     <p id="lobcount" hidden></p>
     <div id="lamps"></div>
     <details id="onpaper"><summary>କାଗଜରେ ଖେଳିବେ?</summary>
-      <ol class="route"><li><span>📖</span>ପଢ଼ନ୍ତୁ</li><li><span>🖍️</span>ରଙ୍ଗ କରନ୍ତୁ</li><li><span>📷</span>ଫଟୋ</li></ol>
+      <ol class="route"><li><span>୧</span>ପଢ଼ନ୍ତୁ</li><li><span>୨</span>ରଙ୍ଗ କରନ୍ତୁ</li><li><span>୩</span>ଫଟୋ</li></ol>
       <p id="paperwait">ଖେଳ ଆରମ୍ଭ ହେଲେ ଏଠାରେ ଚକର ଫଟୋ ଉଠାନ୍ତୁ।</p>
-      <div class="center"><button class="big alt" id="lobpaper">📷 ଚକର ଫଟୋ</button></div>
+      <div class="center"><button class="big alt" id="lobpaper">ଚକର ଫଟୋ</button></div>
     </details>
-    <div class="sets"><button id="awake" role="switch" hidden>☀️ ସ୍କ୍ରିନ୍ ଖୋଲା ରଖନ୍ତୁ</button><button id="full" role="switch" hidden>⛶ ପୂରା ସ୍କ୍ରିନ୍</button></div>
-    <p id="stock"></p>
+    <div id="lobart" aria-hidden="true"></div>
   </section>
 
   <section class="view" id="build">
     <div class="rise" id="wheelbox"></div>
     <div class="panel" id="qpanel">
-      <div id="aid" hidden><i></i><span id="aidt"></span></div>
-      <p class="q"><i id="qn"></i><span id="qt"></span><span class="draft" id="qd" hidden>ଖସଡ଼ା</span></p>
-      <div id="story" role="region" aria-label="କାହାଣୀ" hidden><p id="storyt"></p></div>
+      <p class="q"><i id="qn"></i><span id="qt"></span></p>
+      <div id="leaf"><button id="hint" aria-label="କାହାଣୀ"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="play" d="M5 2.500v13l11-6.500z"/><path class="stop" d="M4 3h3.500v12H4zM10.500 3H14v12h-3.500z"/><path class="page" d="M3 4h12v2H3zM3 8h12v2H3zM3 12h8v2H3z"/></svg></button><p id="storyt" role="region" aria-label="କାହାଣୀ"></p></div>
       <div class="opts" id="opts"></div>
-      <div class="vs" id="tellrow" hidden><button data-voice="f"><i>👩</i>ନାରୀ</button><button data-voice="m"><i>👨</i>ପୁରୁଷ</button><button data-voice=""><i>📖</i>ଲେଖା</button><button id="auto" role="switch" aria-checked="false" aria-label="ପ୍ରତି ପ୍ରଶ୍ନରେ କାହାଣୀ ଆପେ ଶୁଣାନ୍ତୁ"><i>🔁</i>ଆପେ</button><button id="storyx" aria-label="ବନ୍ଦ କରନ୍ତୁ">✕</button></div>
-      <div class="row" id="moverow">
-        <button class="ghost" id="prev">← ପଛକୁ</button>
-        <button class="hintbtn" id="hint" aria-expanded="false" aria-controls="story">💡 କାହାଣୀ</button>
-        <button class="ghost" id="autofill">ସବୁ ଭରନ୍ତୁ</button>
-        <button class="ghost" id="next">ଆଗକୁ →</button>
+      <div class="row">
+        <button class="ghost" id="prev">‹ ପଛକୁ</button>
+        <div id="aid" class="off"><i id="aidn"></i><span id="aidt"></span></div>
+        <button class="ghost" id="next">ଆଗକୁ ›</button>
       </div>
     </div>
     <div id="ready" hidden>
       <h1>ଆପଣଙ୍କ ଚକ ପ୍ରସ୍ତୁତ!</h1>
       <div class="center">
         <button class="big" id="rollbtn">ଚକ ଗଡ଼ାନ୍ତୁ</button>
-        <button class="big alt" id="again">ବଦଳାନ୍ତୁ</button>
+        <button class="ghost" id="again">ବଦଳାନ୍ତୁ</button>
       </div>
     </div>
   </section>
@@ -289,14 +311,14 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
   <section class="view" id="paper" hidden>
     <h1>କାଗଜରୁ ଖେଳକୁ</h1>
     <ol class="route">
-      <li><span>📖</span>ପଢ଼ନ୍ତୁ</li>
-      <li><span>🖍️</span>ରଙ୍ଗ କରନ୍ତୁ</li>
-      <li><span>📷</span>ଫଟୋ</li>
-      <li><span>🏁</span>ଖେଳ!</li>
+      <li><span>୧</span>ପଢ଼ନ୍ତୁ</li>
+      <li><span>୨</span>ରଙ୍ଗ କରନ୍ତୁ</li>
+      <li><span>୩</span>ଫଟୋ</li>
+      <li><span>୪</span>ଖେଳ!</li>
     </ol>
     <p class="help">ଫୋନ୍ ନାହିଁ? ସ୍ୱେଚ୍ଛାସେବୀଙ୍କୁ କାଗଜ ଦିଅନ୍ତୁ।</p>
     <div class="center">
-      <button class="big" id="tryscan">📷 ଦେଖନ୍ତୁ</button>
+      <button class="big" id="tryscan">ଦେଖନ୍ତୁ</button>
       <button class="big alt" id="print">ପ୍ରିଣ୍ଟ</button>
     </div>
     <div class="center nums"><label>ପ୍ରଥମ ନମ୍ବର<input type="number" id="pfrom" min="1" max="4095" value="1"></label><label>କେତେ?<input type="number" id="pmany" min="1" max="50" value="1"></label></div>
@@ -311,7 +333,7 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
     </div>
     <div class="ask" id="ask" hidden></div>
     <div class="center" id="scanbtns">
-      <label class="btn big">📷 ଫଟୋ<input type="file" id="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+      <label class="btn big">ଫଟୋ<input type="file" id="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
       <button class="big alt" id="sample">ନମୁନା</button>
     </div>
   </section>
@@ -319,24 +341,24 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
   <section class="view" id="konark" hidden>
     <div class="count" id="count">0</div>
     <h1>ଆମ ପୂର୍ବଜ କୋଣାର୍କ ଗଢ଼ିଥିଲେ। ଆଜି ଆମେ ପୁଣି ଗଢ଼ିବା।</h1>
-    <svg id="scene" viewBox="0 0 1200 560" role="img" aria-label="କୋଣାର୍କ ସୂର୍ଯ୍ୟ ମନ୍ଦିର"></svg>
-    <div class="center"><button class="big" id="add">+ ଚକ</button></div>
+    <div id="look"><svg id="scene" viewBox="0 0 600 706" preserveAspectRatio="xMidYMax meet" role="img" aria-label="କୋଣାର୍କ ସୂର୍ଯ୍ୟ ମନ୍ଦିର"></svg></div>
+    <div class="center demo-only"><button class="big" id="add">+ ଚକ</button></div>
   </section>
 
   <section class="view" id="board" hidden>
     <div id="live">
       <h1>କେଉଁ ଗ୍ରାମ ଆଗରେ?</h1>
       <ul class="villages" id="villages"></ul>
+      <div class="how" aria-label="ପଏଣ୍ଟ"><span><b>+୧</b>ଗଢ଼ା</span><span><b>+୧</b>ଠିକ୍ ଉତ୍ତର</span><span><b>+୧୦</b>ସୂର୍ଯ୍ୟ ଚକ</span></div>
       <div class="fresh" id="fresh"></div>
-      <div class="how" aria-label="ପଏଣ୍ଟ"><span>🔨 ଗଢ଼ନ୍ତୁ <b>+୧</b></span><span>💡 ଠିକ୍ ଉତ୍ତର <b>+୧</b></span><span class="hot">☀️ ସୂର୍ଯ୍ୟ ଚକ <b>+୧୦</b></span></div>
-      <div class="center"><button class="big" id="tosun">☀️ ସୂର୍ଯ୍ୟ ଚକ</button></div>
+      <div class="center"><button class="big" id="tosun">ସୂର୍ଯ୍ୟ ଚକ</button></div>
     </div>
     <div id="sunny" hidden>
       <h1>ସୂର୍ଯ୍ୟ ଚକ</h1>
       <div class="sunbox"><i></i><div id="sunwheel"></div></div>
       <div id="sunsay" role="status"></div>
       <div class="fresh" id="sunnames"></div>
-      <div class="center demo-only"><button class="big" id="sunspin">☀️ ଘୂରାନ୍ତୁ</button><button class="big alt" id="reveal">🔔 ଫଳ ଘୋଷଣା</button></div>
+      <div class="center demo-only"><button class="big" id="sunspin">ଘୂରାନ୍ତୁ</button><button class="big alt" id="reveal">ଫଳ ଘୋଷଣା</button></div>
     </div>
     <div id="race" hidden>
       <h1 id="racetitle"></h1>
@@ -362,7 +384,7 @@ nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
   <div id="rollwheel"></div>
   <h1 style="margin:0">ଆପଣଙ୍କ ଚକ କୋଣାର୍କରେ ଲାଗିଲା!</h1>
   <p id="late" hidden>ଇଣ୍ଟରନେଟ୍ ନାହିଁ। ଏହି ଫୋନରେ ରଖାଗଲା।</p>
-  <div class="center" style="margin:4px"><button class="big" id="torath">କୋଣାର୍କ ଦେଖନ୍ତୁ</button><button class="big alt" id="nextpaper" hidden>📄 ପର କାଗଜ</button></div>
+  <div class="center" style="margin:4px"><button class="big" id="torath">କୋଣାର୍କ ଦେଖନ୍ତୁ</button><button class="big alt" id="nextpaper" hidden>ପର କାଗଜ</button></div>
 </div>
 <canvas id="petals" hidden></canvas>
 
@@ -449,9 +471,9 @@ function go(q){
   question();autoStory();
 }
 function question(){
-  const x=Q[cur];$("qn").textContent=od(cur+1);$("qt").textContent=x[0];$("qd").hidden=cur<20;
+  const x=Q[cur];$("qn").textContent=od(cur+1);$("qt").textContent=x[0];const box=$("qt").parentNode;box.classList.remove("long");if($("qt").offsetHeight>box.clientHeight)box.classList.add("long");
   $("opts").innerHTML=[0,1,2,3].map(a=>`<button class="opt ${answers[cur]===a?"on":answers[cur]==null&&guess[cur]===a?"guess":""}" data-a="${a}" style="--c:${COL[a]}" aria-pressed="${answers[cur]===a}"><span>${L[a]}</span>${x[a+1]}</button>`).join("");
-  if(storyOf!==cur)closeStory();$("hint").classList.toggle("call",!heard.size);
+  if(storyOf!==cur)closeStory();$("leaf").classList.remove("call");
   if(carving!==cur)carve();else $("opts").classList.add("wait");
 }
 function finish(on){$("build").classList.toggle("done",on);$("qpanel").hidden=on;$("ready").hidden=!on}
@@ -466,7 +488,7 @@ function carve(slow){const q=cur;carveT.forEach(clearTimeout);carveT=[];carving=
   const first=slow?1700:650,gap=slow?600:480;[...box.children].forEach((b,i)=>b.style.setProperty("--d",first+i*gap+"ms"));
   for(let i=0;i<4;i++)carveT.push(setTimeout(()=>{if(open("build")&&$("gate").hidden&&!$("qpanel").hidden)chisel()},first+i*gap));
   carveT.push(setTimeout(()=>{carving=-1;carved.add(q);box.classList.remove("wait","slow")},first+3*gap+350))}
-let sayT;function say(t,ms=2600){const b=$("say");b.textContent=t;b.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>b.hidden=true,ms);if(!calm)b.animate([{transform:"translateX(-50%) scale(.7)",opacity:0},{transform:"translateX(-50%)",opacity:1}],{duration:260,easing:"cubic-bezier(.3,1.5,.5,1)"})}
+let sayT;function say(t,ms=2600){const b=$("say");b.textContent=t;b.hidden=false;b.parentNode.classList.add("saying");clearTimeout(sayT);sayT=setTimeout(()=>{b.hidden=true;b.parentNode.classList.remove("saying")},ms);if(!calm)b.animate([{opacity:0},{opacity:1}],{duration:260})}
 const STAGE={6:"ଚକର ଏକ ଚଉଠ ଗଢ଼ା ହେଲା!",12:"ଅଧା ଚକ ଗଢ଼ା ହେଲା!",18:"ଆଉ ମାତ୍ର ଛଅଟି ଅର!"};
 function choose(q,a){
   if(lock)return;const here=q===cur&&!$("qpanel").hidden;
@@ -498,66 +520,68 @@ function nextClip(){const v=store.get("voice","f")||"f",net=navigator.connection
 const busyClips=new Set();
 async function stock(){if(fetching>=2)return;const j=nextClip();if(!j)return;const k=j.join("/");if(busyClips.has(k))return;fetching++;busyClips.add(k);
   try{await keep(...j);fails=0}catch{fails++}busyClips.delete(k);fetching--;stocked();setTimeout(stock,fails?Math.min(30000,1500*2**fails):0)}
-function stocked(){const v=store.get("voice","f")||"f",n=have(v),all=n===CLIPS.length;$("stock").textContent=all?"✓ ସବୁ ଫୋନରେ ରହିଲା। ନେଟ୍ ନଥିଲେ ବି ଖେଳ ଚାଲିବ।":`📥 ଫୋନରେ ରଖାଯାଉଛି: ${od(Math.floor(n/CLIPS.length*100))}%`}
+function stocked(){const v=store.get("voice","f")||"f",n=have(v),all=n===CLIPS.length;$("stock").textContent=all?"ସବୁ ଫୋନରେ ରହିଲା। ନେଟ୍ ନଥିଲେ ବି ଖେଳ ଚାଲିବ।":`ଫୋନରେ ରଖାଯାଉଛି: ${od(Math.floor(n/CLIPS.length*100))}%`}
 async function startStock(){try{voiceStore=await caches.open("voice-"+VOICE_V);for(const k of await caches.keys())if(k.startsWith("voice-")&&k!=="voice-"+VOICE_V)caches.delete(k)}catch{}stocked();stock();stock()}
 addEventListener("online",()=>{fails=0;stock();stock()});
 
 /* ---------- the story behind each question: a hint to read or to hear ---------- */
 var storyOf=-1, talk=null, autoT=0;
 // every story opened lights a small lamp on its spoke
-function hearing(q){if(heard.has(q))return;heard.add(q);store.set("heard",[...heard]);$("hint").classList.remove("call");$("spin").querySelectorAll(".spoke")[q].insertAdjacentHTML("beforeend",RIMLAMP);gini(0,.05);
-  if(heard.size%6===0)setTimeout(()=>say(`🪔 ${od(heard.size)}ଟି କାହାଣୀ ଶୁଣିଲେଣି!`),1200)}
+function hearing(q){if(heard.has(q))return;heard.add(q);store.set("heard",[...heard]);$("leaf").classList.remove("call");$("spin").querySelectorAll(".spoke")[q].insertAdjacentHTML("beforeend",RIMLAMP);gini(0,.05)}
 // one player for all the stories: phones let it speak by itself once a tap has started it
 const player=new Audio();player.preload="none";player.onended=player.onerror=()=>hush();
 let rolled=false;$("storyt").addEventListener("pointerdown",()=>rolled=true);
-player.ontimeupdate=()=>{const p=$("storyt");if(rolled||storyOf<0||!/\/\d\d$/.test(player.dataset.file||"")||!player.duration)return;p.scrollTop=(p.scrollHeight-p.clientHeight)*Math.min(1,Math.max(0,(player.currentTime/player.duration-.2)/.65))};
-function hush(){clearTimeout(autoT);if(talk){const t=talk;talk=null;player.pause();if(t.end)t.end()}document.querySelectorAll(".vs .now").forEach(b=>b.classList.remove("now"))}
+// a long story scrolls line by line with the voice; the last line is faint while more is to come
+const more=()=>{const p=$("storyt");$("leaf").classList.toggle("more",p.scrollHeight-p.clientHeight-p.scrollTop>12)};$("storyt").addEventListener("scroll",more);
+player.ontimeupdate=()=>{const p=$("storyt");if(rolled||storyOf<0||!/\/\d\d$/.test(player.dataset.file||"")||!player.duration)return;const l=parseFloat(getComputedStyle(p).lineHeight),y=Math.round((p.scrollHeight-p.clientHeight)*Math.min(1,Math.max(0,(player.currentTime/player.duration-.25)/.6))/l)*l;if(Math.abs(y-p.scrollTop)>l/2)p.scrollTo({top:y,behavior:calm?"auto":"smooth"})};
+function hush(){clearTimeout(autoT);if(talk){const t=talk;talk=null;player.pause();if(t.end)t.end()}$("leaf").classList.remove("now")}
 function load(v,n){const k=v+"/"+n;player.dataset.file=k;if(!bag.has(k)){first=k;stock()}player.src=bag.get(k)||clip(v,n)}
 // one spoken line; resolves when it ends, is cut short, or cannot play
 function speak(name){hush();const v=store.get("voice","f");if(!v||muted||!bag.has(v+"/"+name))return Promise.resolve(false);
   return new Promise(res=>{const t=talk={end:()=>res(true)};load(v,name);player.play().catch(()=>{if(talk===t)hush()})})}
-function closeStory(){storyOf=-1;hush();telling(false);$("hint").setAttribute("aria-expanded","false")}
-function telling(on){$("story").hidden=$("tellrow").hidden=!on;$("moverow").hidden=on;$("build").classList.toggle("telling",on)}
-// the story takes the room that is left; a long one rolls along with the voice
-function fitStory(){if(storyOf<0)return;const p=$("storyt");p.style.maxHeight="none";const over=$("qpanel").getBoundingClientRect().bottom+scrollY+6-innerHeight;if(over>0)p.style.maxHeight=Math.max(46,p.clientHeight-over)+"px"}
-addEventListener("resize",fitStory);
-function voices(){const v=store.get("voice","f");document.querySelectorAll(".vs [data-voice]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.voice===v));$("auto").setAttribute("aria-checked",!!store.get("auto",false));return v}
+function closeStory(){storyOf=-1;hush();leaf()}
+// the palm leaf is always in its place: first an invitation, then the story
+function leaf(){const v=store.get("voice","f"),on=storyOf>=0,t=on?STORY[storyOf]:v?"କାହାଣୀ ଶୁଣନ୍ତୁ":"କାହାଣୀ ପଢ଼ନ୍ତୁ",p=$("storyt");$("leaf").classList.toggle("on",on);$("leaf").classList.toggle("read",!v);if(p.textContent!==t){p.textContent=t;p.scrollTop=0}more()}
+function voices(){const v=store.get("voice","f");document.querySelectorAll("[data-voice]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.voice===v));$("auto").setAttribute("aria-checked",!!store.get("auto",false));return v}
 function tellStory(){hush();const v=voices();if(!v||storyOf<0)return;
-  const t=talk={};load(v,String(storyOf+1).padStart(2,"0"));document.querySelector(`.vs [data-voice="${v}"]`).classList.add("now");
+  const t=talk={};load(v,String(storyOf+1).padStart(2,"0"));$("leaf").classList.add("now");
   player.play().catch(()=>{if(talk===t)hush()})}
-function openStory(wait){storyOf=cur;voices();hearing(cur);$("storyt").textContent=STORY[cur];telling(true);fitStory();$("storyt").scrollTop=0;rolled=false;$("hint").setAttribute("aria-expanded","true");
+function openStory(wait){storyOf=cur;hearing(cur);leaf();rolled=false;
   hush();if(!muted)wait?autoT=setTimeout(tellStory,wait):tellStory()}
 // auto-play: every new question brings its story, and the voice waits until the answers are carved
 function autoStory(){if(store.get("auto",false)&&answers[cur]==null&&storyOf!==cur&&open("build")&&$("gate").hidden&&!$("qpanel").hidden){const end=answers.filter(a=>a==null).length===1&&!muted&&store.get("voice","f");openStory(end?0:carved.has(cur)?500:2500);if(end){const q=cur;speak("last").then(()=>{if(storyOf===q&&open("build"))autoT=setTimeout(tellStory,500)})}}}
-const AUTO="🔁 କାହାଣୀ ଏବେ ଆପେ ଆସିବ";
-$("hint").onclick=()=>{if(storyOf===cur)return closeStory();const first=store.get("auto",null)===null;if(first)store.set("auto",true);openStory(0);if(first)say(AUTO)};   // the first story switches auto-play on; the switch turns it off
-$("auto").onclick=()=>{const on=!store.get("auto",false);store.set("auto",on);voices();say(on?AUTO:"କାହାଣୀ ଆଉ ଆପେ ଆସିବ ନାହିଁ");if(on&&!talk&&!muted)tellStory()};
-$("storyx").onclick=closeStory;
-// the switch: tapping the voice that is speaking stops it, tapping it again starts the story over
-document.querySelectorAll(".vs [data-voice]").forEach(b=>b.onclick=()=>{if(b.classList.contains("now"))return hush();store.set("voice",b.dataset.voice);tellStory();stock();stocked()});
+// tap: tell the story; tap again: stop; again: from the start. The first story ever opened switches auto-play on
+$("leaf").onclick=()=>{if(storyOf===cur)return talk?hush():muted?0:tellStory();if(store.get("auto",null)===null){store.set("auto",true);voices()}openStory(0)};
+
+/* ---------- settings ---------- */
+function prefs(on){$("prefs").hidden=!on;for(const e of document.querySelectorAll("body>header,body>main,body>nav"))e.inert=on;if(on){voices();stocked();switches();$("prefsx").focus({preventScroll:true})}else $("gear").focus({preventScroll:true})}
+$("gear").onclick=()=>prefs(true);$("prefsx").onclick=()=>prefs(false);$("prefs").onclick=e=>{if(e.target===$("prefs"))prefs(false)};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("prefs").hidden)prefs(false)});
+$("auto").onclick=()=>{store.set("auto",!store.get("auto",false));voices()};
+// choosing a voice lets it speak at once
+document.querySelectorAll("[data-voice]").forEach(b=>b.onclick=()=>{store.set("voice",b.dataset.voice);voices();hush();leaf();if(b.dataset.voice&&!muted)storyOf>=0?tellStory():speak("a2");stock();stocked()});
 
 /* ---------- the help clock: stuck for a while, and the wheel makes a guess ---------- */
 let HELP=40;const spent=Array(N).fill(0), guess=Array(N).fill(null), helped=new Set();let hopping=0;
-function aid(){const on=open("build")&&!$("qpanel").hidden&&$("gate").hidden&&$("who").hidden&&answers[cur]==null&&storyOf!==cur&&carved.has(cur);$("aid").hidden=!on;if(!on||hopping)return;
-  const left=Math.max(0,Math.ceil(HELP-spent[cur]));$("aid").classList.toggle("near",left<=10&&guess[cur]==null);$("aid").firstChild.style.setProperty("--p",guess[cur]!=null?100:left/HELP*100);
-  $("aidt").textContent=guess[cur]!=null?`ଚକର ଅନ୍ଦାଜ: ${L[guess[cur]]}`:`ସାହାଯ୍ୟ ଆସିବ ${od(left)}`}
+function aid(){const on=open("build")&&!$("qpanel").hidden&&$("gate").hidden&&$("who").hidden&&$("prefs").hidden&&answers[cur]==null&&carved.has(cur),g=guess[cur];$("aid").classList.toggle("off",!on);if(!on||hopping)return on;
+  const left=Math.max(0,Math.ceil(HELP-spent[cur]));$("aidn").style.setProperty("--p",g!=null?100:left/HELP*100);$("aidn").textContent=g!=null?L[g]:od(left);$("aidt").textContent=g!=null?"ଚକର ଅନ୍ଦାଜ":"ସାହାଯ୍ୟ";return on}
 // a pure guess: nobody's phone knows the answers
 function wheelGuess(){const q=cur,two=last.filter(p=>p.q!==q).slice(-2),no=two.length===2&&two[0].a===two[1].a?two[0].a:-1,can=[0,1,2,3].filter(a=>a!==no),a=can[Math.random()*can.length|0],b=[...$("opts").children];
-  hopping=1;$("aidt").textContent="ଚକ ଭାବୁଛି…";let i=0;const end=calm?0:12+(a-12%4+4)%4;
+  hopping=1;$("aidt").textContent="ଚକ ଭାବୁଛି";let i=0;const end=calm?0:12+(a-12%4+4)%4;
   const step=()=>{b.forEach(x=>x.classList.remove("hop"));if(cur!==q||answers[q]!=null||!open("build")){hopping=0;return}
-    if(i>=end){hopping=0;guess[q]=a;question();aid();if(storyOf<0)remind(5);return}
+    if(i>=end){hopping=0;guess[q]=a;question();aid();if(!talk)remind(5);return}
     b[i%4].classList.add("hop");knock(0,.3);i++;setTimeout(step,70+i*9)};step()}
-setInterval(()=>{aid();if($("aid").hidden||document.hidden||hopping||guess[cur]!=null)return;spent[cur]+=.25;if(spent[cur]>=HELP)wheelGuess()},250);
+setInterval(()=>{if(!aid()||talk||document.hidden||hopping||guess[cur]!=null)return;spent[cur]+=.25;if(spent[cur]>=HELP)wheelGuess()},250);
 
 /* ---------- somebody has stopped: a friendly word, spoken and written ---------- */
 let IDLE=[25,55,100], still=Date.now(), nudged=0, where="";
-function remind(i){hush();say(NUDGE[i],5200);if(navigator.vibrate)navigator.vibrate(80);speak("n"+(i+1))}
+function remind(i){hush();say(i===5?NUDGE[5].split("।")[0]+"।":NUDGE[i],5200);if(navigator.vibrate)navigator.vibrate(80);speak("n"+(i+1))}
 for(const e of ["pointerdown","keydown"])addEventListener(e,()=>{still=Date.now();nudged=0},true);
-setInterval(()=>{const ready=!$("ready").hidden,at=document.hidden||!$("gate").hidden||!$("who").hidden||!$("roll").hidden?"":open("build")?ready?"ready":"q"+cur:open("lobby")&&!$("lobform").hidden?"name":"";
+setInterval(()=>{const ready=!$("ready").hidden,at=document.hidden||!$("prefs").hidden||!$("gate").hidden||!$("who").hidden||!$("roll").hidden?"":open("build")?ready?"ready":"q"+cur:open("lobby")&&!$("lobform").hidden?"name":"";
   if(at!==where||talk){if(at!==where)nudged=0;where=at;still=Date.now();return}   // a new place, or a story is being told
   if(!at||nudged>=(at==="name"?1:at==="ready"?2:3)||Date.now()-still<IDLE[nudged]*1000)return;
   if(hopping||at[0]==="q"&&answers[cur]!=null)return;
-  const n=nudged++;if(at[0]==="q"&&!heard.has(cur))$("hint").classList.add("call");remind(at==="name"?4:at==="ready"?3:n===2?2:n===0&&!heard.has(cur)?0:1);still=Date.now()-IDLE[n]*1000},1000);
+  const n=nudged++;if(at[0]==="q"&&!heard.has(cur))$("leaf").classList.add("call");remind(at==="name"?4:at==="ready"?3:n===2?2:n===0&&!heard.has(cur)?0:1);still=Date.now()-IDLE[n]*1000},1000);
 
 /* ---------- turn the wheel by hand ---------- */
 {const box=$("wheelbox");let down=null,raf=0,near=0;
@@ -579,8 +603,6 @@ setInterval(()=>{const ready=!$("ready").hidden,at=document.hidden||!$("gate").h
 }
 $("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
 $("again").onclick=()=>{finish(false);go(0)};
-$("autofill").onclick=()=>{let i=0;const t=setInterval(()=>{while(i<N&&answers[i]!=null)i++;
-  if(i>=N){clearInterval(t);finish(true);wheelDone();return}answers[i]=Math.random()*4|0;paint();go(i);veena(TUNE[i],0,.4);},calm?10:90)};
 $("rollbtn").onclick=()=>{hush();who({id:kid(phoneId),src:"phone",ans:answers.slice(),helped:helped.size});if(me().name)$("whoform").requestSubmit()};   // the name is known; the form stays only if the server says no
 
 /* ---------- sound: temple and workshop. Everything is made here, no recordings ---------- */
@@ -626,7 +648,7 @@ function procession(len){if(!A())return;stopBand();const g=ac.createGain(),s=.18
 function stopBand(){if(!band)return;const g=band;band=null;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>g.disconnect(),900)}catch{}}
 const wheelDone=()=>{ghanta(.1);[0,2,3,5,7].forEach((n,i)=>veena(n,.15+i*.13,.4))}, nudge=()=>{veena(3,0,.4);veena(1,.17,.4)};
 const blessing=()=>{conch(0);ghanta(.25,.13);flute([[3,.32],[4,.32],[5,.7],[4,.3],[3,.32],[2,.32],[3,1.1]],2.3);[2.3,2.95,3.6,4.25].forEach((t,i)=>{ge(t,.4);ta(t+.33,.2);gini(t,.05)})};
-$("mute").onclick=()=>{muted=!muted;if(muted)hush();$("mute").textContent=muted?"🔕":"🔔";if(ac)muted?ac.suspend():ac.resume()};
+$("mute").onclick=()=>{muted=!muted;if(muted)hush();$("mute").setAttribute("aria-checked",!muted);if(ac)muted?ac.suspend():ac.resume()};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)hush();if(ac&&!muted)document.hidden?ac.suspend():ac.resume()});
 
 /* ---------- celebration ---------- */
@@ -665,7 +687,7 @@ async function sheets(from,n){
   const c=document.createElement("canvas");c.width=c.height=1700;const x=c.getContext("2d");x.scale(1.7,1.7);let s="";const urls=[];
   for(let i=from;i<from+n;i++){drawCard(x,null,i);const u=URL.createObjectURL(await new Promise(r=>c.toBlob(r)));urls.push(u);
     s+=`<div class="face"><p class="side">ସାମ୍ନା</p><div class="sheet"><div><h2>${TITLE}</h2><p>ମା’ ରାମଚଣ୍ଡୀଙ୍କ ପୀଠ · ${counting()?dateOd(view.start)+" · ":""}<b>${kid(i)}</b></p><div class="qs">${qs}</div><p><b>ପଛ ପଟର ଚକରେ ଉତ୍ତର ରଙ୍ଗ କରନ୍ତୁ।</b></p></div></div></div>
-<div class="face"><p class="side">ପଛ</p><div class="sheet"><div><h2>${TITLE}</h2><div class="fields"><span>ନାମ :</span><span>ଗ୍ରାମ :</span><span class="id">${kid(i)}</span></div><img src="${u}" alt="ଉତ୍ତର ଚକ ${kid(i)}"><p><b>ପ୍ରତି ପ୍ରଶ୍ନ ପାଇଁ ଗୋଟିଏ ଗୋଲ ରଙ୍ଗ କରନ୍ତୁ।</b></p><p>ମଝିରେ ଥିବା QR ସ୍କାନ୍ କରନ୍ତୁ, ତା’ପରେ ଚକର ଫଟୋ ଉଠାନ୍ତୁ।</p><p><b>☀️ ଏହି କାଗଜ ସାଙ୍ଗରେ ରଖନ୍ତୁ।</b> ସୂର୍ଯ୍ୟ ଚକ ଘୂରିବା ବେଳେ ଦରକାର ହେବ।</p></div></div></div>`}
+<div class="face"><p class="side">ପଛ</p><div class="sheet"><div><h2>${TITLE}</h2><div class="fields"><span>ନାମ :</span><span>ଗ୍ରାମ :</span><span class="id">${kid(i)}</span></div><img src="${u}" alt="ଉତ୍ତର ଚକ ${kid(i)}"><p><b>ପ୍ରତି ପ୍ରଶ୍ନ ପାଇଁ ଗୋଟିଏ ଗୋଲ ରଙ୍ଗ କରନ୍ତୁ।</b></p><p>ମଝିରେ ଥିବା QR ସ୍କାନ୍ କରନ୍ତୁ, ତା’ପରେ ଚକର ଫଟୋ ଉଠାନ୍ତୁ।</p><p><b>ଏହି କାଗଜ ସାଙ୍ଗରେ ରଖନ୍ତୁ।</b> ସୂର୍ଯ୍ୟ ଚକ ଘୂରିବା ବେଳେ ଦରକାର ହେବ।</p></div></div></div>`}
   const old=[...$("sheets").querySelectorAll("img")].map(i=>i.src);$("sheets").innerHTML=s;old.forEach(u=>URL.revokeObjectURL(u));
   await Promise.all([...$("sheets").querySelectorAll("img")].map(i=>i.decode()));
 }
@@ -750,7 +772,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"), pick=a=>
 const ONLINE=!!API;document.body.classList.toggle("online",ONLINE);
 const VILL=["ରାମପୁର","ଗୋପାଳପୁର","ନୂଆଗାଁ","ବଡ଼ଗାଁ"], NAMES=["ସୁନୀତା","ରମେଶ","ମମତା","ବିକାଶ","ଲକ୍ଷ୍ମୀ","ପ୍ରକାଶ","ସସ୍ମିତା","ଦୀପକ","ଅନିତା","ମନୋଜ","ପୂଜା","ସଞ୍ଜୟ","ଗୀତା","ଅଶୋକ","ରୀନା","କୈଳାସ","ସରିତା","ଜଗଦୀଶ"];
 let phoneId=501, sampleId=601;
-const chips=p=>`<span class="pts"><span title="ଗଢ଼ା">🔨 ${od(p.built)}</span><span title="ଠିକ୍ ଉତ୍ତର">💡 ${od(p.right)}</span><span title="ସୂର୍ଯ୍ୟ ଚକ">☀️ ${od(p.sun)}</span>${p.own?`<span title="ନିଜ ନିଷ୍ପତ୍ତି">🎁 ${od(p.own)}</span>`:""}</span>`;
+const chips=p=>`<span class="pts"><span>ଗଢ଼ା ${od(p.built)}</span><span>ଠିକ୍ ${od(p.right)}</span><span>ସୂର୍ଯ୍ୟ ${od(p.sun)}</span>${p.own?`<span>ନିଜେ ${od(p.own)}</span>`:""}</span>`;
 const demoRight=()=>9+Math.floor(Math.random()*14);   // demo mode only; the server marks the real wheels
 const sampleP=(name=pick(NAMES))=>({id:kid(sampleId++),name,village:pick(VILL),src:pick(["phone","paper"]),right:demoRight(),answers:Array.from({length:N},()=>Math.random()<.04?"-":pick([...L])).join("")});
 const people=ONLINE?[]:NAMES.slice(0,9).map(sampleP);
@@ -778,7 +800,7 @@ function notice(){if(!ONLINE)return;const n=store.get("outbox",[]).length,bad=st
   else if(open("lobby"))s="";              // the courtyard says it itself
   else if(counting())s=`ଆରମ୍ଭ ହେବାକୁ ବାକି: <span id="cdn">${leftOd(counting()-now())}</span>`;
   else if(view&&view.state==="waiting")s=`କୁଇଜ୍ ଶୀଘ୍ର ଆରମ୍ଭ ହେବ।`;
-  else if(view&&view.state==="closed"){const c=myCatch();s=c?`☀️ ଆପଣଙ୍କ ଚକରେ ସୂର୍ଯ୍ୟ! +${od(c*10)}`:`☀️ ସୂର୍ଯ୍ୟ ଚକ ଏବେ ଘୂରିବ! ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।`}
+  else if(view&&view.state==="closed"){const c=myCatch();s=c?`ଆପଣଙ୍କ ଚକରେ ସୂର୍ଯ୍ୟ! +${od(c*10)}`:`ସୂର୍ଯ୍ୟ ଚକ ଏବେ ଘୂରିବ! ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।`}
   else if(view&&view.state==="revealed")s=`ଫଳ ବାହାରିଛି!`;
   if(open("board")&&!bad.length&&!n)s="";   // the board already says it
   b.hidden=!s;b.innerHTML=s;if($("seen"))$("seen").onclick=()=>{store.set("refused",[]);notice()}}
@@ -841,7 +863,7 @@ function villages(){
   const max=rows.length?rows[0][1]:1;
   $("villages").innerHTML=rows.map(([v,n])=>`<li><span>${esc(v)}</span><div class="rope" data-p="${n/max}"><i style="--p:0"></i>${mini}<b>${od(n)}</b></div></li>`).join("")||`<li style="display:block;text-align:center">ପ୍ରଥମ ଚକ ଆପଣ ଗଢ଼ନ୍ତୁ!</li>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".rope").forEach(r=>{r.firstChild.style.setProperty("--p",r.dataset.p);r.children[1].style.transform=`rotate(${r.dataset.p*540}deg)`})));
-  $("fresh").innerHTML=last.map(p=>`<span>${p.src==="paper"?"📄":"📱"} ${esc(p.name)}</span>`).join("");
+  $("fresh").innerHTML=last.map(p=>`<span>${esc(p.name)}</span>`).join("");
 }
 function live(back){
   raceId++;$("mine").hidden=true;if(ONLINE&&back!==true&&view&&view.state==="revealed"&&view.top&&view.top.length)return reveal();if(ONLINE&&back!==true&&view&&view.state==="closed")return sunView();
@@ -856,10 +878,10 @@ function sunDraw(k){const s=spins()[k-1];$("sunwheel").innerHTML=svg(wheelInner(
 function sunTell(k){const s=spins()[k-1];
   $("sunsay").innerHTML=s?`<b>${od(s.q+1)}-${s.a}</b><br>ଏହି ଗୋଲ ରଙ୍ଗ କରିଛନ୍ତି? ହାତ ଟେକନ୍ତୁ!<br>${od(s.hits)}ଟି ଚକକୁ +୧୦`:`ଚକ ଯେଉଁଠି ଅଟକିବ, ସେହି ଗୋଲକୁ +୧୦। କାଗଜ ହାତରେ ରଖନ୍ତୁ!`;
   const me=store.get("mine",[]).filter(m=>m.answers),won=s?me.filter(m=>m.answers[s.q]===s.a):[];
-  if(s&&me.length)$("sunsay").innerHTML+=`<div class="${won.length?"got":"miss"}">${won.length?`🎉 ଆପଣ ପାଇଲେ! +${od(won.length*10)}${me.length>1?`<small>${won.map(m=>esc(m.name||m.id)).join(", ")}</small>`:""}`:`ଏଥର ନୁହେଁ…`}<small>ମୋଟ ☀️ ${od(myCatch()*10)}</small></div>`;
+  if(s&&me.length)$("sunsay").innerHTML+=`<div class="${won.length?"got":"miss"}">${won.length?`ଆପଣ ପାଇଲେ! +${od(won.length*10)}${me.length>1?`<small>${won.map(m=>esc(m.name||m.id)).join(", ")}</small>`:""}`:`ଏଥର ନୁହେଁ…`}<small>ମୋଟ +${od(myCatch()*10)}</small></div>`;
   myCatch.now=won.length>0;
   if(won.length&&!sunQuiet&&navigator.vibrate)navigator.vibrate([120,60,240]);
-  $("sunnames").innerHTML=s&&s.names?s.names.map(n=>`<span>☀️ ${esc(n)}</span>`).join("")+(s.hits>s.names.length?`<span>+${od(s.hits-s.names.length)}</span>`:""):""}
+  $("sunnames").innerHTML=s&&s.names?s.names.map(n=>`<span>${esc(n)}</span>`).join("")+(s.hits>s.names.length?`<span>+${od(s.hits-s.names.length)}</span>`:""):""}
 function sunView(){sunId++;raceId++;$("live").hidden=$("race").hidden=true;$("sunny").hidden=false;const k=spins().length;
   if(k>shown)return sunTurn();shown=k;if(k)sunRot=-spins()[k-1].q*STEP;sunDraw(k);sunTell(k)}
 function sunTurn(){const id=++sunId,k=spins().length,s=spins()[k-1];sunDraw(k-1);$("sunsay").innerHTML="…";$("sunnames").innerHTML="";
@@ -879,15 +901,15 @@ function demoAwards(){const l=demoRank();let same=0,who=null;l.forEach((a,i)=>l.
   const g={};l.forEach(p=>{const v=g[p.village]=g[p.village]||{village:p.village,n:0,sum:0};v.n++;v.sum+=p.score});const cup=Object.values(g).filter(v=>v.n>=3).map(v=>({...v,avg:Math.round(v.sum/v.n)})).sort((a,b)=>b.avg-a.avg)[0];
   return {twins:who&&{same,who},cup}}
 function awards(){const a=ONLINE?(view&&view.awards)||{}:demoAwards();let s="";
-  if(a.twins)s+=`<div><h2>🤝 ଯୋଡ଼ି ଚକ</h2>${a.twins.who.map(p=>`${esc(p.name)} (${esc(p.village)})`).join(" + ")}<small>${od(a.twins.same)}ଟି ଅର ସମାନ। ଦେଖା କରନ୍ତୁ!</small></div>`;
-  if(a.cup)s+=`<div><h2>🏡 ଗ୍ରାମ କପ୍</h2>${esc(a.cup.village)}<small>ହାରାହାରି ${od(a.cup.avg)} · ${od(a.cup.n)}ଟି ଚକ</small></div>`;
+  if(a.twins)s+=`<div><h2>ଯୋଡ଼ି ଚକ</h2>${a.twins.who.map(p=>`${esc(p.name)} (${esc(p.village)})`).join(" + ")}<small>${od(a.twins.same)}ଟି ଅର ସମାନ। ଦେଖା କରନ୍ତୁ!</small></div>`;
+  if(a.cup)s+=`<div><h2>ଗ୍ରାମ କପ୍</h2>${esc(a.cup.village)}<small>ହାରାହାରି ${od(a.cup.avg)} · ${od(a.cup.n)}ଟି ଚକ</small></div>`;
   $("awards").innerHTML=s}
 
 function reveal(){
   const id=++raceId,top=ONLINE?view.top:demoRank().slice(0,8),max=top[0].score||1,order=top.slice().sort(()=>Math.random()-.5);
   sunId++;$("live").hidden=$("sunny").hidden=true;$("race").hidden=false;$("back").hidden=true;$("awards").innerHTML="";scrollTo(0,0);
   $("racetitle").innerHTML=`ଚକ ଦୌଡ଼!`;
-  $("lanes").innerHTML=order.map(p=>`<div class="lane" data-id="${esc(p.id)}"><div class="rk"></div><div><div class="nm">${esc(p.name)}<small>${esc(p.village)} ${p.src==="paper"?"📄":"📱"}</small></div><div class="track"><div class="rw">${mini}</div></div></div><div class="sc">୦</div></div>`).join("");
+  $("lanes").innerHTML=order.map(p=>`<div class="lane" data-id="${esc(p.id)}"><div class="rk"></div><div><div class="nm">${esc(p.name)}<small>${esc(p.village)}</small></div><div class="track"><div class="rw">${mini}</div></div></div><div class="sc">୦</div></div>`).join("");
   const el=new Map([...$("lanes").children].map(e=>[e.dataset.id,e])),done=new Set();
   const place1=(p,v)=>{const e=el.get(p.id),w=e.querySelector(".rw");w.style.left=v/Math.max(N,max)*100+"%";w.firstChild.style.transform=`rotate(${v*75}deg)`;e.querySelector(".sc").textContent=od(Math.floor(v))};
   const D=calm?1:9500,wait=calm?0:1500,t0=performance.now()+wait;
@@ -898,40 +920,40 @@ function reveal(){
 }
 function crown(top,el){
   const box=$("lanes"),was=new Map([...el].map(([k,e])=>[k,e.getBoundingClientRect().top]));
-  top.forEach(p=>{const e=el.get(p.id);e.classList.remove("stopped");e.classList.add("r"+p.rank);e.querySelector(".rk").textContent=p.rank===1?"👑":od(p.rank);e.querySelector(".track").innerHTML=chips(p);box.append(e)});
+  top.forEach(p=>{const e=el.get(p.id);e.classList.remove("stopped");e.classList.add("r"+p.rank);e.querySelector(".rk").textContent=od(p.rank);e.querySelector(".track").innerHTML=chips(p);box.append(e)});
   if(!calm)el.forEach((e,k)=>{const d=was.get(k)-e.getBoundingClientRect().top;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:900,easing:"cubic-bezier(.3,1.3,.5,1)"})});
-  $("racetitle").innerHTML=`👑 ${top.filter(p=>p.rank===1).map(p=>esc(p.name)).join(" · ")} ଜିତିଲେ!`;
+  $("racetitle").innerHTML=`${top.filter(p=>p.rank===1).map(p=>esc(p.name)).join(" · ")} ଜିତିଲେ!`;
   $("back").hidden=false;awards();showMine();stopBand();blessing();petals();
 }
 $("reveal").onclick=reveal;$("back").onclick=()=>live(true);
 
 /* ---------- Konark (seen by everyone: never shows anybody's answers) ---------- */
-const SIDE=12, SLOT=i=>140+i*83.6;   // Konark has 24 wheels: 12 on each side of the temple
+const SIDE=12, SLOT=i=>75+i%6*90, TIER=i=>i<6?146:0;   // Konark has 24 wheels: 12 on each side of the temple, here on two terraces
 let count=people.length, side=0, working=false;const waiting=[];
 {const slabs=(y,n,w0,w1,h)=>{let s="";for(let i=0;i<n;i++){const w=w0+(w1-w0)*i/(n-1),yy=y-(i+1)*h;s+=`<rect x="${600-w/2}" y="${yy}" width="${w}" height="${h-2}" rx="3" fill="${i%2?"#b0734f":"#c4875d"}"/><rect x="${600-w/2}" y="${yy+h-4}" width="${w}" height="3" fill="#6b3d2d"/>`}return s};
  const niche=x=>`<path d="M${x-17} 372V318q17 -26 34 0V372z" fill="#6b3d2d"/><circle cx="${x}" cy="338" r="8" fill="#d9a06f"/><path d="M${x-8} 368l3 -20h10l3 20z" fill="#d9a06f"/>`;
  const man=(x,flip,c)=>`<g transform="translate(${x} 520) scale(${flip?-1:1} 1)"><path d="M-8 -30L-15 0M4 -30L10 0" stroke="#4a2417" stroke-width="7" stroke-linecap="round"/><path d="M-11 -34L8 -34L9 -18Q-2 -12 -13 -18z" fill="${c}"/><path d="M-9 -62L8 -62L7 -32L-9 -32z" fill="#4a2417"/><circle cy="-74" r="10" fill="#4a2417"/><path d="M-10 -78q10 -12 20 0z" fill="${c}"/><g class="mallet"><path d="M5 -56L30 -66" stroke="#4a2417" stroke-width="6" stroke-linecap="round"/><path d="M28 -54L34 -82" stroke="#8a5a34" stroke-width="4"/><rect x="24" y="-94" width="22" height="14" rx="3" fill="#8a5a34"/></g></g>`;
- let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea6cf"/><stop offset=".5" stop-color="#dba7bb"/><stop offset="1" stop-color="#ffb45c"/></linearGradient><symbol id="kw" viewBox="-500 -500 1000 1000">${wheelInner([],{plain:true})}</symbol></defs><rect width="1200" height="560" fill="url(#sky)"/><g id="sun"><circle cx="600" r="170" fill="#ffd27a" opacity=".28"/><circle cx="600" r="128" fill="#ffc24d"/></g>`;
+ let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea6cf"/><stop offset=".5" stop-color="#dba7bb"/><stop offset="1" stop-color="#ffb45c"/></linearGradient><symbol id="kw" viewBox="-500 -500 1000 1000">${wheelInner([],{plain:true})}</symbol></defs><rect x="-1200" width="3000" height="670" fill="url(#sky)"/><g id="sun"><circle cx="300" r="200" fill="#ffd27a" opacity=".28"/><circle cx="300" r="150" fill="#ffc24d"/></g><g transform="translate(-300 0)">`;
  s+=`<rect x="392" y="256" width="416" height="122" fill="#a9674a"/><path d="M392 262H808M392 300H808" stroke="#7d4735" stroke-width="5"/>${[425,480,720,775].map(niche).join("")}<path d="M556 378V290h88V378z" fill="#7d4735"/><path d="M570 378V304h60V378z" fill="#2b1713"/>`;
  s+=`<path d="M368 256L425 201H775L832 256zM432 190L480 146H720L768 190zM487 136L525 103H675L713 136z" fill="#6b3d2d"/>`;
  s+=slabs(256,5,470,350,11)+`<rect x="440" y="190" width="320" height="12" fill="#7d4735"/>`+slabs(190,4,340,240,11)+`<rect x="492" y="136" width="216" height="11" fill="#7d4735"/>`+slabs(136,3,230,150,11)+`<path d="M560 103q40 -34 80 0z" fill="#a9674a"/><ellipse cx="600" cy="80" rx="58" ry="14" fill="#c4875d"/><path d="M590 68q-14 -16 10 -34q24 18 10 34z" fill="#d9a06f"/>`;
- s+=`<rect x="74" y="376" width="1052" height="146" fill="#a9674a"/><rect x="62" y="370" width="1076" height="14" fill="#c4875d"/><rect x="62" y="506" width="1076" height="16" fill="#c4875d"/><path d="M74 392H1126M74 499H1126" stroke="#7d4735" stroke-width="4" stroke-dasharray="10 6"/>`;
- for(let i=0;i<SIDE;i++)s+=`<circle cx="${SLOT(i)}" cy="446" r="39" fill="#6b3d2d"/><g class="slot" transform="translate(${SLOT(i)} 446)" visibility="hidden"><circle r="42" fill="#ffc24d"/><use href="#kw" x="-39" y="-39" width="78" height="78"/></g>`;
- s+=`<rect y="520" width="1200" height="40" fill="#3a2028"/><g id="men">${man(-46,false,"#ffc24d")}${man(46,true,"#e9dcc6")}</g><g id="arr"></g>`;
+ s+="</g>"+[[24,370],[8,516]].map(([x,y])=>`<rect x="${x+8}" y="${y+6}" width="${584-2*x}" height="146" fill="#a9674a"/><rect x="${x}" y="${y}" width="${600-2*x}" height="14" fill="#c4875d"/><path d="M${x+8} ${y+22}H${592-x}M${x+8} ${y+134}H${592-x}" stroke="#7d4735" stroke-width="4" stroke-dasharray="10 6"/>`).join("");
+ for(let i=0;i<SIDE;i++)s+=`<g transform="translate(${SLOT(i)} ${446+TIER(i)})"><circle r="39" fill="#6b3d2d"/><g class="slot" visibility="hidden"><circle r="42" fill="#ffc24d"/><use href="#kw" x="-39" y="-39" width="78" height="78"/></g></g>`;
+ s+=`<rect x="-1200" y="662" width="3000" height="400" fill="#3a2028"/><g id="men">${man(-46,false,"#ffc24d")}${man(46,true,"#e9dcc6")}</g><g id="arr"></g>`;
  $("scene").innerHTML=s}
 const slots=[...document.querySelectorAll(".slot")];
 function place(){const on=count-side*SIDE;slots.forEach((g,i)=>g.setAttribute("visibility",i<on?"visible":"hidden"));
   $("sun").style.transform=`translateY(${330-(count?((count-1)%24+1)/24:0)*230}px)`;$("count").textContent=od(count);
-  $("men").style.transform=`translateX(${SLOT(Math.min(SIDE-1,Math.max(0,on)))}px)`}
+  $("men").style.transform=`translate(${SLOT(Math.min(SIDE-1,Math.max(0,on)))}px,${TIER(Math.min(SIDE-1,Math.max(0,on)))}px)`}
 const settle=()=>{side=Math.max(0,Math.ceil(count/SIDE)-1);place()};settle();
 function settleCount(n=0){if(ONLINE&&view){count=Math.max(0,view.count-n);settle()}}
 function arrive(p){waiting.push(p);work()}
 function work(){if(working||!waiting.length)return;working=true;const p=waiting.shift(),D=calm?1:waiting.length>2?320:1100;
   if(count>=(side+1)*SIDE){side++;place()}
-  const NS="http://www.w3.org/2000/svg",g=document.createElementNS(NS,"g"),t=document.createElementNS(NS,"text"),end=SLOT(count-side*SIDE);
-  g.innerHTML=`<use href="#kw" x="-39" y="-39" width="78" height="78"/>`;t.textContent=p.name;for(const [k,v] of Object.entries({"text-anchor":"middle","font-size":26,"font-weight":800,fill:"#ffe9c4",y:549}))t.setAttribute(k,v);
-  $("arr").append(g,t);const t0=performance.now();(function f(now){const k=Math.min(1,Math.max(0,(now-t0)/D)),x=-50+(end+50)*(1-(1-k)*(1-k)),y=k<.82?482:482-36*(k-.82)/.18;
-    g.setAttribute("transform",`translate(${x} ${y}) rotate(${(x-end)/39*57.3})`);t.setAttribute("x",Math.max(70,Math.min(1130,x)));
+  const NS="http://www.w3.org/2000/svg",g=document.createElementNS(NS,"g"),t=document.createElementNS(NS,"text"),k0=count-side*SIDE,end=SLOT(k0),dy=TIER(k0);
+  g.innerHTML=`<use href="#kw" x="-39" y="-39" width="78" height="78"/>`;t.textContent=p.name;for(const [k,v] of Object.entries({"text-anchor":"middle","font-size":26,"font-weight":800,fill:"#ffe9c4",stroke:"#3a2028","stroke-width":6,"paint-order":"stroke",y:548+dy}))t.setAttribute(k,v);
+  $("arr").append(g,t);const t0=performance.now();(function f(now){const k=Math.min(1,Math.max(0,(now-t0)/D)),x=-50+(end+50)*(1-(1-k)*(1-k)),y=dy+(k<.82?482:482-36*(k-.82)/.18);
+    g.setAttribute("transform",`translate(${x} ${y}) rotate(${(x-end)/39*57.3})`);t.setAttribute("x",Math.max(70,Math.min(530,x)));
     if(k<1)return requestAnimationFrame(f);
     count++;const on=count-side*SIDE;slots[on-1].setAttribute("visibility","visible");g.remove();$("count").textContent=od(count);
     $("men").classList.remove("hit");void $("men").getBoundingClientRect();$("men").classList.add("hit");[0,.2,.4].forEach(chisel);
@@ -1033,15 +1055,16 @@ function here(){const m=me();if(ws&&ws.readyState===1)ws.send(JSON.stringify({lo
 // nobody sees a question before the start
 function hold(){if(open("build")&&!canPlay()&&$("who").hidden&&$("roll").hidden)show("lobby");clock()}
 function begin(){show("build");const n=answers.indexOf(null);if(n<0)return finish(true);finish(false);go(n);
-  if(answers.every(a=>a==null))setTimeout(()=>{if(open("build")&&storyOf<0&&answers.every(a=>a==null))say("💡 କାହାଣୀ ଶୁଣନ୍ତୁ, ତା’ପରେ ଉତ୍ତର ଛୁଅନ୍ତୁ",4200)},2700)}
+  if(answers.every(a=>a==null))setTimeout(()=>{if(open("build")&&storyOf<0&&answers.every(a=>a==null))say("କାହାଣୀ ଶୁଣନ୍ତୁ, ତା’ପରେ ଉତ୍ତର ଛୁଅନ୍ତୁ",4200)},2700)}
+$("lobart").innerHTML=svg(`<g>${wheelInner(Array(N).fill(null),{plain:true})}</g>`);
 const LAMP=`<svg viewBox="0 0 56 52" aria-hidden="true"><circle cx="28" cy="18" r="17" fill="#ffb000" opacity=".22"/><path class="fl" d="M28 1Q38 16 34 24Q28 31 22 24Q18 16 28 1z" fill="#ffb000"/><path class="fl" d="M28 11Q33 19 31 24Q28 28 25 24Q23 19 28 11z" fill="#fff3c4"/><path d="M4 28Q28 36 52 28Q48 48 28 48Q8 48 4 28z" fill="#c0603a"/><path d="M4 28Q28 36 52 28" fill="none" stroke="#f3cf7e" stroke-width="3"/><path d="M14 40Q28 45 42 40" fill="none" stroke="#f3cf7e" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/></svg>`;
-let lampsNow="", clearT=0;const WIPE=["↺ ସବୁ ଲିଭାଇ ନୂଆ ଚକ","ସବୁ ଉତ୍ତର ଲିଭିଯିବ। ପୁଣି ଛୁଅନ୍ତୁ"];
+let lampsNow="", clearT=0;const WIPE=["ସବୁ ଲିଭାଇ ନୂଆ ଚକ","ସବୁ ଉତ୍ତର ଲିଭିଯିବ। ପୁଣି ଛୁଅନ୍ତୁ"];
 function lobby(){
   if(!open("lobby"))return;const m=me(),st=ONLINE?canPlay()?"open":view?view.state:"waiting":"open",wait=st==="waiting",l=ONLINE?view&&view.lobby:{n:people.length,names:people.map(p=>p.name),villages:VILL},play=canPlay();
   const form=!m.name&&(wait||play),done=!ONLINE||store.get("mine",[]).length>0;
-  $("lobh").textContent=form?done&&ONLINE?"ଆଉ ଜଣେ ଖେଳିବେ?":"ଆପଣଙ୍କ ନାମ?":wait?"ଆପଣ ପ୍ରସ୍ତୁତ! ✓":play?"ଆସନ୍ତୁ, ଚକ ଗଢ଼ିବା!":st==="closed"?"ଚକ ଗଢ଼ା ଶେଷ!":"ଫଳ ବାହାରିଛି!";
+  $("lobh").textContent=form?done&&ONLINE?"ଆଉ ଜଣେ ଖେଳିବେ?":"ଆପଣଙ୍କ ନାମ?":wait?"ଆପଣ ପ୍ରସ୍ତୁତ!":play?"ଆସନ୍ତୁ, ଚକ ଗଢ଼ିବା!":st==="closed"?"ଚକ ଗଢ଼ା ଶେଷ!":"ଫଳ ବାହାରିଛି!";
   $("lobsay").textContent=form?"":wait?"ଖେଳ ଆପେ ଆରମ୍ଭ ହେବ। ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।":st==="closed"?"ଏବେ ସୂର୍ଯ୍ୟ ଚକ ଘୂରିବ। ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।":"";$("lobsay").hidden=!$("lobsay").textContent;
-  $("lobjoin").textContent=play?"ଖେଳ ଆରମ୍ଭ କରନ୍ତୁ":"ଯୋଗ ଦିଅନ୍ତୁ";document.body.classList.toggle("playing",(wait||play)&&!done);$("lamps").hidden=form;document.querySelector(".sets").hidden=form;
+  $("lobjoin").textContent=play?"ଖେଳ ଆରମ୍ଭ କରନ୍ତୁ":"ଯୋଗ ଦିଅନ୍ତୁ";document.body.classList.toggle("playing",(wait||play)&&!done);$("lamps").hidden=form;
   if(form&&$("lobform").hidden){$("lname").value="";$("lvill").value=m.village||""}$("lobform").hidden=!form;
   $("lobme").hidden=!m.name||!(wait||play);$("lobname").textContent=m.name||"";$("lobvill").textContent=m.village||"";
   $("startbtn").hidden=!(play&&m.name);$("startbtn").textContent=answers.some(a=>a!=null)?"ଖେଳ ଜାରି ରଖନ୍ତୁ":"ଖେଳ ଆରମ୍ଭ କରନ୍ତୁ";$("lobclear").hidden=$("startbtn").hidden||!answers.some(a=>a!=null);if(!clearT)$("lobclear").textContent=WIPE[0];$("lobboard").hidden=wait||play;$("onpaper").hidden=!(wait||play);$("lobpaper").hidden=!play;$("paperwait").hidden=play;
@@ -1055,7 +1078,7 @@ $("lamps").onclick=e=>{const b=e.target.closest("button");if(!b)return;veena(b.d
 $("lchips").onclick=e=>{const b=e.target.closest("button");if(b)$("lvill").value=b.textContent};
 $("lobform").onsubmit=e=>{e.preventDefault();const n=$("lname").value.trim(),v=$("lvill").value.trim();if(!n||!v)return;document.activeElement.blur();setMe(n,v);ghanta(0,.16);scrollTo(0,0);if(canPlay()){conch(.1);begin()}};
 $("lobedit").onclick=()=>{const m=me();setMe("",m.village);$("lname").value=m.name;$("lname").focus()};
-function newWheel(){spent.fill(0);guess.fill(null);helped.clear();store.set("helped",[]);heard.clear();store.set("heard",[]);answers.fill(null);carved.clear();reread.clear();last=[];store.set("draft",null);finish(false);paint();go(0)}
+function newWheel(){spent.fill(0);guess.fill(null);helped.clear();store.set("helped",[]);heard.clear();store.set("heard",[]);answers.fill(null);carved.clear();reread.clear();last=[];store.set("draft",null);closeStory();finish(false);paint();go(0)}
 $("lobclear").onclick=()=>{if(!clearT){$("lobclear").textContent=WIPE[1];clearT=setTimeout(()=>{clearT=0;lobby()},3500);return}clearTimeout(clearT);clearT=0;newWheel();lobby();knock()};
 for(const i of ["lname","lvill","wname","wvill"]){const e=$(i),w=document.createElement("span"),b=document.createElement("button");e.placeholder=" ";w.className="field";e.replaceWith(w);b.type="button";b.textContent="✕";b.setAttribute("aria-label","ଲିଭାନ୍ତୁ");b.onclick=()=>{e.value="";e.focus()};w.append(e,b)}
 $("startbtn").onclick=()=>{conch(0);begin()};
@@ -1076,7 +1099,7 @@ for(const e of ["fullscreenchange","webkitfullscreenchange"])document.addEventLi
 document.addEventListener("visibilitychange",stayAwake);addEventListener("pointerup",()=>{if(!awake)stayAwake()});switches();
 
 /* ---------- views ---------- */
-function show(v){if(v==="build"&&!canPlay())v="lobby";stopBand();closeStory();document.body.classList.toggle("playing",v==="build"||v==="scan");for(const s of ["lobby","build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(history.state,"","#/"+v);if(v==="build")carve();if(v==="lobby"){lobby();clock()}}
+function show(v){if(v==="build"&&!canPlay())v="lobby";stopBand();closeStory();document.body.classList.toggle("playing",v==="build"||v==="scan");document.body.classList.toggle("building",v==="build");for(const s of ["lobby","build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(history.state,"","#/"+v);if(v==="build")carve();if(v==="lobby"){lobby();clock()}}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 const card=()=>sheets(1,1);
 $("pfrom").value=store.get("nextsheet",1); // never print the same number twice from this browser
