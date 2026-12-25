@@ -5,6 +5,7 @@ import { runnerImport } from "vite";
 import { makeQuiz, optionsOf } from "../engine/make";
 import type { Quiz, QuizFile } from "../engine/quiz";
 import { checkOptions, readQuestions } from "../engine/read";
+import { foundVoices } from "./voice";
 
 export const TOP = process.cwd(), QUIZZES = resolve(TOP, "quizzes");
 export interface Loaded { quiz: Quiz; file: QuizFile; dir: string; mistakes: string[]; sources: string[] }
@@ -18,6 +19,7 @@ export async function loadQuiz(name: string, quizzes = QUIZZES): Promise<Loaded>
     code = readFileSync(ts, "utf8"); const m = await runnerImport<{ default?: QuizFile }>(ts, { root: TOP, configFile: false, logLevel: "error" });
     file = m.module.default ?? {}; sources.push(ts, ...m.dependencies.map(d => resolve(TOP, d)));
   }
+  const voices = file.voices ?? foundVoices(dir, makeQuiz(name, read, file)); if (voices) file = { ...file, voices };
   const lineOf = (word: string) => code.split("\n").findIndex(l => new RegExp(`\\b${word}\\b`).test(l.replace(/\/\/.*/, ""))) + 1 || 1;
   const options = optionsOf(file), mistakes = [...read.mistakes, ...checkOptions(read, options, lineOf)].map(m => `${at}${m.file}:${m.line}: ${m.text}`);
   const known = new Set(Object.keys(optionsOf({}))); for (const k of Object.keys(file.options ?? {})) if (!known.has(k)) mistakes.push(`${at}quiz.ts:${lineOf(k)}: there is no option “${k}”`);
