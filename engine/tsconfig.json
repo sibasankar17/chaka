@@ -2,5 +2,5 @@
   // No DOM and no other types here: the engine cannot even name the browser, the server or the framework.
   "extends": "../tsconfig.json",
   "compilerOptions": { "lib": ["ES2023"], "types": [] },
-  "include": [".", "../data"]
+  "include": ["."]
 }
