@@ -8,6 +8,8 @@
 !/config.js
 !/qr-v3.js
 !/stories.js
+!/sw.js
+!/font/
 !/voice/
 !/server/
 /server/*

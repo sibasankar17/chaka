@@ -27,3 +27,9 @@ Photos are read inside the browser and never leave the phone.
 The stories in `voice/` were made with [Indic Tiny TTS: Odia](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-odia)
 by sulabhkatiyar (CC BY 4.0), trained on the Rasa voices of AI4Bharat. The words are in `stories.js`.
 To use a family member's voice instead, replace `voice/f/01.mp3` to `24.mp3` (or `voice/m/`).
+
+## Weak signal
+
+`sw.js` keeps the game on the phone and the page fetches the voices in the background. After that it opens, starts at
+zero, plays and speaks without a signal; the finished wheel is sent when the signal returns.
+The font in `font/` is Baloo Bhaina 2 by Ek Type (SIL Open Font License 1.1).
