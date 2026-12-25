@@ -9,6 +9,7 @@ const listen = async p => p.addInitScript(() => {
   for (const m of ["setValueAtTime", "exponentialRampToValueAtTime", "linearRampToValueAtTime"]) { const f = AudioParam.prototype[m]; AudioParam.prototype[m] = function (v, t) { notes.push(`${m[0]} ${r(v)} ${r(t - now())}`); return f.call(this, v, t); }; }
   for (const [C, what] of [[OscillatorNode, n => "tone " + r(n.frequency.value)], [AudioBufferSourceNode, n => `sound ${r(n.buffer?.duration ?? 0)} x${r(n.playbackRate.value)}`]]) { const f = C.prototype.start; C.prototype.start = function (t = 0, ...a) { notes.push(`${what(this)} at ${r(t - now())}`); return f.call(this, t, ...a); }; }
   window.spokenBlobs = new Map(); const make = URL.createObjectURL; URL.createObjectURL = b => { const u = make.call(URL, b); if (b instanceof Blob) spokenBlobs.set(u, b); return u; };
+  window.theSounds = async () => window.sounds ?? (await import(performance.getEntriesByType("resource").map(e => e.name).find(u => /konark\/sounds/.test(u)))).sounds;      // a build with hooks shows them; the hot-reload page has a file of its own
   window.heardNow = []; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (!this.muted) heardNow.push(this.src); return play.call(this); };
 });
 /** The clock of the sound runs on by some thousandths of a second while the notes are made. */
@@ -21,10 +22,10 @@ for (const recorded of [true, false]) await part(recorded ? "instruments" : "ins
   await all(both, p => p.tap("header")); await Z(2500);
   for (const [name, old] of Object.entries(NAMES)) {
     const [a, b] = [await both[0].evaluate(old => { notes.length = 0; (0, eval)(old); return [...notes]; }, old), await both[1].evaluate(async ({ name, args }) => {
-      const url = performance.getEntriesByType("resource").map(e => e.name).find(u => /konark\/sounds/.test(u)); const { sounds } = await import(url); notes.length = 0; sounds[name](...args); return [...notes]; }, { name, args: ARGS[name] })];
+      const sounds = await theSounds(); notes.length = 0; sounds[name](...args); return [...notes]; }, { name, args: ARGS[name] })];
     ok(`${name}: the same sound, note for note (${a.length} steps)`, a.length > 0 && a.length === b.length && a.every((x, i) => alike(x, b[i])), `${a.length} -> ${b.length}: ${a.find((x, i) => !alike(x, b[i]))} -> ${b.find((x, i) => !alike(x, a[i]))}`); await Z(60);
   }
-  ok("the recordings are used once they are there", await both[1].evaluate(async recorded => { const url = performance.getEntriesByType("resource").map(e => e.name).find(u => /konark\/sounds/.test(u)), { sounds } = await import(url); notes.length = 0; sounds.knock(0, .4); return /^sound/.test(notes.join()) === recorded; }, recorded));
+  ok("the recordings are used once they are there", await both[1].evaluate(async recorded => { const sounds = await theSounds(); notes.length = 0; sounds.knock(0, .4); return /^sound/.test(notes.join()) === recorded; }, recorded));
   if (!recorded) for (const p of both) p.errs = p.errs.filter(e => !/ERR_FAILED|Failed to load/.test(e));
 });
 
@@ -50,9 +51,12 @@ await part("words on the way", async () => {
   await step("skipped", "#next"); await step("skipped again", "#next"); await step("a story", "#leaf", 2500, false); await step("next in the middle of a story asks to stay", "#next", 2500); await tap(both, "#leaf"); await Z(4500); await step("home in the middle of the questions", "#home");
 });
 await part("clock", async () => {
-  const both = await playing("clock", some(1), 1, { random: .4, keep: { voice: "" }, first: p => p.addInitScript(() => { window.came = {}; addEventListener("DOMContentLoaded", () => { const f = () => { const o = document.getElementById("opts"), s = document.getElementById("say"), t = performance.now(); if (o?.children.length) { if (!o.classList.contains("wait")) came.ready ??= t; if (came.ready && s && !s.hidden && s.textContent) came.hint ??= t; if (o.querySelector(".guess")) came.guess ??= t; } requestAnimationFrame(f); }; f(); }); }) });
-  await all(both, p => p.waitForFunction(() => came.guess, null, { timeout: 60000 })); const t = await all(both, p => p.evaluate(() => [came.hint - came.ready, came.guess - came.ready].map(x => Math.round(x / 100) / 10)));
-  ok("the hint and the guess come when they come in version 1 (HELP)", t[0].every((x, i) => Math.abs(x - t[1][i]) <= 1) && Math.abs(t[1][1] - 40) < 2.5, JSON.stringify(t)); console.log("     seconds after the last answer is carved, hint and guess:", JSON.stringify(t));
+  // Both versions look once a second whether somebody has stopped, so the hint comes 25 to 26 s after the last touch, wherever that second falls. Both phones are therefore touched, and each is held against the rule.
+  const both = await playing("clock", some(1), 1, { random: .4, keep: { voice: "" }, first: p => p.addInitScript(() => { window.came = {}; addEventListener("pointerdown", () => { came.touch = performance.now(); }, true); addEventListener("DOMContentLoaded", () => { const f = () => { const o = document.getElementById("opts"), s = document.getElementById("say"), t = performance.now(); if (o?.children.length) { if (!o.classList.contains("wait")) came.ready ??= t; if (came.touch && s && !s.hidden && s.textContent) came.hint ??= t; if (o.querySelector(".guess")) came.guess ??= t; } requestAnimationFrame(f); }; f(); }); }) });
+  await carved(both); await Z(2500); ok("nothing is said before the touch", (await all(both, say)).every(t => !t)); await tap(both, "header");
+  await all(both, p => p.waitForFunction(() => came.guess, null, { timeout: 60000 })); const t = await all(both, p => p.evaluate(() => [came.hint - came.touch, came.guess - came.ready].map(x => Math.round(x / 100) / 10)));
+  ok("the hint comes 25 to 26 s after the last touch, in both (HELP-3)", t.every(x => x[0] >= 25 && x[0] <= 26.3), JSON.stringify(t));
+  ok("the guess comes when it comes in version 1, after 40 s and its hopping (HELP-1)", Math.abs(t[0][1] - t[1][1]) <= 1 && Math.abs(t[1][1] - 41) < 1.5, JSON.stringify(t)); console.log("     seconds, hint after the touch and guess after the last answer is carved:", JSON.stringify(t));
 });
 await part("finger", async () => {
   const both = await playing("finger", some(2), 2, { keep: { voice: "" } }); await carved(both); await ready(both); const q = p => p.locator("#qn").textContent();
