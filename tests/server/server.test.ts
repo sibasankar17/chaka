@@ -122,7 +122,7 @@ describe("the one address", () => {
   });
   it("only what changed is sent; the organiser hears only after a valid pass: CF-4 ORG-9", async () => {
     const page = await Phone.call("/api?desk", "10.0.0.4"), p = await Phone.call(), o = await organiser(); await o.fresh(true); await wait(5000); expect(page.got).toEqual([]);
-    await p.until(() => p.view.state === "open"); p.got.length = 0; await post([{ id: 1, do: "join", data: wheel(o.desk.round, AAA, { name: "Dolly" }) }]); await p.until(() => p.joined.length);
+    await p.until(() => p.view.state === "open"); p.got.length = p.joined.length = 0; await post([{ id: 1, do: "join", data: wheel(o.desk.round, AAA, { name: "Dolly" }) }]); await p.until(() => p.joined.length);
     expect(p.got).toHaveLength(1); expect(Object.keys(p.got[0].patch).sort()).toEqual(["count", "now", "recent", "villages"]);
     // thirty wheels in the same moment are told of together, the last twelve by name: a thousand phones could not take one message for each
     p.got.length = p.joined.length = 0; await Promise.all(Array.from({ length: 30 }, () => post([{ id: 1, do: "join", data: wheel(o.desk.round) }]))); await p.until(() => p.view.count === 31); expect(p.got.length).toBeLessThanOrEqual(3); expect(p.joined.length).toBeGreaterThanOrEqual(12); expect(new Set(p.joined.map(j => j.id)).size).toBe(p.joined.length);
@@ -222,7 +222,7 @@ describe("sleeping and waking", () => {
   it("the object sleeps with open sockets, and wakes with everything: CF-1 CF-5", async () => {
     const o = await organiser(), p = await Phone.call(); await o.fresh(true); const a = await p.ask("join", wheel(o.desk.round)), run = crypto.randomUUID(); p.tell("firsts", { round: o.desk.round, run, firsts: AAA }); await p.until(() => p.view.stats); await wait(9000);
     await sleep(); p.got.length = 0; const b = await p.ask("join", wheel(o.desk.round)); expect(b.ok).toMatchObject({ id: "P0002", place: 2 });
-    await p.until(() => p.joined.length === 2); expect("view" in p.got[0]).toBe(true); expect(p.view).toMatchObject({ count: 2, state: "open" });   // it slept: it no longer knew what the phones had been told, so it told everything
+    await p.until(() => p.joined.length === 2); expect("view" in p.got.find(m => !("re" in m))).toBe(true); expect(p.view).toMatchObject({ count: 2, state: "open" });   // it slept: it no longer knew what the phones had been told, so it told everything
     expect(p.view.stats!.c[0]).toEqual([1, 0, 0, 0]); expect((await p.ask("mine", own(a.ok, b.ok))).ok.mine).toHaveLength(2);
     p.got.length = 0; await o.do("desk"); await o.do("close"); await p.until(() => p.view.state === "closed"); expect("patch" in p.got[0]).toBe(true); await o.spin(); const spins = o.desk.spins;
     await sleep(); await o.do("desk"); expect(o.desk.spins).toEqual(spins); expect(word(await o.say("open"))).toBe("spun 409"); expect((await p.ask("join", wheel(o.desk.round))).ok.guest).toBe(true);
