@@ -1,19 +1,25 @@
 // The Worker in front: lets in only real requests from the game's own pages, so that nothing else costs anything further in.
+// A quiz's server.ts hands its content over and exports the two parts; see quizzes/konark/server.ts.
 import { json, type Env } from "./http";
-export { Game } from "./game";
+import { OLD } from "./version1";
+export { EventServer } from "./event";
+export { serverQuiz } from "./content";
+export type { Env };
 
-const ROUTES: Record<string, string> = { live: "GET", state: "GET", join: "POST", mine: "POST", admin: "POST" };
+/** Everything of version 2 goes through /api: a socket, or a POST with the same content. */
+const allowed = (path: string, req: Request) => path === "/api" ? req.method === "POST" || req.method === "GET" && socket(req)
+  : OLD[path.slice(5)] === req.method && (path !== "/api/live" || socket(req));
+const socket = (req: Request) => req.headers.get("upgrade") === "websocket";
 
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url), origin = req.headers.get("origin") || "";
-    if (!url.pathname.startsWith("/api/")) return new Response("Chaka quiz server is running.\n");
+    const { pathname: path } = new URL(req.url), origin = req.headers.get("origin") || "";
+    if (path !== "/api" && !path.startsWith("/api/")) return new Response("Quiz server is running.\n");
     if (!(env.ORIGINS || "").split(",").some(o => o.trim() === origin && origin)) return json({ error: "origin" }, 403);
     const cors = { "access-control-allow-origin": origin, vary: "origin" };
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors,
       "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type, authorization", "access-control-max-age": "86400" } });
-    const path = url.pathname.slice(5), live = path === "live";
-    if (ROUTES[path] !== req.method || live && req.headers.get("upgrade") !== "websocket") return json({ error: "not_found" }, 404, cors);
+    if (!allowed(path, req)) return json({ error: "not_found" }, 404, cors);
     if (+(req.headers.get("content-length") || 0) > 20000) return json({ error: "too_big" }, 413, cors);
     const res = await env.GAME.get(env.GAME.idFromName("quiz")).fetch(req);
     if (res.status === 101) return res;

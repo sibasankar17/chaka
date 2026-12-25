@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": { "lib": ["ES2023"], "types": ["@cloudflare/workers-types"] },
-  "include": ["src"]
+  "include": ["src", "../quizzes/*/server.ts", "../engine/text-file.d.ts"], "exclude": []
 }

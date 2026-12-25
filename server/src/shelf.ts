@@ -17,12 +17,12 @@ export class SqlShelf implements Shelf {
     const meta = () => new Map(this.sql.exec<{ k: string; v: string }>("SELECT k, v FROM meta").toArray().map(r => [r.k, r.v]));
     let m: Map<string, string>;
     try { m = meta(); } catch { for (const t of TABLES) this.sql.exec(t); m = meta(); }   // the very first start
-    const wheels = this.sql.exec("SELECT id, name, village, src, answers, token, req, at, helped FROM entries ORDER BY rowid").toArray() as unknown as Wheel[];
+    const wheels = this.sql.exec("SELECT id, name, village, answers, token, req, at, helped FROM entries ORDER BY rowid").toArray() as unknown as Wheel[];
     return { wheels, meta: m };
   }
   add(w: Wheel) {
     this.sql.exec("INSERT INTO entries (id, name, village, who, src, answers, token, req, at, helped) VALUES (?,?,?,?,?,?,?,?,?,?)",
-      w.id, w.name, w.village, this.who(w.name, w.village), w.src, w.answers, w.token, w.req, w.at, w.helped);
+      w.id, w.name, w.village, this.who(w.name, w.village), "phone", w.answers, w.token, w.req, w.at, w.helped);
   }
   rename(list: readonly Wheel[]) {
     this.storage.transactionSync(() => { for (const w of list) this.sql.exec("UPDATE entries SET name=?, village=?, who=? WHERE id=?", w.name, w.village, this.who(w.name, w.village), w.id); });
