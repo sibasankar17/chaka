@@ -38,3 +38,5 @@ the cues while the recordings are unavailable.
 `sw.js` keeps the game on the phone and the page fetches the voices in the background. After that it opens, starts at
 zero, plays and speaks without a signal; the finished wheel is sent when the signal returns.
 The font in `font/` is Baloo Bhaina 2 by Ek Type (SIL Open Font License 1.1).
+
+The pictures in `art/` (stories, lobby and the carving on the wheel) were generated with OpenAI's image tool in Codex.

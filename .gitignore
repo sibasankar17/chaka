@@ -11,6 +11,8 @@
 !/sw.js
 !/font/
 !/voice/
+!/art/
+!/snd/
 !/server/
 /server/*
 !/server/wrangler.jsonc
