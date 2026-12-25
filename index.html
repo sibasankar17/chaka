@@ -37,6 +37,9 @@ header button{width:44px;height:44px;padding:0;border-radius:50%;display:grid;pl
 #title{text-align:center;color:var(--stone);font-weight:800;font-size:clamp(17px,5.2vw,22px);line-height:1.2;white-space:nowrap;cursor:pointer}
 #title small{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.68em;font-weight:600;color:var(--ivory)}#title small:before,#title small:after{content:"";width:22px;height:1px;background:var(--stone2)}
 header.saying #title{visibility:hidden}
+/* the two knobs slide now and then: here things can be set. Until it has been opened once, a ring goes out as well */
+#gear{position:relative}#gear circle{fill:var(--deep)}#gear.wink circle{animation:slide1 1.7s ease-in-out}#gear.wink circle+circle{animation-name:slide2}@keyframes slide1{30%,55%{transform:translateX(-6px)}}@keyframes slide2{30%,55%{transform:translateX(6px)}}
+#gear:after{content:"";position:absolute;inset:-2px;border:3px solid #ffb000;border-radius:50%;opacity:0;pointer-events:none}#gear.wink.new:after{animation:ring2 1.7s ease-out}@keyframes ring2{0%{transform:none;opacity:1}70%,100%{transform:scale(1.5);opacity:0}}
 #say{position:absolute;left:62px;right:62px;top:0;height:100%;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;color:#ffd78a;font-weight:700;font-size:15px;line-height:1.25}
 
 main{max-width:1000px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column}
@@ -288,7 +291,7 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper p,body.dawn #onpap
 </head>
 <body>
 <svg class="frieze" id="edge" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
-<header><button id="home" aria-label="ଅଗଣାକୁ ଫେରନ୍ତୁ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500L12 4l8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button><div id="title">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ<small>ପରିବାର ସମାବେଶ</small></div><p id="say" role="status" hidden></p><button id="gear" aria-label="ସେଟିଂ" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg></button></header>
+<header><button id="home" aria-label="ଅଗଣାକୁ ଫେରନ୍ତୁ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500L12 4l8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20"/></svg></button><div id="title">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ<small>ପରିବାର ସମାବେଶ</small></div><p id="say" role="status" hidden></p><button id="gear" aria-label="ସେଟିଂ" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 17h18"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg></button></header>
 
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gatet" hidden>
   <h1 id="gatet">ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</h1>
@@ -697,7 +700,8 @@ $("leaf").onclick=()=>{holding=null;if(storyOf===cur)return talk?hush():muted?0:
 
 /* ---------- settings ---------- */
 function prefs(on){$("prefs").hidden=!on;for(const e of document.querySelectorAll("body>header,body>main,body>nav"))e.inert=on;if(on){voices();stocked();switches();$("prefsx").focus({preventScroll:true})}else $("gear").focus({preventScroll:true})}
-$("gear").onclick=()=>prefs(true);$("prefsx").onclick=()=>prefs(false);$("prefs").onclick=e=>{if(e.target===$("prefs"))prefs(false)};
+$("gear").onclick=()=>{store.set("geared",1);$("gear").classList.remove("new");prefs(true)};
+$("prefsx").onclick=()=>prefs(false);$("prefs").onclick=e=>{if(e.target===$("prefs"))prefs(false)};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("prefs").hidden)prefs(false)});
 $("auto").onclick=()=>{store.set("auto",!store.get("auto",false));voices()};
 // choosing a voice lets it speak at once
@@ -1312,6 +1316,7 @@ document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(
 const card=()=>sheets(1,1);
 $("pfrom").value=store.get("nextsheet",1); // never print the same number twice from this browser
 {for(const q of store.get("heard",[]))if(q>=0&&q<N)heard.add(q);for(const q of store.get("helped",[]))helped.add(q);const d=store.get("draft",null);if(Array.isArray(d)&&d.length===N)answers=d.map(a=>[0,1,2,3].includes(a)?a:null)}
+{const g=$("gear");let n=0;g.classList.toggle("new",!store.get("geared",0));setInterval(()=>{n++;if(calm||document.hidden||!$("gate").hidden||!$("prefs").hidden||!$("roll").hidden||talk&&talk.story||!g.classList.contains("new")&&n%3)return;g.classList.add("wink");setTimeout(()=>g.classList.remove("wink"),1750)},7000)}
 paint();go(Math.max(0,resume()));place();card();document.fonts&&document.fonts.load('800 27px "Baloo Bhaina 2"',"୧").then(card,()=>{});
 if((history.state||{}).front||!location.hash&&!new URLSearchParams(location.search).has("s")){history.replaceState({front:1},"");welcome(true)}
 const h=location.hash.replace(/^#\/?/,"");show(["lobby","build","paper","scan","konark","board","own"].includes(h)?h:new URLSearchParams(location.search).has("s")?"scan":"lobby");
