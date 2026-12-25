@@ -1,19 +1,23 @@
-# Allow-list: only the files the website and its server need are ever committed.
+# Allow-list: only what the website and its server need is ever committed.
 /*
 !/.gitignore
-!/.nojekyll
+!/.github/
 !/README.md
-!/index.html
-!/organiser.html
-!/config.js
-!/qr-v3.js
-!/stories.js
-!/sw.js
-!/font/
-!/voice/
-!/art/
-!/snd/
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/vite.config.ts
+!/svelte.config.js
+!/data/
+!/engine/
+!/web/
 !/server/
 /server/*
 !/server/wrangler.jsonc
+!/server/tsconfig.json
 !/server/src/
+!/tests/
+node_modules/
+dist/
+.wrangler/
+.dev.vars
