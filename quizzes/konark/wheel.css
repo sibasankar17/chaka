@@ -29,6 +29,6 @@
 /* the Sun wheel */
 .sunbox{position:relative;width:min(92vw,56vh,560px);margin:20px auto 6px}
 .sunbox:before{content:"";position:absolute;inset:-9%;border-radius:50%;background:radial-gradient(var(--glow) 55%,transparent 71%)}
-.sunbox svg{display:block;width:100%;position:relative}#sunwheel{position:relative;will-change:transform}#sunwheel .idle{animation:turn 60s linear infinite;will-change:transform}
+.sunbox svg{display:block;width:100%;position:relative}#draw{position:relative;will-change:transform}#draw .idle{animation:turn 60s linear infinite;will-change:transform}
 .sunbox i{position:absolute;z-index:2;left:50%;top:-20px;margin-left:-19px;border:19px solid transparent;border-top:34px solid var(--B);border-bottom:0;filter:drop-shadow(0 2px 2px #0008)}
 @media (prefers-reduced-motion:reduce){.spin{animation:none!important;transition:none!important}}
