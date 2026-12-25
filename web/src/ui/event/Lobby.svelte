@@ -4,7 +4,7 @@
   import look from "virtual:look";
   import { isEmpty } from "../../../../engine/round";
   import { N, W, fill, num } from "../../facts";
-  import { canPlay, canRoll, clock, countdown, event, groups, myWheels, newTag, person, play, setPerson, waiting } from "../../game/event.svelte";
+  import { canPlay, canRoll, clock, countdown, event, groups, myWheels, newTag, person, play, setPerson, TAGGED, waiting } from "../../game/event.svelte";
   import { show } from "../../game/flow.svelte";
   import { anew } from "../../game/play.svelte";
   import { at, round, ui } from "../../game/state.svelte";
@@ -44,12 +44,12 @@
 
 <section class={["view", { more1: asks && mine }]} id="lobby" hidden={!at("lobby")}>
   <div id="lobmine" hidden={!mine}>{#if mine}<MyCard />{/if}</div>
-  <h1 id="lobh">{asks ? next ? L.another : ON_GROUPS ? L.which : F.whose : wait ? L.ready : open ? L.come : stage === "closed" ? L.closed : L.results}</h1>
+  <h1 id="lobh">{asks ? next ? L.another : ON_GROUPS ? L.which : L.come : wait ? L.ready : open ? L.come : stage === "closed" ? L.closed : L.results}</h1>
   <div id="cd" role="timer" class={{ last }} hidden={left === null}><small>{L.until}</small><b id="cdt" bind:this={digit}>{left === null ? "" : last ? num(sec) : clock.left(left)}</b></div>
   <p id="lobsay" role="status" hidden={!says}>{says}</p>
   <form id="lobform" autocomplete="off" hidden={!asks} onsubmit={join}>
     {#if ON_GROUPS}<label>{F.group}<Field id="lvill" bind:value={village} /></label><Chips id="lchips" list={groups()} bind:value={village} />{/if}
-    <label>{F.tag}<Field id="lname" bind:value={name} tags /></label>
+    <label>{TAGGED ? F.tag : F.name}<Field id="lname" bind:value={name} tags /></label>
     <p id="lobnote">{F.seen}</p>
     <div class="center"><button class="big" id="lobjoin">{open ? L.start : L.join}</button></div>
   </form>

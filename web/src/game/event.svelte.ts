@@ -204,6 +204,7 @@ export const waiting = () => { const l = view?.lobby; return !ONLINE ? { n: view
 export const demoAdd = () => demo?.add();
 
 export function startEvent() {
+  if (ON_HOOKS) Object.defineProperty(window, "view", { get: () => view });      // for the tests
   // the page was closed while the answers were on their way: they are in the outbox, so they are not a game to go on with
   if (P.done() === N && outbox.now.some(e => e.answers === pack(round.answers))) { finished(person.now.village); if (at("build")) show("lobby"); }
   backend.start({ view: apply, note: announce, opened: () => { here(); tellFirsts(); void flush(); } });

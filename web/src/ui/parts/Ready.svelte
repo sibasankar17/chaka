@@ -11,6 +11,6 @@
   <h1>{W.play.ready}</h1>
   <div class="center">
     {#if ON_TOGETHER}<button class="big" id="rollbtn" disabled={form.busy} onclick={roll}>{W.play.finish}</button>{:else}<button class="big" id="rollbtn" onclick={result}>{W.play.finish}</button>{/if}
-    {#if !openKey}<button class="ghost" id="again" onclick={change}>{W.common.change}</button>{/if}
+    {#if !openKey}<button class="ghost" id="again" disabled={ON_TOGETHER && form.busy} onclick={change}>{W.common.change}</button>{/if}
   </div>
 </div>
