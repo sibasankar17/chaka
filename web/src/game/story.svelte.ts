@@ -1,4 +1,4 @@
-// The story behind each question: told by voice, or to be read. While it is told the wheel stands still.
+// The story behind each question: told by voice, or to be read. While it is told the board stands still.
 import { held as heldBack } from "../../../engine/round";
 import { W, num, quiz } from "../facts";
 import { buzz } from "../services/env";
@@ -26,7 +26,7 @@ export const hush = () => narrator.hush();
 export const speak = (name: string) => narrator.speak(name);
 narrator.stopped = t => { clearTimeout(autoT); if (ON_TWICE && t?.story && round.weigh === round.cur) decide(); };
 
-/** Every story opened lights a small lamp on its spoke. */
+/** Every story opened leaves a small light on its question. */
 function hearing(q: number) {
   if (round.heard[q]) return; round.heard[q] = true; story.call = false; sounds.small(0, .05);
   store.set("heard", round.heard.flatMap((h, i) => h ? [i] : []));
@@ -101,7 +101,7 @@ export function askToStay() {
   tease("wait")?.then(() => { if (holding === me && !narrator.talk && round.cur === q && story.of === q && at("build")) tell(Math.max(0, from - .8)); });
 }
 let lockSaid = 0;
-/** While a story is told the wheel cannot be dragged, spun or tapped to another question; the header says why. */
+/** While a story is told the board cannot be moved or tapped to another question; the header says why. */
 export function listening() {
   if (!telling() || !asking()) return false;
   sounds.knock(0, .3); if (Date.now() - lockSaid > 2500) { lockSaid = Date.now(); say(W.say.listening, 3000); } return true;
@@ -125,7 +125,7 @@ function decide() {
   }, 350);
 }
 export function forgetSecond() { if (round.weigh !== round.cur) round.weigh = -1; if (ON_TWICE && W.twice.lines.includes(line.text)) unsay(); second.ask = false; }
-/** Set by the game: an answer is being taken, or the wheel is turning. */
+/** Set by the game: an answer is being taken, or the board is moving. */
 let busy = () => false; export const whenBusy = (f: () => boolean) => { busy = f; };
 
 /** How much of the voices is on the phone. */

@@ -23,7 +23,7 @@ export function on(): AudioContext | null {
   if (!hub) hall(ac);
   return ac;
 }
-/** A stone hall: every sound goes out dry, and again through an echo. */
+/** A large hall: every sound goes out dry, and again through an echo. */
 function hall(c: AudioContext) {
   unlocked(c); const n = c.sampleRate * 2.6 | 0, b = c.createBuffer(2, n, c.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { const t = i / n; y += ((Math.random() * 2 - 1) - y) * (.55 - .42 * t); d[i] = y * Math.pow(1 - t, 3.2); } }

@@ -1,4 +1,4 @@
-// Help for somebody who is stuck: after a while the wheel makes a guess, and there is a friendly word.
+// Help for somebody who is stuck: after a while the quiz makes a guess, and there is a friendly word.
 import { HELP_AFTER, guessLetter, openOthers } from "../../../engine/round";
 import { firstLine } from "../../../engine/text";
 import type { Letter } from "../../../engine/rules";

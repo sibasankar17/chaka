@@ -3,7 +3,7 @@ import { clipOf } from "../../../engine/quiz";
 import { library } from "./library.svelte";
 import { settings } from "./settings.svelte";
 
-/** What is being said now. A story locks the wheel; a word does not. */
+/** What is being said now. A story locks the board; a word does not. */
 export interface Talk { story: boolean; end?: () => void }
 
 class Narrator {

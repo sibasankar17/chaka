@@ -7,7 +7,7 @@ export interface Sounds {
   /** The note of each question, one after the other a melody. */
   tune: readonly number[];
   note(i: number, t?: number, vol?: number): void;
-  /** Wood: a tap, a spoke passing by. */
+  /** Wood: a tap, a question passing by. */
   knock(t?: number, vol?: number): void;
   /** An answer is carved in. */
   chisel(t?: number): void;
@@ -18,11 +18,11 @@ export interface Sounds {
   drum(t?: number, vol?: number): void;
   /** It begins; half is done. */
   call(t?: number): void;
-  /** The wheel is full. */
+  /** Every question is answered. */
   done(): void;
   /** Something is missing. */
   nudge(): void;
-  /** The wheel has been sent; the winners. */
+  /** The answers have been sent; the winners. */
   blessing(): void;
   /** Music for the race; it can be stopped. */
   race(seconds: number): void;

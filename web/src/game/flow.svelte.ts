@@ -59,6 +59,6 @@ export function startFlow() {
   if (front) { history.replaceState({ front: 1 }, ""); openGate(true); }
   show(known ? h as Screen : ON_TOGETHER ? "lobby" : "build"); if (at("build") && P.done() === N) P.finish(true); if (ON_TOGETHER) place.settle();
 }
-/** A quiz for one: from the full wheel to the result, and from there to a new wheel. */
+/** A quiz for one: from the last answer to the result, and from there to a new game. */
 export const result = () => show("own");
 export const playAgain = () => { P.anew(); show("build"); };
