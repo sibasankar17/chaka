@@ -8,4 +8,4 @@ import SunWheel from "./SunWheel.svelte";
 import Temple from "./Temple.svelte";
 import WholeWheel from "./WholeWheel.svelte";
 
-export default { Gate, gateOpens: 5200, Place: Temple, placeName: "konark", Board: PlayWheel, Whole: WholeWheel, Review: OwnWheel, Draw: SunWheel, Sign: Mini } satisfies Screens;
+export default { Gate, Place: Temple, Board: PlayWheel, Whole: WholeWheel, Review: OwnWheel, Draw: SunWheel, Sign: Mini } satisfies Screens;

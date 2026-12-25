@@ -14,6 +14,10 @@ export interface Look {
   edge?: string;
   /** The picture behind the lobby: its name in public/art. On the page it is --dawn, and the body has the class "dawn". */
   dawn?: string;
+  /** How many milliseconds the quiz's own entrance takes to open. */
+  gateOpens?: number;
+  /** The name of the place with everybody's finished answers, in the address and the menu. */
+  placeName?: string;
 }
 /** Everything stays mounted; `hidden` says when it is not on show. `passing`: it is opening, for `gateOpens` milliseconds. Its button has the id "enter"
  *  and calls `enter` with the tap; a tap anywhere else on the picture says `sure: false`, so that a double tap on the home button does not lead in again. */
@@ -64,11 +68,8 @@ export interface SignProps { turned?: number | null }
 export interface Screens {
   /** The entrance, over the whole page. Default: ui/parts/Start.svelte. */
   Gate?: Component<GateProps>;
-  /** How many milliseconds it takes to open. */
-  gateOpens?: number;
-  /** Where everybody's finished answers are seen together, and its name in the address and the menu. */
+  /** Where everybody's finished answers are seen together. */
   Place?: Component<PlaceProps>;
-  placeName?: string;
   /** Defaults: numbered tiles (ui/slots.ts). */
   Board?: Component<BoardProps, BoardMoves>;
   Whole?: Component<WholeProps>;

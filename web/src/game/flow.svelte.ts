@@ -1,5 +1,5 @@
 // The way through the game: the entrance, the screens, the phone's Back button.
-import screens from "virtual:screens";
+import look from "virtual:look";
 import { isEmpty } from "../../../engine/round";
 import { N } from "../facts";
 import { calm } from "../services/env";
@@ -16,8 +16,8 @@ import { board, leaveBoard, live } from "./board.svelte";
 import { canPlay, canRoll, person, place, play } from "./event.svelte";
 
 /** In the address, `place` has the quiz's own name for it. */
-export const PLACE = screens.placeName ?? "place";
-const named = (s: string) => s === PLACE ? "place" : s, OPENS = screens.Gate ? screens.gateOpens ?? 600 : 300;
+export const PLACE = look.placeName ?? "place";
+const named = (s: string) => s === PLACE ? "place" : s, OPENS = look.gateOpens ?? 300;
 const NAMES: readonly string[] = ON_TOGETHER ? ["lobby", "build", "place", "board", "own"] : ["build", "own"];
 
 export function show(s: Screen) {
