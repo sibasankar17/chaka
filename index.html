@@ -480,8 +480,9 @@ function openStory(wait){storyOf=cur;voices();$("storyt").textContent=STORY[cur]
   hush();if(!muted)wait?autoT=setTimeout(tellStory,wait):tellStory()}
 // auto-play: every new question brings its story, and the voice waits until the answers are carved
 function autoStory(){if(store.get("auto",false)&&answers[cur]==null&&storyOf!==cur&&open("build")&&$("gate").hidden&&!$("qpanel").hidden)openStory(carved.has(cur)?500:2500)}
-$("hint").onclick=()=>storyOf===cur?closeStory():openStory(0);
-$("auto").onclick=()=>{const on=!store.get("auto",false);store.set("auto",on);voices();say(on?"ଏଣିକି ପ୍ରତି ପ୍ରଶ୍ନରେ କାହାଣୀ ଆପେ ଆସିବ":"କାହାଣୀ ଆଉ ଆପେ ଆସିବ ନାହିଁ");if(on&&!talk&&!muted)tellStory()};
+const AUTO="🔁 କାହାଣୀ ଏବେ ଆପେ ଆସିବ";
+$("hint").onclick=()=>{if(storyOf===cur)return closeStory();const first=store.get("auto",null)===null;if(first)store.set("auto",true);openStory(0);if(first)say(AUTO)};   // the first story switches auto-play on; the switch turns it off
+$("auto").onclick=()=>{const on=!store.get("auto",false);store.set("auto",on);voices();say(on?AUTO:"କାହାଣୀ ଆଉ ଆପେ ଆସିବ ନାହିଁ");if(on&&!talk&&!muted)tellStory()};
 $("storyx").onclick=closeStory;
 // the switch: tapping the voice that is speaking stops it, tapping it again starts the story over
 document.querySelectorAll(".vs [data-voice]").forEach(b=>b.onclick=()=>{if(b.classList.contains("now"))return hush();store.set("voice",b.dataset.voice);tellStory()});
@@ -991,14 +992,14 @@ for(const e of ["fullscreenchange","webkitfullscreenchange"])document.addEventLi
 document.addEventListener("visibilitychange",stayAwake);addEventListener("pointerup",()=>{if(!awake)stayAwake()});switches();
 
 /* ---------- views ---------- */
-function show(v){if(v==="build"&&!canPlay())v="lobby";stopBand();closeStory();document.body.classList.toggle("playing",v==="build"||v==="scan");for(const s of ["lobby","build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(history.state,"","#"+v);if(v==="build")carve();if(v==="lobby"){lobby();clock()}}
+function show(v){if(v==="build"&&!canPlay())v="lobby";stopBand();closeStory();document.body.classList.toggle("playing",v==="build"||v==="scan");for(const s of ["lobby","build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(history.state,"","#/"+v);if(v==="build")carve();if(v==="lobby"){lobby();clock()}}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 const card=()=>sheets(1,1);
 $("pfrom").value=store.get("nextsheet",1); // never print the same number twice from this browser
 {const d=store.get("draft",null);if(Array.isArray(d)&&d.length===N)answers=d.map(a=>[0,1,2,3].includes(a)?a:null)}
 paint();go(0);place();card();document.fonts&&document.fonts.load('800 27px "Baloo Bhaina 2"',"୧").then(card,()=>{});
 if((history.state||{}).front||!location.hash&&!new URLSearchParams(location.search).has("s")){history.replaceState({front:1},"");welcome(true)}
-const h=location.hash.slice(1);show(["lobby","build","paper","scan","konark","board"].includes(h)?h:new URLSearchParams(location.search).has("s")?"scan":"lobby");
+const h=location.hash.replace(/^#\/?/,"");show(["lobby","build","paper","scan","konark","board"].includes(h)?h:new URLSearchParams(location.search).has("s")?"scan":"lobby");
 if(ONLINE){call("state").then(r=>{if(r.ok&&!view)apply(r.ok)});connect();flush();setInterval(()=>{if(store.get("outbox",[]).length)flush()},20000);addEventListener("online",()=>{wait=2000;connect();flush()});document.addEventListener("visibilitychange",()=>{if(!document.hidden){connect();flush()}})}
 </script>
 </body>
