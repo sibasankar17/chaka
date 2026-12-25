@@ -19,7 +19,7 @@ export const telling = () => !!narrator.talk?.story;
 export const hasStory = (q: number) => ON_STORIES && !!quiz.questions[q].story;
 export const held = (q: number) => ON_TWICE && heldBack(round, q);
 
-let autoT = 0, soonT = 0, decideT = 0, holding: object | null = null, toldOf = -1, faded = -1, leftAt = 0, teasedAt = -1e9;
+let autoT = 0, soonT = 0, decideT = 0, holding: object | null = null, toldOf = -1, faded = -1, leftAt = 0, openedAt = 0, teasedAt = -1e9;
 const turn: Partial<Record<keyof typeof W.lines.tease, number>> = {};
 
 export const hush = () => narrator.hush();
@@ -43,7 +43,7 @@ function tellSoon(q: number, ms: number) {
 }
 export function openStory(wait: number) {
   if (!hasStory(round.cur)) return;
-  story.of = round.cur; hearing(round.cur); if (!wait || telling()) hush();
+  story.of = round.cur; openedAt = Date.now(); hearing(round.cur); if (!wait || telling()) hush();
   if (!settings.muted) wait ? tellSoon(round.cur, wait) : tell();
 }
 /** `soft`: a word that is being said may go on. */
@@ -52,9 +52,12 @@ export function closeStory(soft = false) { story.of = -1; holding = null; if (!s
 export function turned() { if (faded !== round.cur) faded = -1; if (story.of !== round.cur) closeStory(true); story.call = false; }
 export const forgetFaded = () => { faded = -1; };
 
+/** The words are open without a voice: the time it takes to read them. */
+export const reading = () => story.of >= 0 && !narrator.talk && toldOf !== story.of && Date.now() - openedAt < quiz.questions[story.of].story!.length * 80;
+
 /** Switched on in the settings: every new question brings its story. */
 export function autoStory() {
-  const q = round.cur; if (!hasStory(q) || held(q) || !settings.auto || round.answers[q] != null || story.of === q || faded === q || !asking() || ui.gate) return;
+  const q = round.cur; if (!hasStory(q) || held(q) || !settings.auto || round.answers[q] != null || story.of === q || faded === q || !asking()) return;
   const last = round.answers.filter(a => a == null).length === 1 && !settings.muted && !!settings.voice;
   openStory(last ? 0 : round.carved[q] ? 500 : 2500);
   if (last) speak("last").then(() => { if (story.of === q && at("build")) autoT = window.setTimeout(tell, 500); });
@@ -62,7 +65,7 @@ export function autoStory() {
 /** The leaf is tapped: tell; tapped again: stop; again: from the start. */
 export function tapLeaf() {
   const q = round.cur; holding = null; if (!hasStory(q)) return;
-  if (story.of === q) { if (narrator.talk) hush(); else if (!settings.muted) tell(); return; }
+  if (story.of === q) { if (telling()) hush(); else if (settings.voice && !settings.muted) tell(); else { faded = q; closeStory(); } return; }      // only read: put away
   if (held(q)) { sounds.nudge(); say(W.twice.explain, 2800); return; }
   // the second story opened tells that they can come by themselves
   if (settings.auto === null && round.heard.filter(Boolean).length === 1 && !round.heard[q] && settings.voice) say(W.say.auto, 5000);
@@ -109,20 +112,21 @@ export function listening() {
 
 /* ---------- second chance: first the answer, then the story, then keep it or change it ---------- */
 export const second = $state({ ask: false });      // "next" has become "keep"
-export function weighIt(q: number) {
-  round.kept[q] = true; round.weigh = q; closeStory(); say(W.twice.lines[0], 7000);
+/** `praise`: so long the header still belongs to a word of praise. */
+export function weighIt(q: number, praise = 0) {
+  round.kept[q] = true; round.weigh = q; closeStory(); if (!praise) say(W.twice.lines[0], 7000);
   setTimeout(() => {
-    if (round.weigh !== q || story.of >= 0) return;
-    speak("keep").then(() => { if (round.weigh === q && round.cur === q && story.of < 0 && at("build")) { openStory(0); if (!narrator.talk) decide(); } });
-  }, 250);
+    if (round.weigh !== q || story.of >= 0) return; if (praise) say(W.twice.lines[0], 7000);
+    speak("keep").then(() => { if (round.weigh === q && round.cur === q && story.of < 0 && at("build")) { openStory(0); if (!narrator.talk) decide(5000); } });      // without a voice there is time to read what to do
+  }, praise || 250);
 }
 /** The story is over: ask, and wait as long as it takes. Nothing moves on by itself here. */
-function decide() {
+function decide(ms = 350) {
   clearTimeout(decideT); const q = round.cur;
   decideT = window.setTimeout(() => {
-    if (round.weigh !== q || round.cur !== q || narrator.talk || busy() || holding || !at("build") || second.ask) return;
-    second.ask = true; say(W.twice.lines[1], 36e5); speak("keep2");
-  }, 350);
+    if (round.weigh !== q || round.cur !== q || narrator.talk || busy() || holding || !asking()) return;
+    const first = !second.ask; second.ask = true; if (line.text !== W.twice.lines[1]) say(W.twice.lines[1], 36e5); if (first && !document.hidden) speak("keep2");
+  }, ms);
 }
 export function forgetSecond() { if (round.weigh !== round.cur) round.weigh = -1; if (ON_TWICE && W.twice.lines.includes(line.text)) unsay(); second.ask = false; }
 /** Set by the game: an answer is being taken, or the board is moving. */

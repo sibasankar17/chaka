@@ -20,6 +20,6 @@ export const round = $state(newRound(SHAPE));
 export const hop = $state({ on: false, a: -1 });
 
 export const at = (s: Screen) => ui.screen === s;
-/** A question is on show and can be played. */
-export const asking = () => at("build") && !ui.ready;
+/** A question is on show and can be played: not behind the entrance. */
+export const asking = () => at("build") && !ui.ready && !ui.gate;
 export const petals = () => { ui.petals++; };

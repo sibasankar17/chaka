@@ -29,7 +29,8 @@ const note = (q: number, t = 0, vol?: number) => sounds.note(sounds.tune[q % sou
 
 /* ---------- which question ---------- */
 export function go(q: number) {
-  stays++; round.cur = (q + N) % N; store.set("at", round.cur);
+  stays++; if (play.call) { uninvite(); if (W.lines.tease.spin.includes(line.text)) unsay(); }      // an invitation is never left standing over the next question
+  round.cur = (q + N) % N; store.set("at", round.cur);
   question(); S.autoStory();
 }
 /** A question has come: by itself, by a tap, or because a finger has moved the board to it. */
@@ -40,9 +41,9 @@ export function finish(on: boolean) { ui.ready = on; }
 export const CARVE = { first: 650, gap: 480, rest: 350 };
 export function carve() {
   const q = round.cur; carveT.forEach(clearTimeout); carveT = []; play.carving = -1;
-  if (round.answers[q] != null) round.carved[q] = true; if (round.carved[q] || !asking() || ui.gate) return;      // not before somebody sees it
+  if (round.answers[q] != null) round.carved[q] = true; if (round.carved[q] || !asking()) return;      // not before somebody sees it
   play.carving = q; const n = SHAPE.choices[q];
-  for (let i = 0; i < n; i++) carveT.push(window.setTimeout(() => { if (asking() && !ui.gate) sounds.chisel(); }, CARVE.first + i * CARVE.gap));
+  for (let i = 0; i < n; i++) carveT.push(window.setTimeout(() => { if (asking()) sounds.chisel(); }, CARVE.first + i * CARVE.gap));
   carveT.push(window.setTimeout(() => { play.carving = -1; round.carved[q] = true; round.readyAt[q] = Date.now(); }, CARVE.first + (n - 1) * CARVE.gap + CARVE.rest));
 }
 
@@ -83,9 +84,9 @@ export function choose(q: number, a: Letter) {
   if (o.thrice && !openKey) say(W.say.thrice, 3400);
   const them = ON_OTHERS && o.plain && !o.mood ? others(q, a) : null; if (ON_TOGETHER) firstsHere(q, a);
   if (them) say(them.text, 4200);
-  if (!here) return;
+  if (!here && !(o.fresh && o.done === N)) return;       // picked on the board: it stays there to be seen, unless it was the last one
   const big = said && o.stage > 0;                       // half, and three quarters: all answers for a moment
-  if (o.twice) { if (big) void half(o.stage).then(() => { if (round.cur === q && at("build")) S.weighIt(q); }); else S.weighIt(q); return; }
+  if (o.twice) { if (big) void half(o.stage).then(() => { if (round.cur === q && at("build")) S.weighIt(q); }); else S.weighIt(q, said ? 2600 : 0); return; }
   play.lock = true; play.turning = q; const my = ++turnNo; S.closeStory();
   // a word for the builder, never about right or wrong; the next question comes when it has been said
   const word = o.mood ? S.tease(o.mood) : (o.fresh || o.weighing) && o.done < N ? pause(180).then(() =>
@@ -128,6 +129,7 @@ export function step(d: 1 | -1) {
   if (cut && !round.asked[q]) return S.askToStay();
   R.tapped(round, Date.now()); if (play.lock) { play.lock = false; play.turning = -1; } turnNo++;
   if (ON_TWICE && d > 0 && round.weigh === q) { const n = R.nextOpen(round); if (n < 0) finish(true); else go(n); if (cut) void S.tease("cut"); return; }
+  if (d > 0 && q === N - 1 && done() === N) { S.closeStory(); finish(true); sounds.done(); return; }      // everything looked through once more
   go(q + d);
   if (cut) void S.tease("cut"); else if (left && d > 0) skipped(); else if (round.taps.length > 4) { round.taps = []; void S.tease("fast", 9000); }
 }

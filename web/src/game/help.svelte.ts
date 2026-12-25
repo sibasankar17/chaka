@@ -16,7 +16,7 @@ import { typing } from "./event.svelte";
 export const after = { guess: HELP_AFTER, idle: [25, 50, 80, 120] };
 
 /** The help clock is running for the question on show. */
-export const counting = () => ON_HELP && asking() && !ui.gate && !ui.form && !ui.prefs && round.answers[round.cur] == null && round.carved[round.cur];
+export const counting = () => ON_HELP && asking() && !ui.form && !ui.prefs && round.answers[round.cur] == null && round.carved[round.cur];
 export const left = () => Math.max(0, Math.ceil(after.guess - round.spent[round.cur]));
 export const share = () => round.guess[round.cur] != null ? 100 : left() / after.guess * 100;
 
@@ -38,16 +38,17 @@ export const stirred = () => { still = Date.now(); nudged = 0; };
 /** Where somebody may have stopped. */
 const place = () => document.hidden || ui.prefs || ui.gate || ui.form || ui.roll ? "" : at("build") ? ui.ready ? "ready" : "q" + round.cur : ON_TOGETHER && typing() ? "name" : "";
 function look() {
-  const here = place(); if (here !== where || narrator.talk) { if (here !== where) nudged = 0; where = here; still = Date.now(); return; }   // a new place, or something is being said
+  const here = place(); if (here !== where || S.telling() || S.reading()) { if (here !== where) nudged = 0; where = here; still = Date.now(); return; }   // a new place, or a story
+  if (narrator.talk) return;                             // a word of the game itself: the time goes on
   if (!here || nudged >= (here === "name" ? 1 : here === "ready" ? 2 : 4) || Date.now() - still < after.idle[nudged] * 1000) return;
   const q = round.cur, open = here[0] === "q"; if (hop.on || open && round.answers[q] != null) return;
   const n = nudged++, hint = open && !round.heard[q] && !S.held(q) && S.hasStory(q); if (hint) S.story.call = true;
-  if (open && n === 2 && openOthers(round) > 1 && invite(2)) { still = Date.now(); return; }
-  remind(here === "name" ? 4 : here === "ready" ? 3 : n > 1 ? 2 : n === 0 && hint ? 0 : 1); still = Date.now() - after.idle[n] * 1000;
+  if (open && n === 2 && openOthers(round) > 1 && invite(2)) return;
+  remind(here === "name" ? 4 : here === "ready" ? 3 : n > 1 ? 2 : n === 0 && hint ? 0 : 1);
 }
 export function startHelp() {
   if (!ON_HELP) return;
-  setInterval(() => { if (!counting() || narrator.talk || document.hidden || hop.on || round.guess[round.cur] != null) return; round.spent[round.cur] += .25; if (round.spent[round.cur] >= after.guess) guess(); }, 250);
+  setInterval(() => { if (!counting() || narrator.talk || S.reading() || document.hidden || hop.on || round.guess[round.cur] != null) return; round.spent[round.cur] += .25; if (round.spent[round.cur] >= after.guess) guess(); }, 250);
   for (const e of ["pointerdown", "keydown"]) addEventListener(e, stirred, true);
   setInterval(look, 1000);
 }

@@ -31,7 +31,7 @@ export function show(s: Screen) {
 /* ---------- the entrance ---------- */
 let since = 0, opening = 0;
 export function openGate(on: boolean) {
-  clearTimeout(opening); ui.passing = false; ui.gate = on; if (on) { closeStory(); since = Date.now(); } else if (at("build")) P.carve(); void phone.stay();
+  clearTimeout(opening); ui.passing = false; ui.gate = on; if (on) { ui.prefs = false; closeStory(); since = Date.now(); } else if (at("build")) P.carve(); void phone.stay();
 }
 /** Through the entrance. `tapped`: by a finger, so the phone allows sound and full screen now. The whole picture is the
  *  button, but a double tap on the home button must not lead in again (`sure`: it was the button itself). */
@@ -52,7 +52,7 @@ export function home() {
 }
 export function startFlow() {
   addEventListener("popstate", e => {
-    const s = (e.state ?? {}) as { front?: 1; inside?: 1 }; if (s.front) { bandStop(); ui.roll = null; openGate(true); } else if (s.inside) openGate(false);
+    const s = (e.state ?? {}) as { front?: 1; inside?: 1 }; if (s.front) { bandStop(); ui.roll = null; openGate(true); } else if (s.inside) { openGate(false); if (at("build")) P.begin(); }
   });
   phone.wanted = () => !ui.gate; phone.start(); P.recall();
   const h = named(location.hash.replace(/^#\/?/, "")), known = NAMES.includes(h), front = !!(history.state as { front?: 1 } | null)?.front || !location.hash;

@@ -17,7 +17,7 @@
 </script>
 
 <section class={["view", { done: ui.ready, plain: !ON_STORIES }]} id="build" style:--k={most} hidden={!at("build")}>
-  <Board bind:this={board} choices={SHAPE.choices} answers={round.answers} heard={round.heard} now={round.cur} locked={play.lock} told={telling()} call={play.call} whole={ui.ready} live={asking() && !ui.gate}
+  <Board bind:this={board} choices={SHAPE.choices} answers={round.answers} heard={round.heard} now={round.cur} locked={play.lock} told={telling()} call={play.call} whole={ui.ready} live={asking()}
     {pick} any={luck} {passing} {stopped} free={() => !listening()} />
   <div class="panel" id="qpanel" hidden={ui.ready}>
     <p class="q" {@attach fit(ask)}><i id="qn">{num(round.cur + 1)}</i><span id="qt">{ask}</span></p>
