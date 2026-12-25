@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="or">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2742%27 fill=%27%234a2a2c%27 stroke=%27%23e8c79c%27 stroke-width=%2712%27/%3E%3Cpath d=%27M50 12v76M12 50h76M23 23l54 54M77 23L23 77%27 stroke=%27%23e8c79c%27 stroke-width=%277%27/%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2713%27 fill=%27%23ffb000%27/%3E%3C/svg%3E">
+<title>ଚକ ଗଢ଼ନ୍ତୁ · Build the Wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaina+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#8a4632; --deep:#1b2347; --stone:#e8c79c; --stone2:#b98a5e; --ivory:#fff6e2; --ink:#2a0d0b;
+  --A:#ff9d00; --B:#d6246e; --C:#0f8a4b; --D:#1a4fb4;
+  --D0:min(116vw,74vh);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(#1f2852,#3b3468 48%,#743f68 80%,#a64f58) fixed;color:var(--ivory);font:500 18px/1.4 "Baloo Bhaina 2","Noto Sans Oriya","Nirmala UI",system-ui,sans-serif;overflow-x:hidden;padding-bottom:84px}
+button,label.btn{font:inherit;cursor:pointer;border:0}
+button:focus-visible,label.btn:focus-within,a:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.en{opacity:.82;font-size:.78em;font-weight:500}
+[hidden]{display:none!important}
+
+/* carved stone frieze */
+.frieze{display:block;width:100%;height:26px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px 2px;max-width:1000px;margin:auto}
+header b{font-weight:700;font-size:16px;line-height:1.25}
+#mute{background:var(--deep);color:var(--ivory);width:44px;height:44px;border-radius:50%;font-size:20px;flex:none}
+
+main{max-width:1000px;margin:auto}
+.view{padding:0 16px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;text-align:center;text-wrap:balance}
+
+/* Build: the wheel rises like the sun above the question */
+.rise{position:relative;height:calc(var(--D0)*.63);overflow:hidden;margin:0 -16px;transition:height .8s cubic-bezier(.3,1.3,.5,1)}
+.rise svg{position:absolute;left:50%;top:6px;width:var(--D0);height:var(--D0);margin-left:calc(var(--D0)/-2)}
+.done .rise{--D0:min(94vw,56vh);height:calc(var(--D0) + 12px)}
+.panel{position:relative;background:var(--ivory);color:var(--ink);border-radius:26px;padding:16px 16px 14px;max-width:760px;margin:-8px auto 0;box-shadow:0 -9px 0 var(--stone2),0 -15px 0 #6b3d2d}
+.q{font-size:clamp(20px,3.6vw,27px);font-weight:700;line-height:1.35;margin:0 0 12px;min-height:2.7em;display:flex;align-items:center;gap:12px;text-wrap:pretty}
+.q i{font-style:normal;flex:none;min-width:48px;height:48px;padding:0 6px;border-radius:24px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:23px}
+.draft{font-size:13px;background:#ffe08a;border-radius:8px;padding:2px 8px;font-weight:700;margin-left:auto;flex:none}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;color:var(--ink);border:3px solid #e5cf9f;border-radius:18px;padding:9px 10px;min-height:64px;font-weight:700;font-size:clamp(16px,2.6vw,21px);line-height:1.25;transition:transform .12s}
+.opt:active{transform:scale(.96)}
+.opt span{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c);font-size:19px}
+.opt.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#fff)}
+.opt[data-a="0"] span,.a0{color:var(--ink)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.ghost{background:transparent;color:inherit;font-weight:700;padding:8px 14px;border-radius:14px;min-height:44px}
+.panel .ghost,#who .ghost{color:var(--deep)}
+.ghost:hover{background:#0001}
+.big{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;background:var(--A);color:var(--ink);font-weight:800;font-size:24px;padding:12px 30px 10px;border-radius:22px;box-shadow:0 6px 0 #a85f00;transition:transform .1s,box-shadow .1s}
+.big .en{margin-top:6px}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 #a85f00}
+.big.alt{background:var(--ivory);box-shadow:0 6px 0 var(--stone2)}
+.center{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:16px 0}
+
+/* wheel */
+.spin{transition:transform .7s cubic-bezier(.3,1.35,.5,1);transform-origin:0 0}
+.bead{transition:r .35s cubic-bezier(.3,2.2,.5,1),fill .2s}
+.rise svg{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.held svg{cursor:grabbing}.held .tap{pointer-events:none}.tap{cursor:pointer}@media (hover:hover){.tap:hover{fill:#ffffff2e}}
+
+/* paper */
+.sheet{container-type:inline-size;background:#fff;color:#1b0f0a;width:min(100%,560px);margin:14px auto;border-radius:6px;box-shadow:0 14px 40px #0006}
+.sheet>div{padding:2.6cqw 4cqw 2cqw}
+.sheet h2{font-size:4.7cqw;line-height:1.25;margin:0;text-align:center;font-weight:800}
+.sheet p{margin:.6cqw 0;text-align:center;font-size:3cqw}
+.fields{display:flex;gap:4cqw;font-size:3.4cqw;font-weight:700;margin:2cqw 0 1cqw}
+.fields span{flex:1;border-bottom:.3cqw dotted #555;padding-bottom:.4cqw}
+.fields span.id{flex:0 0 auto;border:0}
+.sheet canvas{width:100%;display:block}
+
+/* scan */
+.photo{position:relative;width:min(100%,460px,48vh);margin:10px auto;border-radius:18px;overflow:hidden;background:var(--deep);border:6px solid var(--stone)}
+.photo canvas{display:block;width:100%}
+.photo .over{position:absolute;inset:0;height:100%}
+.empty{aspect-ratio:1.1;display:grid;place-items:center;text-align:center;font-size:21px;font-weight:700;padding:20px}
+.empty svg{width:170px;display:block;margin:0 auto 8px}
+.ask{scroll-margin-bottom:96px;background:var(--ivory);color:var(--ink);border-radius:22px;padding:14px 16px;max-width:460px;margin:12px auto;text-align:center;font-weight:700;font-size:21px}
+.ask .center{margin:10px 0 2px;gap:12px}
+.pick{width:62px;height:62px;border-radius:50%;background:var(--c);color:#fff;font-size:26px;font-weight:800}
+.pick.none{background:#e9dcc0;color:var(--ink);font-size:15px;line-height:1.1}
+
+/* roll */
+#roll{position:fixed;inset:0;background:var(--deep);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;overflow:hidden}
+#rollwheel{width:min(80vw,56vh);height:min(80vw,56vh)}
+#rollwheel svg{width:100%;height:100%;animation:rollin 2.2s cubic-bezier(.2,.75,.3,1) both,turn 14s linear 2.2s infinite}
+@keyframes rollin{from{transform:translateX(-120vw) rotate(-720deg)}to{transform:none}}
+@keyframes turn{to{transform:rotate(360deg)}}
+#petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+
+/* paper: two sides + the route into the game */
+.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px 26px;align-items:start}
+.side{text-align:center;font-weight:700;margin:10px 0 -8px}
+.qs{columns:2;column-gap:4cqw;column-rule:.2cqw solid #d9c79f;font-size:2.02cqw;line-height:1.32;margin-top:.6cqw}
+.qs section{break-inside:avoid;padding-bottom:.75cqw}
+.qs b{display:block;font-weight:700}
+.qs ol{list-style:none;margin:0;padding:0 0 0 2.6cqw;display:grid;grid-template-columns:1fr 1fr;gap:0 1cqw}
+.qs ol.short{grid-template-columns:repeat(4,1fr)}
+.qs li::before{content:attr(data-l);font-weight:800;margin-right:.7cqw;color:#6b3d2d}
+.route{display:flex;justify-content:center;gap:6px;margin:10px auto 0;padding:0;list-style:none;max-width:720px}
+.route li{flex:1;text-align:center;font-weight:700;font-size:clamp(14px,2.4vw,19px);line-height:1.2;position:relative}
+.route li span{display:grid;place-items:center;width:clamp(52px,11vw,76px);height:clamp(52px,11vw,76px);margin:0 auto 6px;border-radius:50%;background:var(--ivory);font-size:clamp(26px,5vw,38px);border:4px solid var(--A)}
+.route li+li::before{content:"";position:absolute;left:-28%;width:46%;top:clamp(28px,5.5vw,40px);border-top:4px dotted var(--A)}
+.help{text-align:center;font-weight:700;margin:12px auto;max-width:640px}
+
+/* whose wheel? */
+#who{position:fixed;inset:0;background:#12183ae0;z-index:19;display:grid;place-items:center;padding:16px;overflow:auto}
+#who form{background:var(--ivory);color:var(--ink);border-radius:26px;padding:18px 20px 22px;width:min(100%,440px);box-shadow:0 -9px 0 var(--stone2),0 -15px 0 #6b3d2d}
+#who h1{font-size:28px}
+#who label{display:block;font-weight:700;margin-top:10px}
+#who input{display:block;width:100%;font:inherit;font-size:21px;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--stone2);border-radius:16px;padding:9px 14px;min-height:54px}
+#who input:focus{outline:4px solid var(--A);outline-offset:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.chips button{background:var(--stone);color:var(--ink);font-weight:700;border-radius:20px;padding:7px 15px;min-height:42px}
+
+/* leaderboard */
+.villages{list-style:none;margin:14px auto;padding:0;max-width:820px}
+.villages li{display:grid;grid-template-columns:minmax(90px,150px) 1fr;align-items:center;gap:12px;font-weight:700;font-size:20px;margin:8px 0}
+.rope{height:52px;position:relative;display:flex;align-items:center}
+.rope i{display:block;height:9px;border-radius:5px;background:linear-gradient(90deg,#b98a5e,#ffc24d);width:calc((100% - 96px)*var(--p));transition:width 1s cubic-bezier(.3,1.2,.5,1)}
+.rope svg{width:52px;height:52px;flex:none;margin-left:-4px;transition:transform 1s}
+.rope b{margin-left:8px;font-size:26px;color:var(--A)}
+.fresh{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0}
+.fresh span{background:var(--deep);border-radius:18px;padding:6px 14px;font-weight:700}
+.demo{display:block;width:max-content;margin:0 auto;background:#ffe08a;color:var(--ink);border-radius:10px;padding:2px 12px;font-weight:700;font-size:15px}
+#lanes{display:grid;gap:7px;margin:12px auto;max-width:900px}
+.lane{display:grid;grid-template-columns:46px 1fr 56px;align-items:center;gap:10px;background:var(--deep);border-radius:18px;padding:5px 12px 5px 8px}
+.lane .rk{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;background:#0003}
+.lane .nm{font-weight:700;font-size:18px;line-height:1.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane .nm small{font-weight:500;opacity:.85;font-size:14px;margin-left:6px}
+.lane .track{position:relative;height:36px;margin-right:36px;background:linear-gradient(var(--stone2),var(--stone2)) 0 100%/calc(100% + 36px) 4px no-repeat}
+.lane .rw{position:absolute;top:-1px;width:36px;height:36px}
+.lane .rw svg{display:block;width:36px;height:36px}
+.lane .sc{font-size:30px;font-weight:800;text-align:right;color:var(--A);font-variant-numeric:tabular-nums}
+.lane.r1{background:var(--A);color:var(--ink)}.lane.r1 .sc{color:var(--ink)}
+.lane.r2 .rk{background:#e8e8ee;color:var(--ink)}.lane.r3 .rk{background:#d08a4a;color:var(--ink)}.lane.r1 .rk{background:var(--ink);color:var(--A)}
+.lane.stopped .track{opacity:.75}
+@media (min-width:700px){.lane>div:nth-child(2){display:grid;grid-template-columns:240px 1fr;align-items:center}.lane .nm{font-size:20px}}
+/* Konark scene */
+#scene{display:block;width:100%;border-radius:22px;background:#27305f}#sun,#men{transition:transform 1.2s cubic-bezier(.3,1,.5,1)}.mallet{transform-origin:5px -56px;transform-box:view-box}.hit .mallet{animation:hit .2s ease-in 4}@keyframes hit{50%{transform:rotate(38deg)}}
+#konark h1{font-size:clamp(20px,3.3vw,31px);margin:2px 0 10px}
+.count{font-size:clamp(44px,8vw,68px);line-height:1;font-weight:800;color:var(--A);text-align:center;font-variant-numeric:tabular-nums}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--deep);display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;max-width:150px;min-width:0;background:transparent;color:var(--ivory);border-radius:16px;padding:6px 2px;font-weight:700;font-size:clamp(14px,3.9vw,18px);line-height:1.15}
+nav button[aria-current=page]{background:var(--stone);color:var(--ink)}
+nav .en{display:block;font-size:13px;margin-top:5px}
+
+@media (max-height:760px){.q{min-height:0}}
+@media (prefers-reduced-motion:reduce){*,.spin{animation:none!important;transition:none!important}}
+@media print{
+  @page{margin:8mm}
+  body{background:#fff;padding:0}
+  body>*:not(main),main>*:not(#paper),#paper>*:not(.sheets),.side{display:none!important}
+  .view{padding:0}.sheets{display:block}.sheet{width:190mm;box-shadow:none;margin:0 auto;break-inside:avoid}.face:first-child{break-after:page}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<svg class="frieze" id="edge" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+<header><b>ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</b><button id="mute" aria-label="Sound on or off">🔔</button></header>
+
+<main>
+  <section class="view" id="build">
+    <div class="rise" id="wheelbox"></div>
+    <div class="panel" id="qpanel">
+      <p class="q"><i id="qn"></i><span id="qt"></span><span class="draft" id="qd" hidden>draft</span></p>
+      <div class="opts" id="opts"></div>
+      <div class="row">
+        <button class="ghost" id="prev">← ପଛକୁ</button>
+        <button class="ghost" id="autofill">Demo: fill all</button>
+        <button class="ghost" id="next">ଆଗକୁ →</button>
+      </div>
+    </div>
+    <div id="ready" hidden>
+      <h1>ଆପଣଙ୍କ ଚକ ପ୍ରସ୍ତୁତ! <span class="en">Your wheel is ready</span></h1>
+      <div class="center">
+        <button class="big" id="rollbtn">ଚକ ଗଡ଼ାନ୍ତୁ<span class="en">Roll it</span></button>
+        <button class="big alt" id="again">ବଦଳାନ୍ତୁ<span class="en">Change answers</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="paper" hidden>
+    <h1>କାଗଜରୁ ଖେଳକୁ <span class="en">From paper into the game</span></h1>
+    <ol class="route">
+      <li><span>📖</span>ପଢ଼ନ୍ତୁ<br><span class="en" style="all:unset;opacity:.85;font-size:.8em">Read the front</span></li>
+      <li><span>🖍️</span>ରଙ୍ଗ କରନ୍ତୁ<br><span class="en" style="all:unset;opacity:.85;font-size:.8em">Colour the back</span></li>
+      <li><span>📷</span>ଫଟୋ<br><span class="en" style="all:unset;opacity:.85;font-size:.8em">Snap the wheel</span></li>
+      <li><span>🏁</span>ଖେଳ!<br><span class="en" style="all:unset;opacity:.85;font-size:.8em">You're in</span></li>
+    </ol>
+    <p class="help">ଫୋନ୍ ନାହିଁ? ସ୍ୱେଚ୍ଛାସେବୀଙ୍କୁ କାଗଜ ଦିଅନ୍ତୁ। <span class="en">No phone? Hand it to a volunteer, who takes the photo.</span></p>
+    <div class="center">
+      <button class="big" id="tryscan">📷 ଦେଖନ୍ତୁ<span class="en">Watch a paper go in</span></button>
+      <button class="big alt" id="print">ପ୍ରିଣ୍ଟ<span class="en">Print both sides</span></button>
+    </div>
+    <div class="sheets">
+      <div class="face"><p class="side">ସାମ୍ନା <span class="en">Front</span></p><div class="sheet"><div>
+        <h2>ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</h2>
+        <p>ମା’ ରାମଚଣ୍ଡୀଙ୍କ ପୀଠ · ୩୦.୧୨.୨୦୨୬, ବୁଧବାର · <b>K0042</b></p>
+        <div class="qs" id="qs"></div>
+        <p><b>ପଛ ପଟର ଚକରେ ଉତ୍ତର ରଙ୍ଗ କରନ୍ତୁ।</b> Colour your answers on the wheel, on the back.</p>
+      </div></div></div>
+      <div class="face"><p class="side">ପଛ <span class="en">Back</span></p><div class="sheet"><div>
+        <h2>ବଢ଼େଇକୁଳ ସୂତାରବଂଶ ପରିବାର ସମାବେଶ</h2>
+        <div class="fields"><span>ନାମ :</span><span>ଗ୍ରାମ :</span><span class="id">K0042</span></div>
+        <canvas id="card" width="2000" height="2000"></canvas>
+        <p><b>ପ୍ରତି ପ୍ରଶ୍ନ ପାଇଁ ଗୋଟିଏ ଗୋଲ ରଙ୍ଗ କରନ୍ତୁ।</b> Colour one circle for each question.</p>
+        <p>ମଝିରେ ଥିବା QR ସ୍କାନ୍ କରନ୍ତୁ, ତା’ପରେ ଚକର ଫଟୋ ଉଠାନ୍ତୁ। Scan the centre, then photograph the wheel.</p>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="scan" hidden>
+    <h1 id="scantitle">ଆପଣଙ୍କ ଚକ ଦେଖାନ୍ତୁ! <span class="en">Show me your wheel</span></h1>
+    <div class="photo" id="photo">
+      <div class="empty" id="empty"><div><svg viewBox="-500 -500 1000 1000" id="ghostwheel"></svg></div></div>
+      <canvas id="shot" hidden></canvas><canvas id="over" class="over" hidden></canvas>
+    </div>
+    <div class="ask" id="ask" hidden></div>
+    <div class="center" id="scanbtns">
+      <label class="btn big">📷 ଫଟୋ<span class="en">Photo of my wheel</span><input type="file" id="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+      <button class="big alt" id="sample">ନମୁନା<span class="en">Try a sample photo</span></button>
+    </div>
+  </section>
+
+  <section class="view" id="konark" hidden>
+    <div class="count" id="count">0</div>
+    <h1>ଆମ ପୂର୍ବଜ କୋଣାର୍କ ଗଢ଼ିଥିଲେ। ଆଜି ଆମେ ପୁଣି ଗଢ଼ିବା।<br><span class="en">Our ancestors built Konark. Today we build it again.</span></h1>
+    <svg id="scene" viewBox="0 0 1200 560" role="img" aria-label="The Konark Sun Temple being built from everyone’s wheels"></svg>
+    <div class="center"><button class="big" id="add">+ ଚକ<span class="en">Add a wheel</span></button></div>
+  </section>
+
+  <section class="view" id="board" hidden>
+    <div id="live">
+      <h1>କେଉଁ ଗ୍ରାମ ଆଗରେ? <span class="en">Which village is ahead?</span></h1>
+      <ul class="villages" id="villages"></ul>
+      <div class="fresh" id="fresh"></div>
+      <div class="center"><button class="big" id="reveal">🥁 ଫଳ ଘୋଷଣା<span class="en">Reveal the winners</span></button></div>
+    </div>
+    <div id="race" hidden>
+      <h1 id="racetitle"></h1>
+      <span class="demo">ନମୁନା ସ୍କୋର · demo scores</span>
+      <div id="lanes"></div>
+      <div class="center"><button class="big alt" id="back" hidden>ପୁଣି<span class="en">Back to villages</span></button></div>
+    </div>
+  </section>
+</main>
+
+<div id="who" hidden><form id="whoform" autocomplete="off">
+  <h1>ଏହି ଚକ କାହାର? <span class="en">Whose wheel?</span></h1>
+  <label>ନାମ <span class="en">Name</span><input id="wname" maxlength="40" required></label>
+  <label>ଗ୍ରାମ <span class="en">Village</span><input id="wvill" maxlength="40" required></label>
+  <div class="chips" id="wchips"></div>
+  <div class="center" style="margin:0"><button class="big">ଚକ ଗଡ଼ାନ୍ତୁ<span class="en">Roll it</span></button><button type="button" class="ghost" id="wcancel">← ପଛକୁ</button></div>
+</form></div>
+<div id="roll" hidden>
+  <div id="rollwheel"></div>
+  <h1 style="margin:0">ଆପଣଙ୍କ ଚକ କୋଣାର୍କରେ ଲାଗିଲା!<br><span class="en">Your wheel is now part of Konark</span></h1>
+  <div class="center" style="margin:4px"><button class="big" id="torath">କୋଣାର୍କ ଦେଖନ୍ତୁ<span class="en">See Konark</span></button><button class="big alt" id="nextpaper" hidden>📄 ପର କାଗଜ<span class="en">Next paper</span></button></div>
+</div>
+<canvas id="petals" hidden></canvas>
+
+<nav>
+  <button data-v="build">ଗଢ଼ନ୍ତୁ<span class="en">Phone</span></button>
+  <button data-v="paper">କାଗଜ<span class="en">Paper</span></button>
+  <button data-v="scan">ଫଟୋ<span class="en">Scan</span></button>
+  <button data-v="konark">କୋଣାର୍କ<span class="en">Big screen</span></button>
+  <button data-v="board">ବିଜେତା<span class="en">Winners</span></button>
+</nav>
+
+<script src="qr-v3.js"></script>
+<script>
+"use strict";
+// Private preview. No answer key in this file: marking belongs on the server.
+const Q=[
+["ପୁରୀ ଶ୍ରୀଜଗନ୍ନାଥ ମନ୍ଦିରର ନିର୍ମାଣ କାର୍ଯ୍ୟ କେଉଁ ରାଜା ଆରମ୍ଭ କରିଥିଲେ?","କପିଳେନ୍ଦ୍ରଦେବ","ଅନନ୍ତବର୍ମା ଚୋଡ଼ଗଙ୍ଗଦେବ","ଅନଙ୍ଗଭୀମଦେବ","ଯଯାତି କେଶରୀ"],
+["ଶ୍ରୀଜଗନ୍ନାଥ ମନ୍ଦିର ଅନ୍ୟ କେଉଁ ନାମରେ ପରିଚିତ?","ବଡ଼ ସହର","ବଡ଼ କ୍ଷେତ୍ର","ବଡ଼ ଦେଉଳ","ବଡ଼ ମନ୍ଦିର"],
+["ମହାପ୍ରଭୁ ଶ୍ରୀଜଗନ୍ନାଥଙ୍କ ରଥର ନାମ କ’ଣ?","ଗରୁଡ଼ଧ୍ୱଜ","ପଦ୍ମଧ୍ୱଜ","ତାଳଧ୍ୱଜ","ଲାଙ୍ଗଳଧ୍ୱଜ"],
+["ନନ୍ଦିଘୋଷ ରଥରେ ମୋଟ କେତୋଟି ଚକ ରହିଥାଏ?","୧୨","୧୬","୧୪","୨୦"],
+["ପୁରୀ ରଥଯାତ୍ରାରେ ଅର୍ଜୁନ କେଉଁ ରଥର ସାରଥି ଅଟନ୍ତି?","ଦର୍ପଦଳନ","ପୁଷ୍ପକ ରଥ","ତାଳଧ୍ୱଜ","ନନ୍ଦିଘୋଷ"],
+["ଭଗବାନ ଶ୍ରୀକୃଷ୍ଣଙ୍କ ଗୁରୁ କିଏ ଥିଲେ?","ସାନ୍ଦୀପନି ଋଷି","ବିଶ୍ୱାମିତ୍ର ଋଷି","ବଶିଷ୍ଠ ଋଷି","ଦୁର୍ବାସା ଋଷି"],
+["ପିତାମହ ଭୀଷ୍ମ ପୂର୍ବରୁ କେଉଁ ନାମରେ ପରିଚିତ ଥିଲେ?","ବିଜୟରଥ","ଦକ୍ଷକେତୁ","ଜୟରଥ","ଦେବବ୍ରତ"],
+["କୌରବ ଓ ପାଣ୍ଡବମାନେ କାହାଠାରୁ ଅସ୍ତ୍ରଶିକ୍ଷା ଲାଭ କରିଥିଲେ?","ଭୀଷ୍ମ","ଫାଲ୍ଗୁନୀ","ଦ୍ରୋଣାଚାର୍ଯ୍ୟ","ବଶିଷ୍ଠ"],
+["ଲୋକକଥା ଅନୁସାରେ କିଏ ନିଜର ଛିନ୍ନ ମସ୍ତକରେ ସମ୍ପୂର୍ଣ୍ଣ ମହାଭାରତ ଯୁଦ୍ଧ ଦେଖିଥିଲେ?","ଭୀମ","ବେଲାଳସେନ","ଭୀଷ୍ମ","ଅଶ୍ୱତ୍ଥାମା"],
+["ଶକୁନି କେଉଁ ରାଜ୍ୟର ରାଜପରିବାରର ସଦସ୍ୟ ଥିଲେ?","ହସ୍ତିନାପୁର","ଗାନ୍ଧାର","କୁରୁକ୍ଷେତ୍ର","ମଗଧ"],
+["ଧୃତରାଷ୍ଟ୍ରଙ୍କର କେତେଜଣ କନ୍ୟା ଥିଲେ?","୧ ଜଣ","୧୦ ଜଣ","୪ ଜଣ","୧୦୦ ଜଣ"],
+["ଓଡ଼ିଶାରେ ପ୍ରଚଳିତ ପୂଜା ପ୍ରତିମା ଅନୁସାରେ ବିଶ୍ୱକର୍ମାଙ୍କ ବାହନ କ’ଣ?","ହାତୀ","ଘୋଡ଼ା","ବାଘ","ସିଂହ"],
+["ସ୍ଥାନୀୟ କିମ୍ବଦନ୍ତି ଅନୁସାରେ ମା’ ରାମଚଣ୍ଡୀଙ୍କ ମନ୍ଦିର କିଏ ପ୍ରତିଷ୍ଠା କରିଥିଲେ?","ପ୍ରଭୁ ରାମଚନ୍ଦ୍ର","ଭଗବାନ ଶିବ","ଦେବର୍ଷି ନାରଦ","ସ୍ଥାନୀୟ ରାଜା"],
+["ସୀତାଙ୍କ ସ୍ୱୟଂବର ସଭାରେ ଶିବଧନୁ କିଏ ଭାଙ୍ଗିଥିଲେ?","ରାମ","ଭରତ","ଲକ୍ଷ୍ମଣ","ଶତ୍ରୁଘ୍ନ"],
+["ବୈଷ୍ଣବ ଧନୁକୁ ପ୍ରଭୁ ରାମଚନ୍ଦ୍ର କାହାକୁ ପ୍ରଦାନ କରିଥିଲେ?","ବରୁଣଦେବ","ଭରତ","ଲକ୍ଷ୍ମଣ","ଶତ୍ରୁଘ୍ନ"],
+["ପଞ୍ଚବଟୀ କେଉଁ ନଦୀ କୂଳରେ ଅବସ୍ଥିତ?","ମହାନଦୀ","ଗୋଦାବରୀ","ଗଙ୍ଗା","ସିନ୍ଧୁ"],
+["ବାଲ୍ମୀକି ରାମାୟଣ ଅନୁସାରେ ରାମସେତୁ ନିର୍ମାଣ କରିବାକୁ କେତେ ଦିନ ଲାଗିଥିଲା?","୨ ଦିନ","୪ ଦିନ","୩ ଦିନ","୫ ଦିନ"],
+["ଦେବତାମାନଙ୍କ ଦ୍ୱାରା ଅବଧ୍ୟ ହେବା ପାଇଁ ରାବଣ କାହାଠାରୁ ବର ଲାଭ କରିଥିଲା?","ବ୍ରହ୍ମା","ମହେଶ୍ୱର","ପୁଲସ୍ତ୍ୟ","ବିଷ୍ଣୁ"],
+["ସଂସ୍କୃତ ରାମାୟଣର ରଚୟିତା କିଏ?","ବେଦବ୍ୟାସ","ଭଗବାନ ଶିବ","ବ୍ରହ୍ମା","ମହର୍ଷି ବାଲ୍ମୀକି"],
+["ସ୍ଥାନୀୟ କିମ୍ବଦନ୍ତି ଅନୁସାରେ ପ୍ରଭୁ ରାମଚନ୍ଦ୍ର ଋଷିକୁଲ୍ୟା ନଦୀ କିପରି ପାର ହୋଇଥିଲେ?","ଲୁହା ଡଙ୍ଗାରେ","ପଥର ଡଙ୍ଗାରେ","କାଠ ଡଙ୍ଗାରେ","ସୁନା ଡଙ୍ଗାରେ"],
+// 21–24: drafts, waiting for the organiser's approval
+["କୋଣାର୍କ ସୂର୍ଯ୍ୟ ମନ୍ଦିର କେଉଁ ରାଜା ନିର୍ମାଣ କରାଇଥିଲେ?","କପିଳେନ୍ଦ୍ରଦେବ","ପୁରୁଷୋତ୍ତମଦେବ","ଲାଙ୍ଗୁଳା ନରସିଂହଦେବ","ମୁକୁନ୍ଦଦେବ"],
+["କୋଣାର୍କର ସୂର୍ଯ୍ୟ ରଥକୁ କେତୋଟି ଘୋଡ଼ା ଟାଣୁଛନ୍ତି?","୫","୭","୯","୧୨"],
+["ଲୋକକଥା ଅନୁସାରେ କୋଣାର୍କ ମନ୍ଦିର କେତେ ଜଣ ବଢ଼େଇ ଗଢ଼ିଥିଲେ?","୧୦୦","୫୦୦","୧୦୦୦","୧୨୦୦"],
+["ଲୋକକଥା ଅନୁସାରେ କୋଣାର୍କ ମନ୍ଦିରର ଦଧିନଉତି କିଏ ବସାଇଥିଲେ?","ଧର୍ମପଦ","ବିଶୁ ମହାରଣା","ଶିବେଇ ସାନ୍ତରା","ଇନ୍ଦ୍ରଦ୍ୟୁମ୍ନ"]
+];
+const N=24, L="ABCD", COL=["#ff9d00","#d6246e","#0f8a4b","#1a4fb4"], R=[195,255,315,375], BR=19, STEP=360/N;
+const $=id=>document.getElementById(id), od=n=>String(n).replace(/\d/g,d=>"୦୧୨୩୪୫୬୭୮୯"[d]);
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let answers=Array(N).fill(null), cur=0, rot=0;
+
+/* ---------- edging ---------- */
+{let s=`<rect width="1600" height="26" fill="#b98a5e"/><rect y="21" width="1600" height="5" fill="#6b3d2d"/>`;for(let i=0;i<40;i++){const x=i*40+20;s+=i%2?`<path d="M${x-13} 10.500L${x} 3L${x+13} 10.500L${x} 18z" fill="#6b3d2d"/><circle cx="${x}" cy="10.500" r="2.600" fill="#e8c79c"/>`:Array.from({length:8},(_,k)=>`<ellipse cx="${x}" cy="5.500" rx="2.200" ry="4" fill="#6b3d2d" transform="rotate(${k*45} ${x} 10.500)"/>`).join("")+`<circle cx="${x}" cy="10.500" r="2" fill="#e8c79c"/>`}$("edge").setAttribute("viewBox","0 0 1600 26");$("edge").innerHTML=s}
+
+/* ---------- wheel drawing (screen) ---------- */
+function wheelInner(ans,{plain=false,now=-1}={}){
+  let s=`<circle r="492" fill="#2a0d0b"/><circle r="484" fill="var(--stone,#e8c79c)"/><circle r="446" fill="#2a0d0b"/><circle r="440" fill="#4a2a2c"/>`;
+  for(let i=0;i<72;i++)s+=`<circle r="${i%3?6:10}" cx="0" cy="-465" fill="${i%3?"#b67c2e":"#6b3d2d"}" transform="rotate(${i*5+2.5})"/>`;
+  for(let q=0;q<N;q++){
+    const wide=q%3===0,w=wide?34:9,me=q===now;
+    s+=`<g class="spoke" data-q="${q}" transform="rotate(${q*STEP})"><path d="M-9 -120L${-w} -285L-9 -442H9L${w} -285L9 -120z" fill="${wide?"#e8c79c":"#b98a5e"}"/>`;
+    if(!plain){
+      for(let a=0;a<4;a++){const on=ans[q]===a,dim=ans[q]!=null&&!on&&!me;
+        s+=`<circle class="bead" cy="${-R[a]}" r="${on?25:dim?11:me?24:BR}" fill="${on?COL[a]:"#fff6e2"}" stroke="${me&&!on?COL[a]:"#2a0d0b"}" stroke-width="${on||me?5:3}"/>`;
+        if(!dim)s+=`<text y="${-R[a]+8}" text-anchor="middle" font-size="${on||me?26:21}" font-weight="800" fill="${on&&a?"#fff":"#2a0d0b"}">${L[a]}</text>`}
+      s+=`<text y="${me?-406:-408}" text-anchor="middle" font-size="${me?36:26}" font-weight="800" fill="${me?"#ffb000":"#fff6e2"}" stroke="#4a2a2c" stroke-width="7" paint-order="stroke">${od(q+1)}</text>`;
+      // tap areas: the number opens the question, each letter picks that answer
+      s+=`<rect class="tap" x="-52" y="-492" width="104" height="87" fill="transparent"/>`;
+      for(let a=0;a<4;a++){const h=R[a]*.13;s+=`<rect class="tap" data-a="${a}" x="${-h}" y="${-R[a]-30}" width="${h*2}" height="60" fill="transparent"/>`}
+    }else for(let a=0;a<4;a+=1)s+=`<circle cy="${-R[a]}" r="13" fill="#fff6e2" stroke="#2a0d0b" stroke-width="3"/>`;
+    s+=`</g>`;
+  }
+  return s+`<circle r="142" fill="#2a0d0b"/><circle r="135" fill="#e8c79c"/>`+Array.from({length:16},(_,i)=>`<path d="M0 -128Q17 -108 0 -88Q-17 -108 0 -128z" fill="#6b3d2d" transform="rotate(${i*22.5})"/>`).join("")+`<circle r="84" fill="#6b3d2d"/>`;
+}
+const svg=(inner,extra="")=>`<svg viewBox="-500 -500 1000 1000" ${extra}>${inner}</svg>`;
+
+function paint(){
+  $("wheelbox").innerHTML=svg(`<g class="spin" id="spin" style="transform:rotate(${rot}deg)">${wheelInner(answers,{now:cur})}</g><text id="hub" text-anchor="middle" y="17" font-size="50" font-weight="800" fill="#ffb000"></text>`,`role="group" aria-label="Your answer wheel"`);
+  $("hub").textContent=od(answers.filter(x=>x!=null).length)+"/୨୪";
+  $("spin").onclick=e=>{const g=e.target.closest(".spoke");if(!g||lock)return;const q=+g.dataset.q,a=e.target.dataset.a;
+    if(a==null){finish(false);go(q);tok(420)}else choose(q,+a)};
+}
+function go(q){
+  cur=(q+N)%N;paint();$("spin").getBoundingClientRect();
+  let d=((-cur*STEP-rot)%360+540)%360-180; rot+=d;$("spin").style.transform=`rotate(${rot}deg)`;
+  question();
+}
+function question(){
+  const x=Q[cur];$("qn").textContent=od(cur+1);$("qt").textContent=x[0];$("qd").hidden=cur<20;
+  $("opts").innerHTML=[0,1,2,3].map(a=>`<button class="opt ${answers[cur]===a?"on":""}" data-a="${a}" style="--c:${COL[a]}" aria-pressed="${answers[cur]===a}"><span>${L[a]}</span>${x[a+1]}</button>`).join("");
+}
+function finish(on){$("build").classList.toggle("done",on);$("qpanel").hidden=on;$("ready").hidden=!on}
+let lock=false;
+// Answering the question on show moves on to the next one. Tapping a letter on another spoke
+// brings that question up with the choice made, so nobody answers something they haven't read.
+function choose(q,a){
+  const here=q===cur&&!$("qpanel").hidden;answers[q]=a;tok(300+q*22);finish(false);go(q);if(!here)return;lock=true;
+  setTimeout(()=>{lock=false;const n=answers.findIndex((v,i)=>v==null&&i>cur),m=n<0?answers.indexOf(null):n;
+    if(m<0){finish(true);bell()}else go(m)},calm?150:480)}
+$("opts").onclick=e=>{const b=e.target.closest(".opt");if(b&&!lock)choose(cur,+b.dataset.a)};
+
+/* ---------- turn the wheel by hand ---------- */
+{const box=$("wheelbox");let down=null,raf=0,near=0;
+ const angle=e=>{const b=box.firstChild.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)*180/Math.PI};
+ const turn=d=>{rot+=d;const s=$("spin");s.style.transition="none";s.style.transform=`rotate(${rot}deg)`;
+   const n=((Math.round(-rot/STEP)%N)+N)%N;if(n!==near){near=n;tok(300+n*22);if(!$("qpanel").hidden){cur=n;question()}}};
+ const settle=()=>{raf=0;if($("qpanel").hidden)$("spin").style.transition="";else go(near)};
+ box.addEventListener("pointerdown",e=>{if(lock||e.button||down)return;const coasting=raf;cancelAnimationFrame(raf);raf=0;near=((Math.round(-rot/STEP)%N)+N)%N;
+   down={id:e.pointerId,x:e.clientX,y:e.clientY,a:angle(e),t:e.timeStamp,v:0,drag:false,coasting}});
+ box.addEventListener("pointermove",e=>{if(!down||e.pointerId!==down.id)return;
+   if(!down.drag){if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)return;down.drag=true;down.a=angle(e);down.t=e.timeStamp;box.setPointerCapture(e.pointerId);box.classList.add("held");return}
+   const a=angle(e),d=((a-down.a)%360+540)%360-180,dt=Math.max(1,e.timeStamp-down.t);down.v=down.v*.6+d/dt*.4;down.a=a;down.t=e.timeStamp;turn(d)});
+ const up=e=>{if(!down||e.pointerId!==down.id)return;const o=down;down=null;box.classList.remove("held");
+   if(!o.drag){if(o.coasting)settle();return}
+   let v=calm||e.timeStamp-o.t>90?0:Math.max(-1.6,Math.min(1.6,o.v)),t=performance.now();
+   if(Math.abs(v)<.04)return settle();
+   raf=requestAnimationFrame(function f(n){const dt=Math.min(40,Math.max(0,n-t));t=n;turn(v*dt);v*=Math.pow(.9978,dt);if(Math.abs(v)>.03)raf=requestAnimationFrame(f);else settle()})};
+ box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
+}
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+$("again").onclick=()=>{finish(false);go(0)};
+$("autofill").onclick=()=>{let i=0;const t=setInterval(()=>{while(i<N&&answers[i]!=null)i++;
+  if(i>=N){clearInterval(t);finish(true);bell();return}answers[i]=Math.random()*4|0;paint();go(i);tok(300+i*22);},calm?10:90)};
+$("rollbtn").onclick=()=>who({id:kid(phoneId),src:"phone",ans:answers.slice()});
+
+/* ---------- sound ---------- */
+let ac,muted=false;
+function A(){if(muted)return null;ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}
+function tone(f,t0,len,type="sine",vol=.2,f2=f){const c=A();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(c.destination);o.start(t);o.stop(t+len)}
+const tok=f=>{tone(f,0,.09,"triangle",.28);tone(f*2.7,0,.03,"square",.05)};      // wood knock
+const chisel=t=>{tone(1900,t,.05,"square",.07,900);tone(520,t,.08,"triangle",.3,300)}; // mallet on stone
+const drum=t=>{tone(150,t,.32,"sine",.6,48);tone(420,t,.05,"triangle",.2,200)};
+const bell=()=>[880,1320,2210].forEach((f,i)=>tone(f,i*.02,1.3,"sine",.13));
+function conch(t){const c=A();if(!c)return;const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),s=c.currentTime+t;o.type="sawtooth";o.frequency.setValueAtTime(196,s);o.frequency.linearRampToValueAtTime(233,s+.5);f.type="lowpass";f.frequency.value=720;g.gain.setValueAtTime(.001,s);g.gain.linearRampToValueAtTime(.24,s+.5);g.gain.setValueAtTime(.24,s+1.7);g.gain.linearRampToValueAtTime(.001,s+2.3);o.connect(f).connect(g).connect(c.destination);o.start(s);o.stop(s+2.4)}
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔕":"🔔"};
+
+/* ---------- celebration ---------- */
+function roll(ans){
+  $("rollwheel").innerHTML=svg(wheelInner(ans));$("roll").hidden=false;$("torath").focus({preventScroll:true});
+  conch(0);[0,.3,.45,.75,1.05,1.2,1.5,1.8,1.95,2.1].forEach(drum);petals();
+}
+$("torath").onclick=()=>{$("roll").hidden=true;show("konark")};
+function petals(){if(calm)return;const c=$("petals"),x=c.getContext("2d");c.hidden=false;c.width=innerWidth;c.height=innerHeight;
+  const P=Array.from({length:110},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.9-20,r:6+Math.random()*9,v:2+Math.random()*3,a:Math.random()*6,s:Math.random()*.1-.05,c:["#ffb000","#ff7a00","#ffd34d","#d6246e"][Math.random()*4|0]}));
+  const t0=performance.now();(function f(t){x.clearRect(0,0,c.width,c.height);for(const p of P){p.y+=p.v;p.a+=p.s;p.x+=Math.sin(p.a)*.9;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.beginPath();x.ellipse(0,0,p.r,p.r*.55,0,0,7);x.fill();x.restore()}if(t-t0<6500)requestAnimationFrame(f);else c.hidden=true})(t0)}
+
+/* ---------- paper card (1000 x 1000 units) ---------- */
+const SITE="https://sibasankar17.github.io/chaka/"; // printed in every QR; keep it 45 characters or less
+const FID=[[60,60],[940,60],[940,940],[60,940]], KEY=[[135,60],[940,135],[865,940],[60,865]], SHEET=42;
+const kid=n=>"K"+String(n).padStart(4,"0");
+const rad=d=>d*Math.PI/180, pol=(r,d)=>[500+r*Math.cos(rad(d-90)),500+r*Math.sin(rad(d-90))];
+const bpos=(q,a)=>pol(R[a],q*STEP), chk=id=>((id*37+0x5B)^(id>>5))&255;
+function rimBits(id){const b=[1,0,1,1];for(let i=11;i>=0;i--)b.push(id>>i&1);for(let i=7;i>=0;i--)b.push(chk(id)>>i&1);return b}
+function drawCard(x,marks=null,sheet=SHEET){ // marks: array of arrays of coloured beads (sample photo only)
+  const ink="#111";x.fillStyle="#fff";x.fillRect(0,0,1000,1000);
+  x.strokeStyle="#dcc18d";x.lineWidth=3;for(const r of [492,444]){x.beginPath();x.arc(500,500,r,0,7);x.stroke()}
+  for(let q=0;q<N;q++){x.save();x.translate(500,500);x.rotate(rad(q*STEP));const w=q%3===0?15:5;x.fillStyle="#f3e3c2";x.beginPath();x.moveTo(-4,-140);x.lineTo(-w,-285);x.lineTo(-4,-398);x.lineTo(4,-398);x.lineTo(w,-285);x.lineTo(4,-140);x.fill();
+    x.fillStyle=ink;x.font='800 27px "Baloo Bhaina 2","Nirmala UI",sans-serif';x.textAlign="center";x.fillText(od(q+1),0,-411);x.restore();
+    for(let a=0;a<4;a++){const [bx,by]=bpos(q,a);x.beginPath();x.arc(bx,by,BR,0,7);x.fillStyle="#fff";x.fill();x.strokeStyle="#8d7a5a";x.lineWidth=2;x.stroke();x.textAlign="center";x.fillStyle="#b9ab91";x.font="700 19px sans-serif";x.textBaseline="middle";x.fillText(L[a],bx,by+1);x.textBaseline="alphabetic"}}
+  rimBits(sheet).forEach((v,i)=>{x.save();x.translate(500,500);x.rotate(rad(i*STEP+STEP/2));if(v){x.fillStyle=ink;x.fillRect(-10,-478,20,20)}else{x.strokeStyle="#dcc18d";x.lineWidth=2;x.strokeRect(-9,-477,18,18)}x.restore()});
+  x.fillStyle=ink;for(const [a,b] of FID)x.fillRect(a-35,b-35,70,70);x.fillRect(KEY[0][0]-14,KEY[0][1]-14,28,28);
+  x.strokeStyle="#dcc18d";x.lineWidth=3;x.beginPath();x.arc(500,500,146,0,7);x.stroke();
+  const m=qrMatrix(SITE+"?s="+kid(sheet)),k=6,o=500-m.length*k/2;x.fillStyle=ink;m.forEach((r,j)=>r.forEach((v,i)=>{if(v)x.fillRect(o+i*k,o+j*k,k,k)}));
+  if(marks)marks.forEach((row,q)=>row.forEach(a=>{const [bx,by]=bpos(q,a);x.strokeStyle="#23407f";x.lineWidth=6;x.lineCap=x.lineJoin="round";x.beginPath();for(let i=0;i<9;i++){const yy=-15+i*3.8,ww=Math.sqrt(Math.max(0,300-yy*yy))*(.8+Math.random()*.3);x.lineTo(bx+(i%2?ww:-ww),by+yy+Math.random()*2)}x.stroke()}));
+}
+$("print").onclick=()=>window.print();
+
+/* ---------- photo reader ---------- */
+function homog(s,d){const M=[];for(let i=0;i<4;i++){const [x,y]=s[i],[u,v]=d[i];M.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v])}
+  for(let i=0;i<8;i++){let k=i;for(let j=i+1;j<8;j++)if(Math.abs(M[j][i])>Math.abs(M[k][i]))k=j;[M[i],M[k]]=[M[k],M[i]];const p=M[i][i];if(Math.abs(p)<1e-10)return null;for(let n=i;n<9;n++)M[i][n]/=p;for(let j=0;j<8;j++)if(j!==i){const f=M[j][i];for(let n=i;n<9;n++)M[j][n]-=f*M[i][n]}}
+  const h=M.map(r=>r[8]);return (x,y)=>{const z=h[6]*x+h[7]*y+1;return [(h[0]*x+h[1]*y+h[2])/z,(h[3]*x+h[4]*y+h[5])/z]}}
+function decode({data,width:w,height:h}){
+  const n=w*h,g=new Uint8Array(n),I=new Float64Array((w+1)*(h+1));
+  for(let i=0;i<n;i++)g[i]=(data[i*4]*299+data[i*4+1]*587+data[i*4+2]*114)/1000;
+  for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+s}}
+  const rad2=Math.round(Math.max(w,h)/11),B=new Uint8Array(n);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const x0=Math.max(0,x-rad2),x1=Math.min(w,x+rad2),y0=Math.max(0,y-rad2),y1=Math.min(h,y+rad2);
+    const m=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/((x1-x0)*(y1-y0));B[y*w+x]=g[y*w+x]<m*.72?1:0}
+  const seen=new Uint8Array(n),st=new Int32Array(n),C=[];
+  for(let i=0;i<n;i++){if(!B[i]||seen[i])continue;let top=1,k=0,a=w,b=0,c=h,d=0,sx=0,sy=0;st[0]=i;seen[i]=1;
+    while(k<top){const p=st[k++],x=p%w,y=(p/w)|0;if(x<a)a=x;if(x>b)b=x;if(y<c)c=y;if(y>d)d=y;sx+=x;sy+=y;
+      if(x>0&&B[p-1]&&!seen[p-1]){seen[p-1]=1;st[top++]=p-1}if(x<w-1&&B[p+1]&&!seen[p+1]){seen[p+1]=1;st[top++]=p+1}
+      if(y>0&&B[p-w]&&!seen[p-w]){seen[p-w]=1;st[top++]=p-w}if(y<h-1&&B[p+w]&&!seen[p+w]){seen[p+w]=1;st[top++]=p+w}}
+    const bw=b-a+1,bh=d-c+1;if(top>120&&bw/bh>.5&&bw/bh<2&&top/(bw*bh)>.44&&a>0&&c>0&&b<w-1&&d<h-1)C.push({x:sx/top,y:sy/top,s:top})}
+  C.sort((a,b)=>b.s-a.s);const T=C.slice(0,14);
+  for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++)for(let k=j+1;k<T.length;k++)for(let l=k+1;l<T.length;l++){
+    if(T[i].s>T[l].s*4)break;
+    const p=[T[i],T[j],T[k],T[l]],cx=p.reduce((s,q)=>s+q.x,0)/4,cy=p.reduce((s,q)=>s+q.y,0)/4;
+    p.sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));
+    for(let r=0;r<4;r++){const f=homog(FID,[0,1,2,3].map(z=>{const t=p[(z+r)%4];return [t.x,t.y]}));if(!f)continue;const got=check(f);if(got!=null)return read(f,got)}
+  }
+  throw Error("corners");
+  function dark(f,X,Y,rr){let k=0,t=0;for(let dy=-rr;dy<=rr;dy+=2)for(let dx=-rr;dx<=rr;dx+=2){const [u,v]=f(X+dx,Y+dy),a=Math.round(u),b=Math.round(v);if(a<0||b<0||a>=w||b>=h)return -1;t++;k+=B[b*w+a]}return k/t}
+  function check(f){if(dark(f,...KEY[0],6)<.6)return null;for(let i=1;i<4;i++){const d=dark(f,...KEY[i],6);if(d<0||d>.4)return null}
+    const b=[];for(let i=0;i<N;i++)b.push(dark(f,...pol(468,i*STEP+STEP/2),4)>.5?1:0);
+    if(b.slice(0,4).join("")!=="1011")return null;const id=b.slice(4,16).reduce((a,x)=>a*2+x,0),c=b.slice(16).reduce((a,x)=>a*2+x,0);return c===chk(id)?id:null}
+  function mean(f,X,Y,rr){let s=0,t=0;for(let dy=-rr;dy<=rr;dy+=2)for(let dx=-rr;dx<=rr;dx+=2)if(dx*dx+dy*dy<=rr*rr){const [u,v]=f(X+dx,Y+dy);s+=g[Math.min(h-1,Math.max(0,Math.round(v)))*w+Math.min(w-1,Math.max(0,Math.round(u)))];t++}return s/t}
+  function read(f,id){const rows=[];for(let q=0;q<N;q++){const d=R.map((r,a)=>{const white=Math.max(mean(f,...pol(r,(q+.5)*STEP),4),mean(f,...pol(r,(q-.5)*STEP),4));return 1-mean(f,...bpos(q,a),13)/white});
+      const hi=[0,1,2,3].filter(a=>d[a]>=.4),mid=[0,1,2,3].filter(a=>d[a]>=.22);
+      rows.push(mid.length===0?{s:"blank",a:null}:hi.length===1&&mid.length===1?{s:"ok",a:hi[0]}:{s:"ask",a:null,maybe:mid});rows[q].d=d}
+    return {id,rows,f}}
+}
+
+/* ---------- scan screen ---------- */
+let runId=0;
+function samplePhoto(){
+  const base=answers.every(a=>a!=null)?answers.slice():Array.from({length:N},()=>Math.random()*4|0), marks=base.map(a=>[a]);marks[6]=[base[6],(base[6]+1)%4];
+  const c=document.createElement("canvas");c.width=c.height=1000;const x=c.getContext("2d",{willReadFrequently:true});drawCard(x,marks,100+(Math.random()*3900|0));const src=x.getImageData(0,0,1000,1000).data;
+  const W=1000,H=1100,out=$("shot");out.width=W;out.height=H;const ox=out.getContext("2d",{willReadFrequently:true}),im=ox.createImageData(W,H),t=rad(Math.random()*36-18),J=()=>Math.random()*50-25;
+  const quad=FID.map(([a,b])=>{const X=(a-500)*.74,Y=(b-500)*.74;return [W/2+X*Math.cos(t)-Y*Math.sin(t)+J(),H/2+X*Math.sin(t)+Y*Math.cos(t)+J()]}),inv=homog(quad,FID);
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){const [u,v]=inv(X,y),i=(y*W+X)*4;let r,g,b;
+    if(u>-25&&u<1025&&v>-25&&v<1025){if(u>=0&&u<1000&&v>=0&&v<1000){const k=((v|0)*1000+(u|0))*4;r=src[k];g=src[k+1];b=src[k+2]}else r=g=b=255;b*=.93}
+    else{const z=Math.sin(y*.05+Math.sin(X*.008)*5)*10;r=128+z;g=82+z;b=50+z*.6}
+    const s=(.62+.38*(X/W*.6+y/H*.4))+(Math.random()-.5)*.07;im.data[i]=r*s;im.data[i+1]=g*s;im.data[i+2]=b*s;im.data[i+3]=255}
+  ox.putImageData(im,0,0);return {marks};
+}
+async function runScan(){
+  const id=++runId,c=$("shot"),o=$("over");c.hidden=o.hidden=false;$("empty").hidden=true;$("ask").hidden=true;$("scanbtns").hidden=true;o.width=c.width;o.height=c.height;
+  await new Promise(r=>setTimeout(r,350));let res;
+  try{res=decode(c.getContext("2d",{willReadFrequently:true}).getImageData(0,0,c.width,c.height))}
+  catch(e){$("scanbtns").hidden=false;const k=$("ask");k.hidden=false;k.innerHTML=`ଚାରି କୋଣର କଳା ଚିହ୍ନ ଦେଖାଯାଉନାହିଁ। ପୁଣି ଫଟୋ ଉଠାନ୍ତୁ।<br><span class="en">I can't see all four black corners. Try another photo.</span>`;return null}
+  const x=o.getContext("2d"),ring=(q,a,col)=>{const [X,Y]=res.f(...bpos(q,a)),[X2,Y2]=res.f(...bpos(q,a).map((v,i)=>i?v:v+BR*1.7)),r=Math.hypot(X2-X,Y2-Y);x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=col;x.fill();x.lineWidth=r*.18;x.strokeStyle="#fff";x.stroke();x.fillStyle=a?"#fff":"#2a0d0b";x.font=`800 ${r*1.25}px sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(L[a],X,Y+r*.08)};
+  for(let q=0;q<N;q++){if(id!==runId)return;const r=res.rows[q];if(r.s==="ok"){ring(q,r.a,COL[r.a]);tok(300+q*22)}await new Promise(r=>setTimeout(r,calm?0:75))}
+  const out=res.rows.map(r=>r.a);
+  for(let q=0;q<N;q++){const r=res.rows[q];if(r.s!=="ask")continue;const v=await askOne(q,r.maybe);if(id!==runId)return;out[q]=v;if(v!=null){ring(q,v,COL[v]);tok(300+q*22)}}
+  const blanks=out.filter(v=>v==null).length,k=$("ask");k.hidden=false;
+  k.innerHTML=`${blanks?`${od(blanks)}ଟି ଖାଲି ଅଛି <span class="en">${blanks} left empty</span>`:`ସବୁ ୨୪ଟି ପଢ଼ିଲି! <span class="en">I read all 24</span>`}<div class="center"><button class="big" id="yes">ଚକ ଗଡ଼ାନ୍ତୁ<span class="en">Yes, roll it</span></button><button class="big alt" id="no">ପୁଣି<span class="en">Retake</span></button></div>`;
+  k.scrollIntoView({block:"end",behavior:"smooth"});$("yes").onclick=()=>who({id:kid(res.id),src:"paper",ans:out});$("no").onclick=resetScan;return out;
+}
+function askOne(q,maybe){return new Promise(res=>{const k=$("ask");k.hidden=false;bell();
+  k.innerHTML=`ପ୍ରଶ୍ନ ${od(q+1)}: କେଉଁଟି? <span class="en">Question ${q+1}: which one?</span><div class="center">${maybe.map(a=>`<button class="pick a${a}" style="--c:${COL[a]}" data-a="${a}">${L[a]}</button>`).join("")}<button class="pick none" data-a="">କିଛି ନୁହେଁ</button></div>`;
+  k.scrollIntoView({block:"end",behavior:"smooth"});
+  k.onclick=e=>{const b=e.target.closest(".pick");if(b){k.onclick=null;k.hidden=true;res(b.dataset.a===""?null:+b.dataset.a)}}})}
+function resetScan(){runId++;$("shot").hidden=$("over").hidden=$("ask").hidden=true;$("empty").hidden=$("scanbtns").hidden=false}
+$("sample").onclick=()=>{samplePhoto();runScan()};
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.src=u;try{await im.decode()}catch{return}
+  const k=Math.min(1,1300/Math.max(im.naturalWidth,im.naturalHeight)),c=$("shot");c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext("2d",{willReadFrequently:true}).drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);runScan()};
+$("ghostwheel").innerHTML=wheelInner(Array(N).fill(null),{plain:true});
+
+/* ---------- everyone in the game (sample people; nothing is saved yet) ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"), pick=a=>a[Math.random()*a.length|0];
+const VILL=["ରାମପୁର","ଗୋପାଳପୁର","ନୂଆଗାଁ","ବଡ଼ଗାଁ"], NAMES=["ସୁନୀତା","ରମେଶ","ମମତା","ବିକାଶ","ଲକ୍ଷ୍ମୀ","ପ୍ରକାଶ","ସସ୍ମିତା","ଦୀପକ","ଅନିତା","ମନୋଜ","ପୂଜା","ସଞ୍ଜୟ","ଗୀତା","ଅଶୋକ","ରୀନା","କୈଳାସ","ସରିତା","ଜଗଦୀଶ"];
+let phoneId=501, sampleId=601;
+const demoScore=()=>9+Math.floor(Math.random()*14);   // the real score will come from the server
+const sampleP=(name=pick(NAMES))=>({id:kid(sampleId++),name,village:pick(VILL),src:pick(["phone","paper"]),score:demoScore()});
+const people=NAMES.slice(0,9).map(sampleP);
+let pending=null, queue=[];
+
+function who(p){
+  if(people.some(x=>x.id===p.id)){const k=$("ask");k.hidden=false;k.innerHTML=`ଏହି କାଗଜ ଆଗରୁ ଯୋଡ଼ି ହୋଇସାରିଛି। <span class="en">Sheet ${esc(p.id)} is already in the game.</span>`;$("scanbtns").hidden=false;bell();return}
+  pending=p;$("wname").value="";$("wvill").value="";
+  $("wchips").innerHTML=[...new Set(people.map(x=>x.village))].slice(0,6).map(v=>`<button type="button">${esc(v)}</button>`).join("");
+  $("who").hidden=false;$("wname").focus();
+}
+$("wchips").onclick=e=>{const b=e.target.closest("button");if(b)$("wvill").value=b.textContent};
+$("wcancel").onclick=()=>{$("who").hidden=true;pending=null};
+$("whoform").onsubmit=e=>{e.preventDefault();const name=$("wname").value.trim(),village=$("wvill").value.trim();if(!name||!village||!pending)return;
+  const p={id:pending.id,src:pending.src,name,village,score:demoScore(),me:true},ans=pending.ans;pending=null;people.push(p);queue.push(p);
+  if(p.src==="phone"){phoneId++;answers.fill(null);finish(false);paint();go(0)}
+  $("who").hidden=true;$("nextpaper").hidden=p.src!=="paper";roll(ans)};
+$("nextpaper").onclick=()=>{$("roll").hidden=true;show("scan")};
+$("tryscan").onclick=()=>{show("scan");$("sample").click()};
+$("qs").innerHTML=Q.map((x,i)=>`<section><b>${od(i+1)}. ${x[0]}</b><ol class="${x.slice(1).every(o=>o.length<9)?"short":""}">${[1,2,3,4].map(a=>`<li data-l="${L[a-1]}">${x[a]}</li>`).join("")}</ol></section>`).join("");
+
+/* ---------- leaderboard ---------- */
+const mini=`<svg viewBox="-500 -500 1000 1000" aria-hidden="true">${wheelInner([],{plain:true})}</svg>`;
+let raceId=0;
+function live(){
+  raceId++;$("live").hidden=false;$("race").hidden=true;
+  const m={};people.forEach(p=>m[p.village]=(m[p.village]||0)+1);const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,7),max=rows[0][1];
+  $("villages").innerHTML=rows.map(([v,n])=>`<li><span>${esc(v)}</span><div class="rope" data-p="${n/max}"><i style="--p:0"></i>${mini}<b>${od(n)}</b></div></li>`).join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".rope").forEach(r=>{r.firstChild.style.setProperty("--p",r.dataset.p);r.children[1].style.transform=`rotate(${r.dataset.p*540}deg)`})));
+  $("fresh").innerHTML=people.slice(-6).reverse().map(p=>`<span>${p.src==="paper"?"📄":"📱"} ${esc(p.name)}</span>`).join("");
+}
+const ranked=l=>l.map(p=>({...p,rank:1+l.filter(o=>o.score>p.score).length})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+function reveal(){
+  const id=++raceId,top=ranked(people).slice(0,8),max=top[0].score,order=top.slice().sort(()=>Math.random()-.5);
+  $("live").hidden=true;$("race").hidden=false;$("back").hidden=true;scrollTo(0,0);
+  $("racetitle").innerHTML=`ଚକ ଦୌଡ଼! <span class="en">The wheel race</span>`;
+  $("lanes").innerHTML=order.map(p=>`<div class="lane" data-id="${esc(p.id)}"><div class="rk"></div><div><div class="nm">${esc(p.name)}<small>${esc(p.village)} ${p.src==="paper"?"📄":"📱"}</small></div><div class="track"><div class="rw">${mini}</div></div></div><div class="sc">୦</div></div>`).join("");
+  const el=new Map([...$("lanes").children].map(e=>[e.dataset.id,e])),done=new Set();
+  const place1=(p,v)=>{const e=el.get(p.id),w=e.querySelector(".rw");w.style.left=v/N*100+"%";w.firstChild.style.transform=`rotate(${v*75}deg)`;e.querySelector(".sc").textContent=od(Math.floor(v))};
+  const D=calm?1:9500,wait=calm?0:1500,t0=performance.now()+wait;let beat=-1;
+  if(!calm)for(let i=0;i<14;i++)drum(i*.1);
+  (function f(now){if(id!==raceId)return;const t=Math.min(1,Math.max(0,(now-t0)/D)),s=max*(1-Math.pow(1-t,1.7));
+    for(const p of order){place1(p,Math.min(p.score,s));if(s>=p.score-.001&&!done.has(p.id)){done.add(p.id);el.get(p.id).classList.add("stopped");if(p.score<max)tok(260)}}
+    const b=Math.floor(s);if(b!==beat&&t<1){beat=b;drum(0)}
+    if(t<1)requestAnimationFrame(f);else setTimeout(()=>id===raceId&&crown(top,el),calm?0:500)})(performance.now());
+}
+function crown(top,el){
+  const box=$("lanes"),was=new Map([...el].map(([k,e])=>[k,e.getBoundingClientRect().top]));
+  top.forEach(p=>{const e=el.get(p.id);e.classList.remove("stopped");e.classList.add("r"+p.rank);e.querySelector(".rk").textContent=p.rank===1?"👑":od(p.rank);box.append(e)});
+  if(!calm)el.forEach((e,k)=>{const d=was.get(k)-e.getBoundingClientRect().top;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:900,easing:"cubic-bezier(.3,1.3,.5,1)"})});
+  $("racetitle").innerHTML=`👑 ${top.filter(p=>p.rank===1).map(p=>esc(p.name)).join(" · ")} <span class="en">wins!</span>`;
+  $("back").hidden=false;conch(0);[0,.3,.45,.75,1.05,1.2,1.5].forEach(drum);petals();
+}
+$("reveal").onclick=reveal;$("back").onclick=live;
+
+/* ---------- Konark (shared screen: never shows anybody's answers) ---------- */
+const SIDE=12, SLOT=i=>140+i*83.6;   // Konark has 24 wheels: 12 on each side of the temple
+let count=people.length, side=0, working=false;const waiting=[];
+{const slabs=(y,n,w0,w1,h)=>{let s="";for(let i=0;i<n;i++){const w=w0+(w1-w0)*i/(n-1),yy=y-(i+1)*h;s+=`<rect x="${600-w/2}" y="${yy}" width="${w}" height="${h-2}" rx="3" fill="${i%2?"#b0734f":"#c4875d"}"/><rect x="${600-w/2}" y="${yy+h-4}" width="${w}" height="3" fill="#6b3d2d"/>`}return s};
+ const niche=x=>`<path d="M${x-17} 372V318q17 -26 34 0V372z" fill="#6b3d2d"/><circle cx="${x}" cy="338" r="8" fill="#d9a06f"/><path d="M${x-8} 368l3 -20h10l3 20z" fill="#d9a06f"/>`;
+ const man=(x,flip,c)=>`<g transform="translate(${x} 520) scale(${flip?-1:1} 1)"><path d="M-8 -30L-15 0M4 -30L10 0" stroke="#4a2417" stroke-width="7" stroke-linecap="round"/><path d="M-11 -34L8 -34L9 -18Q-2 -12 -13 -18z" fill="${c}"/><path d="M-9 -62L8 -62L7 -32L-9 -32z" fill="#4a2417"/><circle cy="-74" r="10" fill="#4a2417"/><path d="M-10 -78q10 -12 20 0z" fill="${c}"/><g class="mallet"><path d="M5 -56L30 -66" stroke="#4a2417" stroke-width="6" stroke-linecap="round"/><path d="M28 -54L34 -82" stroke="#8a5a34" stroke-width="4"/><rect x="24" y="-94" width="22" height="14" rx="3" fill="#8a5a34"/></g></g>`;
+ let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27305f"/><stop offset=".5" stop-color="#a4527a"/><stop offset="1" stop-color="#ffb45c"/></linearGradient><symbol id="kw" viewBox="-500 -500 1000 1000">${wheelInner([],{plain:true})}</symbol></defs><rect width="1200" height="560" fill="url(#sky)"/><g id="sun"><circle cx="600" r="170" fill="#ffd27a" opacity=".28"/><circle cx="600" r="128" fill="#ffc24d"/></g>`;
+ s+=`<rect x="392" y="256" width="416" height="122" fill="#a9674a"/><path d="M392 262H808M392 300H808" stroke="#7d4735" stroke-width="5"/>${[425,480,720,775].map(niche).join("")}<path d="M556 378V290h88V378z" fill="#7d4735"/><path d="M570 378V304h60V378z" fill="#2b1713"/>`;
+ s+=`<path d="M368 256L425 201H775L832 256zM432 190L480 146H720L768 190zM487 136L525 103H675L713 136z" fill="#6b3d2d"/>`;
+ s+=slabs(256,5,470,350,11)+`<rect x="440" y="190" width="320" height="12" fill="#7d4735"/>`+slabs(190,4,340,240,11)+`<rect x="492" y="136" width="216" height="11" fill="#7d4735"/>`+slabs(136,3,230,150,11)+`<path d="M560 103q40 -34 80 0z" fill="#a9674a"/><ellipse cx="600" cy="80" rx="58" ry="14" fill="#c4875d"/><path d="M590 68q-14 -16 10 -34q24 18 10 34z" fill="#d9a06f"/>`;
+ s+=`<rect x="74" y="376" width="1052" height="146" fill="#a9674a"/><rect x="62" y="370" width="1076" height="14" fill="#c4875d"/><rect x="62" y="506" width="1076" height="16" fill="#c4875d"/><path d="M74 392H1126M74 499H1126" stroke="#7d4735" stroke-width="4" stroke-dasharray="10 6"/>`;
+ for(let i=0;i<SIDE;i++)s+=`<circle cx="${SLOT(i)}" cy="446" r="39" fill="#6b3d2d"/><g class="slot" transform="translate(${SLOT(i)} 446)" visibility="hidden"><circle r="42" fill="#ffc24d"/><use href="#kw" x="-39" y="-39" width="78" height="78"/></g>`;
+ s+=`<rect y="520" width="1200" height="40" fill="#3a2028"/><g id="men">${man(-46,false,"#ffc24d")}${man(46,true,"#e9dcc6")}</g><g id="arr"></g>`;
+ $("scene").innerHTML=s}
+const slots=[...document.querySelectorAll(".slot")];
+function place(){const on=count-side*SIDE;slots.forEach((g,i)=>g.setAttribute("visibility",i<on?"visible":"hidden"));
+  $("sun").style.transform=`translateY(${330-(count?((count-1)%24+1)/24:0)*230}px)`;$("count").textContent=od(count);
+  $("men").style.transform=`translateX(${SLOT(Math.min(SIDE-1,Math.max(0,on)))}px)`}
+side=Math.max(0,Math.ceil(count/SIDE)-1);
+function arrive(p){waiting.push(p);work()}
+function work(){if(working||!waiting.length)return;working=true;const p=waiting.shift(),D=calm?1:waiting.length>2?320:1100;
+  if(count>=(side+1)*SIDE){side++;place()}
+  const NS="http://www.w3.org/2000/svg",g=document.createElementNS(NS,"g"),t=document.createElementNS(NS,"text"),end=SLOT(count-side*SIDE);
+  g.innerHTML=`<use href="#kw" x="-39" y="-39" width="78" height="78"/>`;t.textContent=p.name;for(const [k,v] of Object.entries({"text-anchor":"middle","font-size":26,"font-weight":800,fill:"#ffe9c4",y:549}))t.setAttribute(k,v);
+  $("arr").append(g,t);const t0=performance.now();(function f(now){const k=Math.min(1,Math.max(0,(now-t0)/D)),x=-50+(end+50)*(1-(1-k)*(1-k)),y=k<.82?482:482-36*(k-.82)/.18;
+    g.setAttribute("transform",`translate(${x} ${y}) rotate(${(x-end)/39*57.3})`);t.setAttribute("x",Math.max(70,Math.min(1130,x)));
+    if(k<1)return requestAnimationFrame(f);
+    count++;const on=count-side*SIDE;slots[on-1].setAttribute("visibility","visible");g.remove();$("count").textContent=od(count);
+    $("men").classList.remove("hit");void $("men").getBoundingClientRect();$("men").classList.add("hit");[0,.2,.4].forEach(chisel);
+    if(on===SIDE){conch(.5);petals()}
+    setTimeout(()=>{t.remove();if(on<SIDE)place();else $("sun").style.transform=`translateY(${330-((count-1)%24+1)/24*230}px)`;working=false;work()},calm?1:waiting.length>2?150:750)})(t0)}
+$("add").onclick=()=>{const p=sampleP();people.push(p);arrive(p)};
+
+/* ---------- views ---------- */
+function show(v){for(const s of ["build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;if(v==="board")live();else raceId++;if(v==="konark"){place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(null,"","#"+v)}
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
+const card=()=>{const x=$("card").getContext("2d");x.setTransform(2,0,0,2,0,0);drawCard(x)};
+paint();go(0);place();card();document.fonts&&document.fonts.load('800 27px "Baloo Bhaina 2"',"୧").then(card,()=>{});
+const h=location.hash.slice(1);show(["build","paper","scan","konark","board"].includes(h)?h:new URLSearchParams(location.search).has("s")?"scan":"build");
+</script>
+</body>
+</html>

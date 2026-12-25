@@ -1,0 +1,7 @@
+# Allow-list: only the files the website needs are ever committed.
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/qr-v3.js
