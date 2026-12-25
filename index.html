@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4a0d1d">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2742%27 fill=%27%234a2a2c%27 stroke=%27%23e8c79c%27 stroke-width=%2712%27/%3E%3Cpath d=%27M50 12v76M12 50h76M23 23l54 54M77 23L23 77%27 stroke=%27%23e8c79c%27 stroke-width=%277%27/%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2713%27 fill=%27%23ffb000%27/%3E%3C/svg%3E">
+<link rel="icon" href="art/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="art/icon.png">
 <title>ଚକ ଗଢ଼ନ୍ତୁ</title>
 <link rel="preload" href="font/or.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -52,12 +53,12 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .rise>svg,#hubfx{position:absolute;left:50%;top:4px;width:var(--D0);height:var(--D0);transform:translateX(-50%)}
 #build:not(.done)>.rise{container-type:size}#build:not(.done)>.rise>svg,#build:not(.done) #hubfx{width:min(112cqw,(100cqh - 6px)/.488);height:min(112cqw,(100cqh - 6px)/.488)}
 #build:not(.done) #hub,.done #hubgo{display:none}#hubgo{cursor:pointer;outline:none}
-/* the middle breathes and its arrows go round: it wants to be turned. When the game invites, it ripples and a hand shows the tap.
+/* every few seconds the arrows round the middle turn once, with one ripple, and then rest: a phone battery must last the quiz. When the game invites, it ripples and a hand shows the tap.
    Each moving piece is its own small layer over the wheel, so that the wheel itself is never drawn again */
 #hubfx{pointer-events:none}#hubfx>*{position:absolute;will-change:transform}.done #hubfx{display:none}
-#hubfx i{left:35.8%;top:35.8%;width:28.4%;height:28.4%;border-radius:50%;border:2px solid #ffc24d;opacity:0}#hubfx i:first-child{animation:ripple 4.5s ease-out 1s infinite}
-@keyframes ripple{0%{transform:none;opacity:.9}35%,100%{transform:scale(1.42);opacity:0}}
-#hubarr{left:32.5%;top:32.5%;width:35%;height:35%;fill:none;stroke:#ffc24d;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;animation:turn 16s linear infinite}.call #hubarr{animation-duration:5s}
+#hubfx i{left:35.8%;top:35.8%;width:28.4%;height:28.4%;border-radius:50%;border:2px solid #ffc24d;opacity:0}.wink #hubfx i:first-child{animation:ripple 1.6s ease-out}
+@keyframes ripple{0%{transform:none;opacity:.9}100%{transform:scale(1.42);opacity:0}}@keyframes third{to{transform:rotate(120deg)}}
+#hubarr{left:32.5%;top:32.5%;width:35%;height:35%;fill:none;stroke:#ffc24d;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;transform:rotate(0)}.wink #hubarr{animation:third 1.6s cubic-bezier(.4,0,.3,1)}.call #hubarr{animation:turn 5s linear infinite}
 .call #hubfx i{animation:ripple2 1.8s ease-out infinite}.call #hubfx i:nth-child(2){animation-delay:.6s}.call #hubfx i:nth-child(3){animation-delay:1.2s}@keyframes ripple2{0%{transform:none;opacity:1}100%{transform:scale(1.75);opacity:0}}
 #tapper{display:none;left:54%;top:20%;width:25%;height:23%;fill:#a8683a;stroke:#fff6e2;stroke-width:7;stroke-linejoin:round}.call #tapper{display:block;animation:tap .9s cubic-bezier(.5,0,.4,1) infinite alternate}@keyframes tap{0%{transform:translate(11%,-16%)}75%,100%{transform:none}}#hubgo:active circle+circle{fill:#ffc04d}@media (hover:hover) and (pointer:fine){#hubgo:focus-visible circle{stroke:#fff}}
 .panel{display:grid;grid-template-rows:calc(var(--q)*4.05) var(--leaf) calc(var(--o)*4 + var(--gap)*3) var(--row);gap:var(--gap);background:var(--ivory);color:var(--ink);border-top:8px solid var(--stone2);border-radius:24px 24px 0 0;padding:var(--pad) 16px 6px;width:100%;max-width:760px;margin:0 auto}
@@ -523,6 +524,7 @@ function go(q){
 const LUCK=["ଦେଖିବା, ଚକ କେଉଁ ପ୍ରଶ୍ନ ଆଣୁଛି!","ଘୂର ରେ ଚକ, ଘୂର! ନୂଆ ପ୍ରଶ୍ନ ଆସୁଛି।","ଚକ ଘୂରିଲା! ଏବେ କେଉଁଠି ଅଟକିବ?"];let lucky=Math.random()*3|0;
 // now and then between two questions, and when somebody is stuck: a word that the middle can be tapped
 let inviteAt=3+(Math.random()*2|0), inviteT=0;const uninvite=()=>{clearTimeout(inviteT);$("wheelbox").classList.remove("call")};
+setInterval(()=>{const c=$("wheelbox").classList;if(calm||document.hidden||!open("build")||$("qpanel").hidden||!$("gate").hidden||lock||c.contains("call"))return;c.add("wink");setTimeout(()=>c.remove("wink"),1650)},9000);
 function invite(k){if(!open("build")||$("qpanel").hidden||lock||hopping||answers.filter((a,q)=>a==null&&q!==cur).length<2)return false;
   inviteAt=answers.filter(a=>a!=null).length+4+(Math.random()*3|0);uninvite();$("wheelbox").classList.add("call");inviteT=setTimeout(uninvite,8000);say(TEASE.spin[k],5600);speak("spin"+(k+1));return true}
 function luck(){
