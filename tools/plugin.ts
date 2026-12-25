@@ -8,11 +8,16 @@ import { TOP, loadQuiz, type Loaded } from "./load";
 
 const web = resolve(TOP, "web");
 
-/** Voices and pictures carry a version made from their contents, so phones fetch again only what really changed. */
-function stamp(pub: string, ...lists: [string, RegExp][]) {
-  const h = createHash("sha1");
-  for (const [dir, like] of lists) { const d = resolve(pub, dir); if (existsSync(d)) for (const f of readdirSync(d).filter(f => like.test(f)).sort()) h.update(readFileSync(resolve(d, f))); }
-  return JSON.stringify(h.digest("hex").slice(0, 8));
+const mark = (...parts: (string | Buffer)[]) => { const h = createHash("sha1"); for (const p of parts) h.update(p); return h.digest("hex").slice(0, 8); };
+const filesIn = (dir: string, end = "") => existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith(end)).sort() : [];
+
+/** Every voice, sound and picture carries a version made from its contents, so phones fetch again only what really changed. */
+const stamps = (pub: string, dir: string, end: string, before = "") => filesIn(resolve(pub, dir), end).map(f => [before + f.slice(0, -end.length), mark(readFileSync(resolve(pub, dir, f))).slice(0, 6)] as const);
+
+/** The page's config.js: the quiz's own, or one for demo mode. */
+function configOf(l: Loaded) {
+  const file = resolve(l.dir, "public/config.js"), own = existsSync(file);
+  return { own, text: own ? readFileSync(file, "utf8") : "// Address of the quiz server. Empty = demo mode: sample people, nothing saved.\nconst API=\"\";\n" };
 }
 
 /** `virtual:quiz` hands the content over; `virtual:look` holds the quiz's own drawings and sounds, `virtual:screens` its own screens. */
@@ -31,7 +36,7 @@ function handOver(first: Loaded): Plugin {
       return { html: html.replace("<html>", `<html lang="${/organiser/.test(html) ? "en" : p.lang}">`).replace("<title></title>", `<title>${title.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</title>`), tags: [
         { tag: "meta", attrs: { name: "theme-color", content: p.colour }, injectTo: "head" as const },
         ...(p.icon ? [link(`rel=icon&href=${p.icon}&type=image/png`), link(`rel=apple-touch-icon&href=${p.icon}`)] : []),
-        ...(options.together ? [{ tag: "script", attrs: { src: "config.js" }, injectTo: "head" as const }] : []),
+        ...(options.together ? [{ tag: "script", attrs: { src: "config.js?v=" + mark(configOf(first).text) }, injectTo: "head" as const }] : []),
         ...p.preload.map(f => ({ tag: "link", attrs: { rel: "preload", href: f, as: "font", type: "font/woff2", crossorigin: true }, injectTo: "head" as const })),
       ] };
     },
@@ -52,17 +57,18 @@ function handOver(first: Loaded): Plugin {
   };
 }
 
-/** Writes sw.js with the list of everything the game needs to open without a signal. */
+/** Writes sw.js with the list of everything the game needs to open without a signal, and a version made from its contents. */
 function offline(l: Loaded): Plugin {
-  return { name: "offline", apply: "build", generateBundle(_, bundle) {
-    const { page: p, options } = l.quiz, parts = Object.keys(bundle).filter(f => /\.(js|css)$/.test(f) && !/organiser/.test(f)).sort();
-    const page = bundle["index.html"], html = page?.type === "asset" ? String(page.source) : "", own = resolve(l.dir, "public/config.js"), fonts = resolve(l.dir, "public/font");
-    const config = existsSync(own) ? readFileSync(own, "utf8") : "// Address of the quiz server. Empty = demo mode: sample people, nothing saved.\nconst API=\"\";\n";
-    if (options.together && !existsSync(own)) this.emitFile({ type: "asset", fileName: "config.js", source: config });
-    const files = ["./", ...(options.together ? ["config.js"] : []), ...(p.icon ? [p.icon] : []), ...(existsSync(fonts) ? readdirSync(fonts).map(f => "font/" + f) : []), ...parts];
-    const version = createHash("sha1").update(html + parts.join() + config).digest("hex").slice(0, 8);
-    this.emitFile({ type: "asset", fileName: "sw.js", source: readFileSync(resolve(web, "sw.js"), "utf8").replace("__NAME__", l.quiz.name).replace("__VERSION__", version).replace("[/*FILES*/]", JSON.stringify(files)) });
-  } };
+  return { name: "offline", apply: "build", generateBundle: { order: "post", handler(_, bundle) {
+    const { page: p, options, name } = l.quiz, pub = resolve(l.dir, "public"), config = configOf(l), page = bundle["index.html"];
+    if (page?.type !== "asset") return this.error("the page is missing, so sw.js cannot be written");
+    if (options.together && !config.own) this.emitFile({ type: "asset", fileName: "config.js", source: config.text });
+    const own = [...(p.icon ? [p.icon] : []), ...filesIn(resolve(pub, "font")).map(f => "font/" + f)];
+    const parts = Object.keys(bundle).filter(f => /\.(js|css)$/.test(f) && !/organiser/.test(f)).sort();      // their names change with their contents
+    const files = ["./", ...(options.together ? ["config.js?v=" + mark(config.text)] : []), ...own, ...parts];
+    const version = mark(String(page.source), files.join(), ...own.filter(f => existsSync(resolve(pub, f))).map(f => readFileSync(resolve(pub, f))));
+    this.emitFile({ type: "asset", fileName: "sw.js", source: readFileSync(resolve(web, "sw.js"), "utf8").replace("__NAME__", name).replace("__VERSION__", version).replace("[/*FILES*/]", JSON.stringify(files)) });
+  } } };
 }
 
 /** Pages served from here never talk to the live game: a test server on the same host (QUIZ_SERVER_PORT), or demo mode. */
@@ -84,10 +90,11 @@ export async function configFor(name: string, mode: string, quizzes?: string): P
     plugins: [handOver(l), svelte({ configFile: resolve(TOP, "svelte.config.js") }), testServerOnly(), offline(l)],
     // an option that is off is a constant false, and whatever hangs on it is left out of the page
     define: { ...Object.fromEntries(Object.entries(on).map(([k, v]) => ["ON_" + k, String(v)])),
-      VOICE_V: stamp(pub, ["voice/f", /mp3$/], ["voice/m", /mp3$/], ["snd", /mp3$/]), ART_V: stamp(pub, ["art", /webp$/]) },
+      VOICE_V: JSON.stringify(Object.fromEntries([...stamps(pub, "voice/f", ".mp3", "f/"), ...stamps(pub, "voice/m", ".mp3", "m/"), ...stamps(pub, "snd", ".mp3")])),
+      ART_V: JSON.stringify(Object.fromEntries(stamps(pub, "art", ".webp"))) },
     build: { outDir: resolve(TOP, "dist", name), emptyOutDir: true, target: "es2022", assetsInlineLimit: 0,
       rolldownOptions: { input: [resolve(web, "index.html"), ...(o.together ? [resolve(web, "organiser.html")] : [])] } },
-    preview: { host: true, port: 8080, strictPort: true },
+    preview: { host: true, port: +(process.env.QUIZ_PORT || 8080), strictPort: true },
     server: { host: true, port, strictPort: true,
       // the dev server is open to the LAN: it hands out the game's own folders and nothing else
       fs: { allow: ["web", "engine", "node_modules", `quizzes/${name}`].map(d => resolve(TOP, d)) } },

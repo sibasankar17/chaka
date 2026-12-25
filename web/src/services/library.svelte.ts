@@ -4,15 +4,17 @@ import { quiz } from "../handed";
 import { thrifty } from "./env";
 import { settings } from "./settings.svelte";
 
-export const artUrl = (n: string) => `art/${n}.webp?v=${ART_V}`;      // the service worker serves it from the phone once it is kept
-const clipUrl = (key: string) => `voice/${key}.mp3?v=${VOICE_V}`;
+// every file has its own version in its address, so only what really changed is fetched again
+const VOICES = VOICE_V, ART = ART_V;
+export const artUrl = (n: string) => `art/${n}.webp?v=${ART[n]}`;      // the service worker serves it from the phone once it is kept
+const clipUrl = (key: string) => `voice/${key}.mp3?v=${VOICES[key]}`, effectUrl = (name: string) => `snd/${name}.mp3?v=${VOICES[name]}`;
 export const CLIPS = quiz.voices?.clips ?? [], SPEAKERS = quiz.voices?.speakers ?? [], PICTURES = [...quiz.pictures?.more ?? [], ...quiz.pictures?.story ?? []];
 
-/** Opens this version's box and throws older ones of this quiz away. */
-async function box(kind: string, version: string): Promise<Cache | null> {
+/** Opens a box of this quiz and throws out what is no longer in use. */
+async function box(kind: string, inUse: readonly string[]): Promise<Cache | null> {
   try {
-    const name = quiz.storage + kind, c = await caches.open(`${name}-${version}`);
-    for (const k of await caches.keys()) if (k.startsWith(name + "-") && k !== `${name}-${version}`) void caches.delete(k);
+    const c = await caches.open(quiz.storage + kind), all = new Set(inUse.map(u => new URL(u, location.href).href));
+    for (const r of await c.keys()) if (!all.has(r.url)) void c.delete(r);
     return c;
   } catch { return null; }
 }
@@ -28,7 +30,7 @@ class Library {
   readonly pictures = new Set<string>();
   /** Goes up with every clip that arrives, so that the settings can show how far it is. */
   private arrived = $state(0);
-  private readonly opened = box("voice", VOICE_V); private voices: Cache | null = null; private busy = new Set<string>(); private fails = 0; private urgent: string | null = null;
+  private readonly opened = box("voice", [...SPEAKERS.flatMap(v => CLIPS.map(n => clipUrl(`${v}/${n}`))), ...quiz.effects.map(effectUrl)]); private voices: Cache | null = null; private busy = new Set<string>(); private fails = 0; private urgent: string | null = null;
 
   get speaker(): Voice { return settings.voice || SPEAKERS[0] || "f"; }
   /** The first clip of all: a short one, played silently to unlock the voice. */
@@ -42,7 +44,7 @@ class Library {
     this.voices = await this.opened; void this.stock(); void this.stock(); setTimeout(() => this.stockPictures(), 1500);
     addEventListener("online", () => { this.fails = 0; void this.stock(); void this.stock(); });
   }
-  effects() { return quiz.effects.map(name => [name, this.opened.then(c => fetchKept(c, `snd/${name}.mp3?v=${VOICE_V}`, 45000))] as const); }
+  effects() { return quiz.effects.map(name => [name, this.opened.then(c => fetchKept(c, effectUrl(name), 45000))] as const); }
 
   private next(): string | undefined {
     const u = this.urgent; this.urgent = null; if (u && !this.clips.has(u) && !this.busy.has(u)) return u;
@@ -56,7 +58,7 @@ class Library {
     this.busy.delete(k); setTimeout(() => this.stock(), this.fails ? Math.min(30000, 1500 * 2 ** this.fails) : 0);
   }
   private async stockPictures() {
-    const c = await box("art", ART_V);
+    const c = await box("art", PICTURES.map(artUrl));
     for (const n of PICTURES) {
       if (this.pictures.has(n)) continue;
       try { if (thrifty() && !await c?.match(artUrl(n))) continue; await fetchKept(c, artUrl(n), 45000); this.pictures.add(n); } catch { setTimeout(() => this.stockPictures(), 15000); return; }

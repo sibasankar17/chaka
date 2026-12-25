@@ -1,34 +1,45 @@
-// Keeps the game itself on the phone, so it opens with a weak signal or none. Voices are kept by the page.
-const KEEP = "game-1", FILES = ["./", "font/or.woff2", "font/la.woff2"], WAIT = 3000;
-const root = new URL("./", self.location).pathname;
-self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(KEEP).then(async c => {
-  await Promise.all(FILES.map(f => c.add(new Request(f, { cache: "no-cache" }))));
-  const html = await (await c.match("./")).text();   // the scripts this page asks for, with their version
-  await Promise.all([...html.matchAll(/<script src="([^"]+)"/g)].map(m => c.add(m[1])));
-})); });
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+// Keeps the game itself on the phone, so that it opens with a weak signal or none. Voices and pictures are kept by the page.
+// The build fills in the first line. A worker also reads that line in the sw.js of a newer version, to try that one first.
+const NAME = "__NAME__", VERSION = "__VERSION__", FILES = [/*FILES*/];
+const WAIT = 3000, root = new URL("./", self.location).pathname, boxOf = version => `${NAME}-game-${version}`;
+
+self.addEventListener("install", e => e.waitUntil(collect(VERSION, FILES).then(() => self.skipWaiting())));
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith(boxOf("")) && k !== boxOf(VERSION)) await caches.delete(k);
+  await self.clients.claim();
+})()));
 self.addEventListener("fetch", e => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== self.location.origin) return;
-  const page = e.request.mode === "navigate" && (u.pathname === root || u.pathname === root + "index.html");
-  const part = u.pathname === root + "config.js" || u.pathname === root + "qr-v3.js" || u.pathname === root + "stories.js" || u.pathname.startsWith(root + "font/");
-  if (page || part) e.respondWith(serve(e, page, u));
+  const u = new URL(e.request.url); if (e.request.method !== "GET" || u.origin !== self.location.origin || !u.pathname.startsWith(root)) return;
+  if (e.request.mode !== "navigate") e.respondWith(part(e.request));
+  else if (u.pathname === root || u.pathname === root + "index.html") e.respondWith(page(e));
 });
-async function serve(e, page, u) {
-  const c = await caches.open(KEEP);
-  if (!page) {                                       // a new version has a new address, so a kept part is never stale
-    const old = await c.match(e.request); if (old) return old;
-    const r = await fetch(e.request); if (r.ok) e.waitUntil(c.put(e.request, r.clone())); return r;
-  }
-  const old = await c.match("./"), fresh = fetch(new Request(root, { cache: "no-cache" }));
-  const kept = fresh.then(r => r.ok ? renew(c, r.clone()) : 0).catch(() => {}); e.waitUntil(kept);
-  if (!old) return fresh;
-  return Promise.race([fresh.then(r => r.ok ? r : old, () => old), new Promise(r => setTimeout(() => r(old), WAIT))]).then(r => r.clone());
+
+const load = async file => { const r = await fetch(new Request(file, { cache: "no-cache" })); if (!r.ok) throw Error(`${file}: ${r.status}`); return r; };
+/** Fetches a version into a box of its own and returns its page. The page goes in last, so a box with a page is whole. */
+async function collect(version, files) {
+  const box = await caches.open(boxOf(version)), had = await box.match("./"); if (had) return had;
+  const fresh = await load("./"), needs = [...(await fresh.clone().text()).matchAll(/(?:src|href)="(?:\.\/)?(assets\/[^"]+)"/g)].map(m => m[1]);
+  if (!needs.length || needs.some(f => !files.includes(f))) throw Error("this page belongs to another version");      // the web host is just being updated
+  await Promise.all(files.filter(f => f !== "./").map(async f => { if (!await box.match(f)) await box.put(f, await load(f)); }));
+  await box.put("./", fresh); return box.match("./");
 }
-// A new page is kept only together with all its scripts; until then the old set stays whole.
-async function renew(c, r) {
-  const html = await r.clone().text(), need = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => new URL(m[1], self.location).href);
-  for (const n of need) if (!await c.match(n)) await c.add(n);
-  await c.put("./", r);
-  for (const k of await c.keys()) if (/\.js$/.test(new URL(k.url).pathname) && !need.includes(k.url)) await c.delete(k);
+/** The page of the version that is on the web now, as soon as all its parts are here. */
+async function newest() {
+  const line = await (await load(self.location.href)).text(), [, version] = line.match(/VERSION = "(\w+)"/), [, files] = line.match(/FILES = (\[[^\]]*\])/);
+  return collect(version, JSON.parse(files));
+}
+async function page(e) {
+  const kept = await (await caches.open(boxOf(VERSION))).match("./"), fresh = newest(); e.waitUntil(fresh.catch(() => {}));
+  if (!kept) return fresh.catch(() => fetch(e.request));      // the phone has thrown our box away
+  return await Promise.race([fresh.catch(() => null), new Promise(r => setTimeout(r, WAIT))]) || kept;
+}
+/** Everything else: from the phone if it is there. */
+async function part(request) {
+  const hit = await (await caches.open(boxOf(VERSION))).match(request) || await caches.match(request), range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get("range") || "");
+  if (!hit) return fetch(request);
+  if (!range) return hit;
+  // some phones play a clip only if they get exactly the piece they asked for
+  const all = await hit.blob(), from = +range[1], to = Math.min(range[2] ? +range[2] : all.size, all.size - 1);
+  if (from > to) return new Response(null, { status: 416, headers: { "content-range": `bytes */${all.size}` } });
+  return new Response(all.slice(from, to + 1, all.type), { status: 206, headers: { "content-type": all.type, "content-length": to - from + 1, "content-range": `bytes ${from}-${to}/${all.size}` } });
 }
