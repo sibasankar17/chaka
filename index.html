@@ -118,7 +118,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 
 /* roll */
 #roll,#half{position:fixed;inset:0;background:var(--deep);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;overflow:hidden}
-#rollwheel,#halfwheel{width:min(94vw,58vh);height:min(94vw,58vh)}
+#rollwheel,#halfwheel{width:min(94vw,58vh);height:min(94vw,58vh);min-height:0;flex-shrink:1}#roll>:not(#rollwheel){flex:none}#roll>p:not(#late){margin:0;max-width:440px;font-weight:600;font-size:17px;line-height:1.45;text-wrap:balance}
 #rollwheel svg,#halfwheel svg{width:100%;height:100%;animation:rollin 2.2s cubic-bezier(.2,.75,.3,1) both,turn 14s linear 2.2s infinite}
 @keyframes rollin{from{transform:translateX(-120vw) rotate(-720deg)}to{transform:none}}
 @keyframes turn{to{transform:rotate(360deg)}}
@@ -153,8 +153,16 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 #notice .ghost{background:var(--ink);color:#fff;margin-left:8px}
 #werr{background:#ffd9d2;border-radius:12px;padding:8px 12px;font-weight:700;margin:0 0 12px}
 #late{background:#ffe08a;color:var(--ink);border-radius:14px;padding:8px 16px;font-weight:700;margin:0}
-#mine{text-align:center;font-weight:700;margin:14px 0}
-#mine>span{display:inline-block;background:var(--ivory);color:var(--ink);border-radius:16px;padding:8px 16px;margin:4px;font-size:20px}
+/* my own wheel: the way to it, and the page itself */
+.mycard{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:10px;width:100%;max-width:440px;margin:8px auto;padding:8px 16px 8px 10px;text-align:left;background:var(--ivory);color:var(--ink);border:3px solid var(--A);border-radius:18px;font-weight:800;font-size:clamp(17px,5.3vw,20px);line-height:1.3}
+.mycard svg{display:block;width:54px;height:54px}.mycard>span{min-width:0}.mycard:after{content:"›";font-size:30px;line-height:1;color:var(--red)}.mycard small{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:100%}
+#own{--q:18px}#own select{display:block;margin:4px auto 8px;max-width:100%;min-height:48px;padding:8px 14px;font:inherit;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--stone2);border-radius:14px}
+#ownname{text-align:center;font-weight:700;font-size:20px;margin:0}#ownwheel{width:min(100%,42vh);margin:8px auto}#ownwheel svg{display:block;width:100%}
+#ownsay{text-align:center;font-weight:600;margin:2px 0 6px;text-wrap:balance}#ownsay b{display:block;font-size:26px;line-height:1.35;color:var(--A)}#ownsay .pts{justify-content:center;gap:0 14px;margin-bottom:6px}
+#ownlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}#ownlist li{background:var(--ivory);color:var(--ink);border-radius:18px;padding:12px 12px 10px}#ownlist .q{align-items:flex-start;padding:0;border:0}#ownlist .q span{padding-top:5px}
+.ans{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:2px 12px;margin:8px 0 0;padding:6px 0;font-weight:700;font-size:18px;line-height:1.3}.ans small{display:block;font-weight:600;font-size:14px;color:#6b3d2d}.ans i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:var(--c);color:#fff}.ans i.a0{color:var(--ink)}.ans svg{width:42px;height:42px}
+.ans.good{background:#ffe9b0;border-radius:14px;padding:9px 8px 4px;margin:8px -8px 0}.ans.none{display:block;color:#6b3d2d;font-weight:600}
+#ownlist details{margin-top:8px;border-top:1px solid #e6c277;padding-top:8px;font-weight:500;font-size:16px;line-height:1.5}#ownlist summary{list-style:none;cursor:pointer}#ownlist summary::-webkit-details-marker{display:none}#ownlist summary:after{content:" ▾";color:var(--red)}#ownlist [open] summary:after{content:""}#ownlist details p{margin:0}
 .nums label{font-weight:700;text-align:center}.nums input{display:block;width:150px;margin:4px auto 0;font:inherit;font-size:22px;font-weight:700;text-align:center;border:3px solid var(--stone2);border-radius:14px;padding:6px;background:#fff;color:var(--ink)}
 .online #tosun,.online #sample,.online #tryscan,.online #add,.online #reveal,.online .demo{display:none!important}
 /* leaderboard */
@@ -168,9 +176,9 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 .fresh{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0}
 .fresh span{background:var(--lilac);border-radius:18px;padding:6px 14px;font-weight:700}
 .demo{display:block;width:max-content;margin:0 auto;background:#ffe08a;color:var(--ink);border-radius:10px;padding:2px 12px;font-weight:700;font-size:15px}
-#lanes{display:grid;gap:7px;margin:12px auto;max-width:900px}
+#lanes{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;margin:12px auto;max-width:900px}
 .lane{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:8px;background:var(--deep);border-radius:18px;padding:5px 12px 5px 8px}
-.lane .rk{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;background:#0003}
+.lane>div{min-width:0}.lane .rk{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;background:#0003}
 .lane .nm{font-weight:700;font-size:18px;line-height:1.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lane .nm small{font-weight:500;opacity:.85;font-size:14px;margin-left:6px}
 .lane .track{position:relative;height:36px;margin-right:36px;background:linear-gradient(var(--stone2),var(--stone2)) 0 100%/calc(100% + 36px) 4px no-repeat}
@@ -183,7 +191,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.2;margin:6px 0;font-weight:800;t
 @media (min-width:700px){.lane>div:nth-child(2){display:grid;grid-template-columns:240px 1fr;align-items:center}.lane .nm{font-size:20px}}
 /* Sun wheel */
 #sunny{overflow-x:clip;margin:0 -16px;padding:0 16px}
-.how{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;background:var(--ivory);color:var(--ink);border-radius:18px;padding:12px 4px;text-align:center;font-weight:700;font-size:15px;line-height:1.3}.how b{display:block;font-size:26px;line-height:1.2;color:var(--red)}.how span+span{border-left:1px solid #e6c277}
+.how{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;background:var(--ivory);color:var(--ink);border-radius:18px;padding:12px 4px;text-align:center;font-weight:700;font-size:15px;line-height:1.3}.how b{display:block;font-size:26px;line-height:1.2;color:var(--red)}.how span+span{border-left:1px solid #e6c277}.how p{grid-column:1/-1;margin:10px 10px 0;padding-top:8px;border-top:1px solid #e6c277;font-weight:600;text-wrap:balance}
 .sunbox{position:relative;width:min(92vw,56vh,560px);margin:20px auto 6px}
 .sunbox:before{content:"";position:absolute;inset:-9%;border-radius:50%;background:radial-gradient(#ffc24d 55%,#ffc24d00 71%)}
 .sunbox svg{display:block;width:100%;position:relative}#sunwheel{position:relative;will-change:transform}
@@ -276,6 +284,7 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper p,body.dawn #onpap
 </div></div>
 <main>
   <section class="view" id="lobby" hidden>
+    <div id="lobmine" hidden></div>
     <h1 id="lobh"></h1>
     <div id="cd" role="timer" hidden><small>ଆରମ୍ଭ ହେବାକୁ ବାକି</small><b id="cdt"></b></div>
     <p id="lobsay" role="status"></p>
@@ -360,7 +369,7 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper p,body.dawn #onpap
     <div id="live">
       <h1>କେଉଁ ଗ୍ରାମ ଆଗରେ?</h1>
       <ul class="villages" id="villages"></ul>
-      <div class="how" aria-label="ପଏଣ୍ଟ"><span><b>+୧</b>ଗଢ଼ା</span><span><b>+୧</b>ଠିକ୍ ଉତ୍ତର</span><span><b>+୧୦</b>ସୂର୍ଯ୍ୟ ଚକ</span></div>
+      <div class="how" aria-label="ପଏଣ୍ଟ"><span><b>+୧</b>ଗଢ଼ା</span><span><b>+୧</b>ଠିକ୍ ଉତ୍ତର</span><span><b>+୧୦</b>ସୂର୍ଯ୍ୟ ଚକ</span><p>ସୂର୍ଯ୍ୟ ଚକ ଗୋଟିଏ ଗୋଲରେ ଅଟକେ। ସେହି ଗୋଲ ବାଛିଥିବା ସମସ୍ତଙ୍କୁ +୧୦।</p></div>
       <div class="fresh" id="fresh"></div>
       <div class="center"><button class="big" id="tosun">ସୂର୍ଯ୍ୟ ଚକ</button></div>
     </div>
@@ -376,9 +385,17 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper p,body.dawn #onpap
       <span class="demo">ନମୁନା ସ୍କୋର</span>
       <div id="lanes"></div>
       <div id="awards"></div>
-      <div id="mine" hidden></div>
       <div class="center"><button class="big alt" id="back" hidden>ପୁଣି</button></div>
     </div>
+  </section>
+
+  <section class="view" id="own" hidden>
+    <h1>ଆପଣଙ୍କ ଚକ</h1>
+    <p id="ownname"></p><select id="ownpick" aria-label="କାହାର ଚକ?" hidden></select>
+    <div id="ownwheel"></div>
+    <div id="ownsay" role="status"></div>
+    <ol id="ownlist"></ol>
+    <div class="center"><button class="big" id="ownboard">ବିଜେତା ଦେଖନ୍ତୁ</button></div>
   </section>
 </main>
 
@@ -394,6 +411,8 @@ body.dawn #lamps button,body.dawn #onpaper,body.dawn #onpaper p,body.dawn #onpap
 <div id="roll" hidden>
   <div id="rollwheel"></div>
   <h1 style="margin:0">ଆପଣଙ୍କ ଚକ କୋଣାର୍କରେ ଲାଗିଲା!</h1>
+  <p>ସମସ୍ତଙ୍କ ଚକ ସରିଲେ ସୂର୍ଯ୍ୟ ଚକ ଘୂରିବ। ତାହା ଗୋଟିଏ ଗୋଲରେ ଅଟକିବ, ସେହି ଗୋଲ ବାଛିଥିବା ସମସ୍ତଙ୍କୁ +୧୦।</p>
+  <p>ତା’ପରେ ଫଳ ବାହାରିବ। ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।</p>
   <p id="late" hidden>ଇଣ୍ଟରନେଟ୍ ନାହିଁ। ଏହି ଫୋନରେ ରଖାଗଲା।</p>
   <div class="center" style="margin:4px"><button class="big" id="torath">କୋଣାର୍କ ଦେଖନ୍ତୁ</button><button class="big alt" id="nextpaper" hidden>ପର କାଗଜ</button></div>
 </div>
@@ -874,7 +893,7 @@ const why=c=>WHY[c]||"ଯୋଡ଼ି ହେଲା ନାହିଁ। ସ୍ୱ�
 // {ok} · {error} = the server said no · {later} = no connection, try again
 async function call(path,body){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),r=await fetch(API+"/api/"+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:c.signal}:{signal:c.signal});
   const d=await r.json();clearTimeout(t);return r.ok?{ok:d}:r.status===429||r.status>=500?{later:true}:{error:d.error}}catch{return {later:true}}}
-const remember=(e,d)=>{store.set("mine",[...store.get("mine",[]).filter(m=>m.id!==d.id),{id:d.id,token:d.token,name:e.name,answers:e.answers}].slice(-60))};
+const remember=(e,d)=>{store.set("mine",[...store.get("mine",[]).filter(m=>m.id!==d.id),{id:d.id,token:d.token,place:d.place,name:e.name,answers:e.answers}].slice(-60))};
 let flushing=false;
 async function flush(){if(!ONLINE||flushing)return;flushing=true;
   for(const e of store.get("outbox",[])){const r=await call("join",e);if(r.later)break;
@@ -889,7 +908,7 @@ function notice(){if(!ONLINE)return;const n=store.get("outbox",[]).length,bad=st
   else if(view&&view.state==="waiting")s=`କୁଇଜ୍ ଶୀଘ୍ର ଆରମ୍ଭ ହେବ।`;
   else if(view&&view.state==="closed"){const c=myCatch();s=c?`ଆପଣଙ୍କ ଚକରେ ସୂର୍ଯ୍ୟ! +${od(c*10)}`:`ସୂର୍ଯ୍ୟ ଚକ ଏବେ ଘୂରିବ! ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।`}
   else if(view&&view.state==="revealed")s=`ଫଳ ବାହାରିଛି!`;
-  if(open("board")&&!bad.length&&!n)s="";   // the board already says it
+  if((open("board")||open("own")&&view&&view.state==="revealed")&&!bad.length&&!n)s="";   // the page already says it
   b.hidden=!s;b.innerHTML=s;if($("seen"))$("seen").onclick=()=>{store.set("refused",[]);notice()}}
 let ws=null,wait=2000;
 function connect(){if(!ONLINE||ws||document.hidden)return;ws=new WebSocket(API.replace(/^http/,"ws")+"/api/live");
@@ -897,12 +916,12 @@ function connect(){if(!ONLINE||ws||document.hidden)return;ws=new WebSocket(API.r
   ws.onmessage=e=>{wait=2000;try{const d=JSON.parse(e.data);if(d.state)apply(d);else if(d.stats&&view)view.stats=d.stats;else if(d.lobby&&view){view.lobby=d.lobby;lobby()}}catch{}};
   ws.onclose=()=>{ws=null;setTimeout(connect,wait*(.7+Math.random()*.6));wait=Math.min(60000,wait*1.7)}}
 const open=v=>!$(v).hidden;
-function apply(v){const was=view;view=v;if(v.now)skew=v.now-Date.now();store.set("seen",{state:v.state,start:v.start,skew,at:Date.now()});
+function apply(v){const was=view;view=v;if(v.state!=="revealed"){results=null;raced=false}if(v.now)skew=v.now-Date.now();store.set("seen",{state:v.state,start:v.start,skew,at:Date.now()});
   if(was&&was.state==="waiting"&&v.state==="open"){const g=!$("gate").hidden;clock();if(g&&was.start)$("enter").click();else if(!g)conch(0);   // it begins: everybody in the courtyard starts together
     if(me().name)setTimeout(()=>{if($("gate").hidden&&open("lobby")&&canPlay())begin()},g?2700:1100)}
   // the organiser started afresh: forget the practice round
   if(v.state==="waiting"&&!v.count){if(store.get("mine",[]).length)store.set("mine",[]);newRun();if(answers.some(a=>a!=null))newWheel()}
-  hold();lobby();
+  hold();lobby();if(open("own")&&(!was||was.state!==v.state||!myWheels().length))own();
   const n=v.spins.length;if(!was||n<shown)shown=n;notice();
   const mine=v.joined&&store.get("mine",[]).some(m=>m.id===v.joined.id),turned=!was||was.state!==v.state;
   if(open("konark")&&v.joined&&!mine)arrive(v.joined);else if(!working&&!waiting.length&&!queue.length)settleCount();
@@ -910,9 +929,34 @@ function apply(v){const was=view;view=v;if(v.now)skew=v.now-Date.now();store.set
   if(!open("board")&&$("who").hidden&&was&&(n>shown||turned&&v.state==="revealed")){$("roll").hidden=true;return show("board")}   // every phone sees the spin together
   if(open("board")){if(turned||n<(was?was.spins.length:0))return live();if(n>was.spins.length)return sunView();if(!$("live").hidden)villages()}
   else if(n>shown)setTimeout(()=>{if(!open("board")){shown=Math.max(shown,Math.min(n,spins().length));notice()}},7000)}
-async function showMine(){const l=store.get("mine",[]),b=$("mine");b.hidden=true;if(!ONLINE||!l.length||!view||view.state!=="revealed")return;
-  const r=await call("mine",{list:l.map(({id,token})=>({id,token}))});if(!r.ok)return;const m=r.ok.mine.filter(x=>x.rank);if(!m.length)return;b.hidden=false;
-  b.innerHTML=`<h1>ଆପଣଙ୍କ ଚକ</h1>`+m.map(x=>`<span>${esc(x.name)} <b>${od(x.score)}</b> ${chips(x)} <small>${od(r.ok.of)} ଭିତରୁ ସ୍ଥାନ ${od(x.rank)}</small></span>`).join("")}
+
+/* ---------- my own wheel: open again at any time; after the reveal it also shows the right answers ---------- */
+let results=null, ownAt=-1, ownT=0;   // results: the server's word after the reveal, with the right answers. Memory only, never saved
+const myWheels=()=>ONLINE?[...store.get("mine",[]),...store.get("outbox",[])].filter(m=>m.answers):people.filter(p=>p.me);
+const told=m=>results&&results.mine.find(x=>x.id===m.id&&x.rank)||null;
+async function askMine(){const l=store.get("mine",[]);if(!ONLINE||!l.length||!view||view.state!=="revealed")return;
+  const r=await call("mine",{list:l.map(({id,token})=>({id,token}))});if(!r.ok||view.state!=="revealed")return;results=r.ok;
+  store.set("mine",store.get("mine",[]).map(m=>{const x=r.ok.mine.find(y=>y.id===m.id);return x?{...m,place:x.place}:m}))}
+function myCard(){const l=myWheels(),x=l.length===1&&told(l[0]);
+  return `<button class="mycard">${mini}<span>ଆପଣଙ୍କ ଚକ ଦେଖନ୍ତୁ<small>${x?`ସ୍ଥାନ ${od(x.rank)} · ମୋଟ ${od(x.score)}${results.key?" · ଠିକ୍ ଉତ୍ତର":""}`:l.map(m=>esc(m.name)).reverse().join(", ")}</small></span></button>`}
+// on the winners page it stands right after the first three
+async function showMine(){const id=raceId;await askMine();if(id!==raceId||!open("board")||!myWheels().length)return;
+  const l=$("lanes").children,b=document.createElement("div");b.id="mine";b.innerHTML=myCard();l[Math.min(2,l.length-1)].after(b)}
+$("lanes").onclick=$("lobmine").onclick=e=>{if(e.target.closest(".mycard"))show("own")};
+$("ownpick").onchange=e=>{ownAt=+e.target.value;drawOwn()};$("ownboard").onclick=()=>show("board");
+function own(){const l=myWheels();if(!l.length)return show("lobby");if(!l[ownAt])ownAt=l.length-1;drawOwn();ownRight()}
+function ownRight(){clearTimeout(ownT);if(ONLINE&&view&&view.state==="revealed")askMine().then(()=>{if(!open("own"))return;if(results)drawOwn();else ownT=setTimeout(ownRight,8000)})}
+const firstLine=t=>(t.match(/^.*?[।!?]/)||[t])[0];
+const OWNLAMP=`<svg viewBox="-25 -25 50 50" aria-hidden="true">${RIMLAMP.replace(/ transform="[^"]*"/,"")}</svg>`;
+function drawOwn(){const l=myWheels(),m=l[ownAt];if(!m)return;
+  const x=told(m),key=x&&results.key||"",num=a=>{const i=L.indexOf(a);return i<0?null:i},ans=[...(x?x.answers:m.answers)].map(num),end=!ONLINE||!!view&&view.state==="revealed";
+  $("ownname").hidden=l.length>1;$("ownname").textContent=m.name;$("ownpick").hidden=l.length<2;$("ownpick").innerHTML=l.map((w,i)=>`<option value="${i}"${i===ownAt?" selected":""}>${esc(w.name)}</option>`).join("");
+  $("ownwheel").innerHTML=svg(wheelInner(ans,{lamps:new Set(ans.flatMap((a,q)=>key&&a===num(key[q])?[q]:[]))}),'role="img" aria-label="ଆପଣଙ୍କ ଚକ"');
+  $("ownsay").innerHTML=x?`<b>ମୋଟ ${od(x.score)}</b>${od(results.of)}ଟି ଚକ ଭିତରେ ସ୍ଥାନ ${od(x.rank)}${chips(x)}${key&&x.right?"ଯେଉଁ ଅରରେ ଦୀପ ଜଳୁଛି, ତା’ର ଉତ୍ତର ଠିକ୍।":""}`:!ONLINE||results?"":end?"ଠିକ୍ ଉତ୍ତର ଆସୁଛି…":"ଫଳ ବାହାରିଲେ ଠିକ୍ ଉତ୍ତର ଏଠାରେ ଦେଖାଯିବ।";
+  const line=(q,a,t,good,lamp="")=>`<p class="ans${good?" good":""}" style="--c:${COL[a]}"><i class="a${a}">${KA[a]}</i><span><small>${t}</small>${Q[q][a+1]}</span>${lamp}</p>`;
+  $("ownlist").innerHTML=Q.map((c,q)=>{const a=ans[q],k=key?num(key[q]):null,ok=k!=null&&a===k,s=firstLine(STORY[q]);
+    return `<li><p class="q"><i>${od(q+1)}</i><span>${c[0]}</span></p>${a==null?`<p class="ans none">ଏହି ଅରଟି ଖାଲି ଥିଲା।</p>`:line(q,a,ok?"ଆପଣଙ୍କ ଉତ୍ତର ଠିକ୍!":"ଆପଣଙ୍କ ଉତ୍ତର",ok,ok?OWNLAMP:"")}${k!=null&&!ok?line(q,k,"ଠିକ୍ ଉତ୍ତର",true):""}${x?`<details><summary>${s}</summary><p>${STORY[q].slice(s.length)}</p></details>`:""}</li>`}).join("");
+  $("ownboard").parentNode.hidden=!end}
 
 function who(p){
   if(!ONLINE&&people.some(x=>x.id===p.id)){const k=$("ask");k.hidden=false;k.innerHTML=why("sheet_used");$("scanbtns").hidden=false;nudge();return}
@@ -933,7 +977,7 @@ $("whoform").onsubmit=async e=>{e.preventDefault();const name=$("wname").value.t
     if(r.later){late=true;store.set("outbox",[...store.get("outbox",[]).filter(x=>x.req!==entry.req),entry])}
     else{p.id=r.ok.id;remember(entry,r.ok);queue.push(p);apply(r.ok.view)}
     if(q.src==="paper")store.set("village",village);notice();
-  }else{people.push(p);queue.push(p)}
+  }else{p.me=true;people.push(p);queue.push(p)}
   pending=null;
   if(q.src==="phone"){setMe("",village);phoneId++;newRun();newWheel()}
   $("who").hidden=true;$("nextpaper").hidden=q.src!=="paper";$("late").hidden=!late;roll(q.ans)};
@@ -942,7 +986,7 @@ $("tryscan").onclick=()=>{show("scan");$("sample").click()};
 
 /* ---------- leaderboard ---------- */
 const mini=`<svg viewBox="-500 -500 1000 1000" aria-hidden="true">${wheelInner([],{plain:true})}</svg>`;
-let raceId=0, raced=false;
+let raceId=0, raced=false, again=false;   // again: back to the winners from the own wheel, without a second race
 function villages(){
   let rows,last;
   if(ONLINE){rows=(view?view.villages:[]).map(x=>[x.v,x.n]);last=view?view.recent:[]}
@@ -953,7 +997,7 @@ function villages(){
   $("fresh").innerHTML=last.map(p=>`<span>${esc(p.name)}</span>`).join("");
 }
 function live(back){
-  raceId++;$("mine").hidden=true;if(ONLINE&&back!==true&&view&&view.state==="revealed"&&view.top&&view.top.length)return reveal();if(ONLINE&&back!==true&&view&&view.state==="closed")return sunView();
+  raceId++;if(ONLINE&&back!==true&&view&&view.state==="revealed"&&view.top&&view.top.length)return reveal();if(ONLINE&&back!==true&&view&&view.state==="closed")return sunView();
   sunId++;$("live").hidden=false;$("race").hidden=$("sunny").hidden=true;villages();
 }
 const ranked=l=>l.map(p=>({...p,rank:1+l.filter(o=>o.score>p.score).length})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
@@ -993,24 +1037,24 @@ function awards(){const a=ONLINE?(view&&view.awards)||{}:demoAwards();let s="";
   $("awards").innerHTML=s}
 
 function reveal(){
-  const id=++raceId,top=ONLINE?view.top:demoRank().slice(0,8),max=top[0].score||1,order=top.slice().sort(()=>Math.random()-.5);
+  const quick=calm||again,id=++raceId,top=ONLINE?view.top:demoRank().slice(0,8),max=top[0].score||1,order=top.slice().sort(()=>Math.random()-.5);
   sunId++;$("live").hidden=$("sunny").hidden=true;$("race").hidden=false;$("back").hidden=true;$("awards").innerHTML="";scrollTo(0,0);
   $("racetitle").innerHTML=`ଚକ ଦୌଡ଼!`;
   $("lanes").innerHTML=order.map(p=>`<div class="lane" data-id="${esc(p.id)}"><div class="rk"></div><div><div class="nm">${esc(p.name)}<small>${esc(p.village)}</small></div><div class="track"><div class="rw">${mini}</div></div></div><div class="sc">୦</div></div>`).join("");
   const el=new Map([...$("lanes").children].map(e=>[e.dataset.id,e])),done=new Set();
   const place1=(p,v)=>{const e=el.get(p.id),w=e.querySelector(".rw");w.style.left=v/Math.max(N,max)*100+"%";w.firstChild.style.transform=`rotate(${v*75}deg)`;e.querySelector(".sc").textContent=od(Math.floor(v))};
-  const D=calm?1:9500,wait=calm?0:1500,t0=performance.now()+wait;
-  if(!calm)procession(11);
+  const D=quick?1:9500,wait=quick?0:1500,t0=performance.now()+wait;
+  if(!quick)procession(11);
   (function f(now){if(id!==raceId)return;const t=Math.min(1,Math.max(0,(now-t0)/D)),s=max*(1-Math.pow(1-t,1.7));
     for(const p of order){place1(p,Math.min(p.score,s));if(s>=p.score-.001&&!done.has(p.id)){done.add(p.id);el.get(p.id).classList.add("stopped");if(p.score<max)veena(pick([0,2,3]),0,.45)}}
-    if(t<1)requestAnimationFrame(f);else setTimeout(()=>id===raceId&&crown(top,el),calm?0:500)})(performance.now());
+    if(t<1)requestAnimationFrame(f);else setTimeout(()=>id===raceId&&crown(top,el),quick?0:500)})(performance.now());
 }
 function crown(top,el){
   const box=$("lanes"),was=new Map([...el].map(([k,e])=>[k,e.getBoundingClientRect().top]));
   top.forEach(p=>{const e=el.get(p.id);e.classList.remove("stopped");e.classList.add("r"+p.rank);e.querySelector(".rk").textContent=od(p.rank);e.querySelector(".track").innerHTML=chips(p);box.append(e)});
-  if(!calm)el.forEach((e,k)=>{const d=was.get(k)-e.getBoundingClientRect().top;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:900,easing:"cubic-bezier(.3,1.3,.5,1)"})});
+  if(!calm&&!again)el.forEach((e,k)=>{const d=was.get(k)-e.getBoundingClientRect().top;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:900,easing:"cubic-bezier(.3,1.3,.5,1)"})});
   $("racetitle").innerHTML=`${top.filter(p=>p.rank===1).map(p=>esc(p.name)).join(" · ")} ଜିତିଲେ!`;
-  $("back").hidden=false;awards();showMine();stopBand();blessing();petals();
+  $("back").hidden=false;awards();showMine();raced=true;stopBand();if(!again){blessing();petals()}
 }
 $("reveal").onclick=reveal;$("back").onclick=()=>live(true);
 
@@ -1098,7 +1142,7 @@ const LAMP=`<svg viewBox="0 0 56 52" aria-hidden="true"><circle cx="28" cy="18" 
 let lampsNow="", clearT=0;const WIPE=["ସବୁ ଲିଭାଇ ନୂଆ ଚକ","ସବୁ ଉତ୍ତର ଲିଭିଯିବ। ପୁଣି ଛୁଅନ୍ତୁ"];
 function lobby(){
   if(!open("lobby"))return;const m=me(),st=ONLINE?canPlay()?"open":view?view.state:"waiting":"open",wait=st==="waiting",l=ONLINE?view&&view.lobby:{n:people.length,names:people.map(p=>p.name),villages:VILL},play=canPlay();
-  const form=!m.name&&(wait||play),done=!ONLINE||store.get("mine",[]).length>0;
+  const form=!m.name&&(wait||play),own1=myWheels().length?myCard():"",done=!ONLINE||!!own1;if($("lobmine").dataset.was!==own1)$("lobmine").innerHTML=$("lobmine").dataset.was=own1;$("lobmine").hidden=!own1;
   $("lobh").textContent=form?done&&ONLINE?"ଆଉ ଜଣେ ଖେଳିବେ?":"ଆପଣଙ୍କ ନାମ?":wait?"ଆପଣ ପ୍ରସ୍ତୁତ!":play?"ଆସନ୍ତୁ, ଚକ ଗଢ଼ିବା!":st==="closed"?"ଚକ ଗଢ଼ା ଶେଷ!":"ଫଳ ବାହାରିଛି!";
   $("lobsay").textContent=form?done&&ONLINE?"":"୨୪ଟି ପ୍ରଶ୍ନରେ ନିଜ ଚକ ଗଢ଼ନ୍ତୁ। ସବୁ ଚକ ମିଶି ହେବ ଆମ କୋଣାର୍କ।":wait?"ଖେଳ ଆପେ ଆରମ୍ଭ ହେବ। ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।":st==="closed"?"ଏବେ ସୂର୍ଯ୍ୟ ଚକ ଘୂରିବ। ଏହି ପୃଷ୍ଠା ଖୋଲା ରଖନ୍ତୁ।":"";$("lobsay").hidden=!$("lobsay").textContent;
   $("lobjoin").textContent=play?"ଖେଳ ଆରମ୍ଭ କରନ୍ତୁ":"ଯୋଗ ଦିଅନ୍ତୁ";document.body.classList.toggle("playing",(wait||play)&&!done);$("lamps").hidden=form;
@@ -1136,14 +1180,14 @@ for(const e of ["fullscreenchange","webkitfullscreenchange"])document.addEventLi
 document.addEventListener("visibilitychange",stayAwake);addEventListener("pointerup",()=>{if(!awake)stayAwake()});switches();
 
 /* ---------- views ---------- */
-function show(v){$("half").hidden=true;if(v==="build"&&!canPlay())v="lobby";stopBand();closeStory();document.body.classList.toggle("dawn",v==="lobby");document.body.classList.toggle("playing",v==="build"||v==="scan");document.body.classList.toggle("building",v==="build");for(const s of ["lobby","build","paper","scan","konark","board"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(history.state,"","#/"+v);if(v==="build")carve();if(v==="lobby"){lobby();clock()}}
+function show(v){$("half").hidden=true;unsay();if(v==="build"&&!canPlay())v="lobby";again=v==="board"&&raced&&open("own");stopBand();closeStory();document.body.classList.toggle("dawn",v==="lobby");document.body.classList.toggle("playing",v==="build"||v==="scan");document.body.classList.toggle("building",v==="build");for(const s of ["lobby","build","paper","scan","konark","board","own"])$(s).hidden=s!==v;document.querySelectorAll("nav button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));scrollTo(0,0);if(v==="scan")resetScan();else runId++;notice();if(v==="board")live();else{raceId++;sunId++}if(v==="konark"){if(ONLINE)settleCount(queue.length);else place();queue.splice(0).forEach((p,i)=>setTimeout(()=>arrive(p),600+i*500))}history.replaceState(history.state,"","#/"+v);if(v==="build")carve();if(v==="lobby"){lobby();clock()}if(v==="own"){ownAt=-1;own()}}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 const card=()=>sheets(1,1);
 $("pfrom").value=store.get("nextsheet",1); // never print the same number twice from this browser
 {for(const q of store.get("heard",[]))if(q>=0&&q<N)heard.add(q);for(const q of store.get("helped",[]))helped.add(q);const d=store.get("draft",null);if(Array.isArray(d)&&d.length===N)answers=d.map(a=>[0,1,2,3].includes(a)?a:null)}
 paint();go(0);place();card();document.fonts&&document.fonts.load('800 27px "Baloo Bhaina 2"',"୧").then(card,()=>{});
 if((history.state||{}).front||!location.hash&&!new URLSearchParams(location.search).has("s")){history.replaceState({front:1},"");welcome(true)}
-const h=location.hash.replace(/^#\/?/,"");show(["lobby","build","paper","scan","konark","board"].includes(h)?h:new URLSearchParams(location.search).has("s")?"scan":"lobby");
+const h=location.hash.replace(/^#\/?/,"");show(["lobby","build","paper","scan","konark","board","own"].includes(h)?h:new URLSearchParams(location.search).has("s")?"scan":"lobby");
 if(ONLINE){call("state").then(r=>{if(r.ok&&!view)apply(r.ok)});connect();flush();setInterval(()=>{if(store.get("outbox",[]).length)flush()},20000);addEventListener("online",()=>{wait=2000;connect();flush()});document.addEventListener("visibilitychange",()=>{if(!document.hidden){connect();flush()}})}
 startStock();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>

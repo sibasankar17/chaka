@@ -91,7 +91,7 @@ export class Game extends DurableObject {
     const reqId = typeof b.req === "string" && /^[0-9a-f-]{16,40}$/.test(b.req) ? b.req : null;
     if (!reqId) throw new Refuse("bad");
     const old = this.sql.exec("SELECT id, token FROM entries WHERE req=?", reqId).toArray()[0];
-    if (old) return json({ ...old, view: this.view() });          // a retry gets the same answer
+    if (old) return json({ ...old, place: this.place(old.id), view: this.view() });          // a retry gets the same answer
     this.limit("join:" + ip, 120, 60000);
     if (this.get("state", "waiting") !== "open") throw new Refuse("not_open", 409);
     const name = clean(b.name), village = clean(b.village);
@@ -115,8 +115,10 @@ export class Game extends DurableObject {
     const view = this.view();
     this.tell({ ...view, joined: { id, name } });
     if (b.src === "paper") this.othersChanged();
-    return json({ id, token, view }, 201);
+    return json({ id, token, place: this.place(id), view }, 201);
   }
+  // This wheel's number in order of arrival; it moves up only if the organiser removes an earlier wheel.
+  place(id) { return this.sql.exec("SELECT COUNT(*) n FROM entries WHERE rowid <= (SELECT rowid FROM entries WHERE id=?)", id).one().n; }
 
   key() { const k = String(this.env.ANSWER_KEY || "").replace(/[^A-Da-d]/g, "").toUpperCase(); return k.length === QUESTIONS ? k : null; }
   spins() { return JSON.parse(this.get("spins", "[]")); }
@@ -190,15 +192,18 @@ export class Game extends DurableObject {
     return v;
   }
 
+  // A phone's own wheels, known by id and token. Their answers and the right answers are sent only after the reveal,
+  // and only to somebody who has a wheel here. No other response may ever contain the key.
   mine(b) {
     if (!Array.isArray(b.list) || b.list.length > 60) throw new Refuse("bad");
     const all = this.get("state", "waiting") === "revealed" ? this.ranked() : null, by = new Map((all || []).map(e => [e.id, e])), out = [];
     for (const m of b.list) {
       if (!m || typeof m.id !== "string" || typeof m.token !== "string") continue;
       const e = this.sql.exec("SELECT id, name FROM entries WHERE id=? AND token=?", m.id, m.token).toArray()[0];
-      if (e) { const r = by.get(e.id); out.push(r ? { ...e, score: r.score, rank: r.rank, built: r.built, right: r.right, sun: r.sun, own: r.own } : e); }
+      if (e) { const r = by.get(e.id); e.place = this.place(e.id); out.push(r ? { ...e, answers: r.answers, score: r.score, rank: r.rank, built: r.built, right: r.right, sun: r.sun, own: r.own } : e); }
     }
-    return { mine: out, of: this.sql.exec("SELECT COUNT(*) n FROM entries").one().n };
+    const res = { mine: out, of: this.sql.exec("SELECT COUNT(*) n FROM entries").one().n }, key = all && out.length ? this.key() : null;
+    return key ? { ...res, key } : res;
   }
 
   async admin(b, req, ip) {
@@ -211,7 +216,7 @@ export class Game extends DurableObject {
 
     const states = { open: "open", close: "closed", reveal: "revealed" };
     if (states[b.do]) {
-      if (b.do === "open" && this.spins().length) throw new Refuse("spun", 409); // nobody joins after seeing a spin
+      if (b.do === "open" && (this.spins().length || this.get("state") === "revealed")) throw new Refuse("spun", 409); // nobody joins after seeing a spin or the right answers
       if (b.do === "reveal") this.awards();
       this.unset("start"); await this.ctx.storage.deleteAlarm();
       this.set("state", states[b.do]); this.tell(this.view());
