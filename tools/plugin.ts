@@ -28,7 +28,7 @@ function handOver(first: Loaded): Plugin {
     buildStart() { if (now.mistakes.length) this.error(`${now.quiz.name} has mistakes:\n${now.mistakes.join("\n")}`); },
     resolveId: id => /^virtual:(quiz|look|screens)$/.test(id) ? "\0" + id : undefined,
     load(id) {
-      if (id === "\0virtual:quiz") return `import { give } from ${JSON.stringify(resolve(web, "src/handed.ts"))};\ngive(${JSON.stringify(now.quiz)});`;
+      if (id === "\0virtual:quiz") return `export default ${JSON.stringify(now.quiz)};`;
       if (id === "\0virtual:look" || id === "\0virtual:screens") return existsSync(own(id)) ? `export { default } from ${JSON.stringify(own(id))};` : "export default {};";
     },
     transformIndexHtml(html) {

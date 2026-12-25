@@ -1,5 +1,5 @@
 /** Made by tools/plugin.ts for the chosen quiz. */
-declare module "virtual:quiz" {}
+declare module "virtual:quiz" { const quiz: import("../../engine/quiz").Quiz; export default quiz; }
 declare module "virtual:look" { const look: import("./own").Look; export default look; }
 declare module "virtual:screens" { const screens: import("./own").Screens; export default screens; }
 /** The quiz's options, as constants: what hangs on a false one is left out of the page. */
