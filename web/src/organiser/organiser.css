@@ -1,0 +1,28 @@
+/* The organiser's page, for one thumb. --page is the quiz's own colour (page.colour in quiz.ts). */
+:root{--bar:color-mix(in srgb,var(--page) 69%,#000);--gold:#f3cf7e;--edge:#c98a30;--paper:#fff6e2;--ink:#24151a;--go:#ff9d00;--red:#a3201a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--page);color:var(--paper);font:17px/1.45 system-ui,Roboto,quiz,sans-serif}
+main{max-width:520px;margin:auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:4px 0 12px}h2{font-size:21px;line-height:1.3;margin:0 0 6px}
+button{font:inherit;font-weight:700;border:0;border-radius:13px;padding:10px 16px;min-height:48px;cursor:pointer;background:var(--gold);color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:active{transform:scale(.98)}button.go{background:var(--go)}button.danger{background:#fff;color:var(--red);border:2px solid var(--red)}button.sure{background:var(--red);color:#fff;border-color:var(--red)}button:disabled{opacity:.4;cursor:default}
+input,textarea{font:inherit;width:100%;border:2px solid var(--edge);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink)}textarea{min-height:190px;resize:vertical}
+input:focus-visible,textarea:focus-visible{outline:4px solid #5a50b8;outline-offset:2px}label{display:block;font-weight:600}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:16px;margin:0 0 14px}.card>p{margin:0 0 12px}.card>p.under{margin:10px 0 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}.row{display:flex;gap:10px;align-items:center}.row input{flex:1;min-width:0}.between{justify-content:space-between}.between h2{margin:0}
+.acts button{min-height:56px}.acts button.go{order:-1;grid-column:1/-1;min-height:72px;font-size:22px}
+#hint{font-weight:600}#login .row{margin-top:6px}#login>p{margin:10px 0 0}#wait>p{margin:0}#cdat{margin-top:4px}#find{margin:10px 0 0}#placeform>button{margin-top:10px}#typedbox p{margin:16px 0 0;font-weight:600}
+
+/* always in sight: how things stand at the top, the four tabs at the bottom, news just over them */
+#top{position:sticky;top:0;z-index:2;margin:-12px -12px 12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--bar);border-bottom:2px solid var(--edge)}
+.now{font-size:21px;font-weight:700;line-height:1.3;margin:0}
+#facts{display:grid;gap:6px;margin:6px 0 0;text-align:center;font-size:13px;line-height:1.2;color:var(--gold)}#facts b{display:block;font-size:23px;line-height:1.2;color:#fff}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bar);border-top:2px solid var(--edge)}
+#tabs button{background:none;color:var(--paper);padding:6px 2px;min-height:52px;font-size:16px}#tabs [aria-selected=true]{background:var(--gold);color:var(--ink)}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;max-width:496px;margin:auto;border-radius:14px;box-shadow:0 6px 22px #000a}
+#msg button{display:block;width:100%;padding:13px 16px;background:#ffe08a;text-align:left;border-radius:14px}
+
+ul.list{list-style:none;margin:12px 0 0;padding:0}ul.list li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #dcc79f}ul.list li>span{flex:1;min-width:0;overflow-wrap:anywhere}
+ul.list small{display:block;color:#6b4a3a}ul.list button{min-height:42px;padding:6px 12px;font-size:15px}ol{margin:0;padding-left:22px}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,420px);background:var(--paper);color:var(--ink)}dialog::backdrop{background:#000a}dialog label{margin-bottom:12px}
