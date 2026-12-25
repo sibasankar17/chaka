@@ -2,7 +2,7 @@
 // One Durable Object holds the whole event, so two entries can never race each other.
 import { DurableObject } from "cloudflare:workers";
 
-const QUESTIONS = 24, MAX_ENTRIES = 3000, MAX_SCREENS = 600, TOP = 8, SUN = 10, MAX_SPINS = 12;
+const QUESTIONS = 24, MAX_ENTRIES = 3000, MAX_SCREENS = 600, TOP = 8, SUN = 10, MAX_SPINS = 12, GROUP = 5;
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
 });
@@ -38,6 +38,7 @@ export class Game extends DurableObject {
       id TEXT PRIMARY KEY, name TEXT NOT NULL, village TEXT NOT NULL, who TEXT NOT NULL UNIQUE, src TEXT NOT NULL,
       answers TEXT NOT NULL, token TEXT NOT NULL, req TEXT NOT NULL UNIQUE, at INTEGER NOT NULL)`);
     if (!this.sql.exec("SELECT 1 FROM pragma_table_info('entries') WHERE name='helped'").toArray().length) this.sql.exec("ALTER TABLE entries ADD COLUMN helped INTEGER NOT NULL DEFAULT 0");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS live (run TEXT PRIMARY KEY, first TEXT NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
     this.hits = new Map();
   }
@@ -113,6 +114,7 @@ export class Game extends DurableObject {
     this.sql.exec("INSERT INTO entries (id, name, village, who, src, answers, token, req, at, helped) VALUES (?,?,?,?,?,?,?,?,?,?)", id, name, village, who, b.src, b.answers, token, reqId, Date.now(), helped);
     const view = this.view();
     this.tell({ ...view, joined: { id, name } });
+    if (b.src === "paper") this.othersChanged();
     return json({ id, token, view }, 201);
   }
 
@@ -179,6 +181,7 @@ export class Game extends DurableObject {
       recent: this.sql.exec("SELECT name, src FROM entries ORDER BY at DESC, rowid DESC LIMIT 6").toArray(),
     };
     if (state === "waiting") v.lobby = this.crowd();
+    if (state === "open") v.stats = this.stats();
     v.spins = this.spins().map((s, i, l) => i === l.length - 1 ? s : { q: s.q, a: s.a, hits: s.hits });
     if (state === "revealed") {
       v.top = this.ranked().slice(0, TOP).map(({ id, name, village, src, score, rank, built, right, sun, own }) => ({ id, name, village, src, score, rank, built, right, sun, own }));
@@ -228,7 +231,7 @@ export class Game extends DurableObject {
     } else if (b.do === "reset") {
       if (b.confirm !== "DELETE ALL") throw new Refuse("confirm");
       await this.ctx.storage.deleteAlarm();
-      this.ctx.storage.transactionSync(() => { this.sql.exec("DELETE FROM entries"); this.sql.exec("DELETE FROM meta"); });
+      this.ctx.storage.transactionSync(() => { this.sql.exec("DELETE FROM entries"); this.sql.exec("DELETE FROM live"); this.sql.exec("DELETE FROM meta"); });
       this.tell(this.view());
     } else if (b.do !== "list") throw new Refuse("bad");
     const all = this.ranked();
@@ -261,14 +264,49 @@ export class Game extends DurableObject {
     if (this.soon || this.get("state", "waiting") !== "waiting") return;
     this.soon = setTimeout(() => { this.soon = null; if (this.get("state", "waiting") === "waiting") this.tell({ lobby: this.crowd() }); }, 500);
   }
+
+  // How the others are doing, question by question: n = wheels that answered it, r = how many were right.
+  // Only the first answer of each wheel counts, and r moves only when another five have answered,
+  // so nobody can find the right letter by changing an answer and watching the number.
+  stats() { const s = JSON.parse(this.get("told", "null")); return s ? { n: s.n, r: s.r } : null; }
+  countOthers() {
+    const key = this.key(), old = JSON.parse(this.get("told", "null")), zero = () => Array(QUESTIONS).fill(0), n = zero(), r = zero();
+    for (const { a } of this.sql.exec("SELECT first a FROM live UNION ALL SELECT answers a FROM entries WHERE src='paper'"))
+      for (let q = 0; q < QUESTIONS; q++) if (a[q] !== "-") { n[q]++; if (key && a[q] === key[q]) r[q]++; }
+    const g = old ? old.g : zero(), shown = old ? old.r : zero();
+    for (let q = 0; q < QUESTIONS; q++) { const k = Math.floor(n[q] / GROUP); if (k > g[q]) { g[q] = k; shown[q] = r[q]; } }
+    const now = JSON.stringify({ n, r: shown, g });
+    if (old && now === JSON.stringify({ n: old.n, r: old.r, g: old.g })) return;
+    this.set("told", now); this.tell({ stats: this.stats() });
+  }
+  othersChanged() {
+    if (this.counting) return;
+    this.counting = setTimeout(() => { this.counting = null; if (this.get("state", "waiting") === "open") this.countOthers(); }, 2500);
+  }
+  // A phone sends all its first answers each time, so nothing is lost when the signal comes and goes.
+  firsts(w, d) {
+    if (typeof d.run !== "string" || !/^[0-9a-f-]{16,40}$/.test(d.run) || typeof d.firsts !== "string" || !new RegExp(`^[ABCD-]{${QUESTIONS}}$`).test(d.firsts)) return;
+    if (this.due()) this.tell(this.view());
+    const at = w.deserializeAttachment() || { n: 0 }, sent = at.sent || 0, runs = at.runs || 0;
+    if (sent >= 800 || this.get("state", "waiting") !== "open") return;
+    const old = this.sql.exec("SELECT first FROM live WHERE run=?", d.run).toArray()[0];
+    if (!old && (runs >= 30 || this.sql.exec("SELECT COUNT(*) n FROM live").one().n >= MAX_ENTRIES)) return;
+    w.serializeAttachment({ ...at, sent: sent + 1, runs: runs + (old ? 0 : 1) });
+    const first = old ? [...old.first].map((c, i) => c === "-" ? d.firsts[i] : c).join("") : d.firsts;
+    if (old && old.first === first) return;
+    this.sql.exec("INSERT INTO live VALUES (?,?) ON CONFLICT(run) DO UPDATE SET first=excluded.first", d.run, first);
+    this.othersChanged();
+  }
   webSocketMessage(w, m) {
     if (typeof m !== "string" || m.length > 600) return;
     let d; try { d = JSON.parse(m); } catch { return; }
-    if (!d || typeof d !== "object" || !("lobby" in d)) return;
+    if (!d || typeof d !== "object") return;
+    if ("firsts" in d) return this.firsts(w, d);
+    if (!("lobby" in d)) return;
     const old = w.deserializeAttachment() || { n: 0 }; if (old.n >= 40) return;
     const l = d.lobby && typeof d.lobby === "object" ? d.lobby : {}, name = clean(l.name), village = clean(l.village);
     const ok = same(name) && same(village) && name.length <= 40 && village.length <= 40;
-    w.serializeAttachment({ n: old.n + 1, at: old.at || Date.now(), name: ok ? name : "", village: ok ? village : "" });
+    w.serializeAttachment({ ...old, n: old.n + 1, at: old.at || Date.now(), name: ok ? name : "", village: ok ? village : "" });
     this.crowdChanged();
   }
   webSocketClose(w) { const a = w.deserializeAttachment(); try { w.close(); } catch {} if (a && a.name) this.crowdChanged(); }
