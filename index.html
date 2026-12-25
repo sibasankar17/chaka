@@ -522,7 +522,8 @@ function paint(){
   $("spin").onclick=e=>{const g=e.target.closest(".spoke");if(!g||lock)return;const q=+g.dataset.q,a=e.target.dataset.a;
     if(a==null){finish(false);go(q);knock()}else choose(q,+a)};
 }
-function go(q){
+let moves=0;   // counts every change of question, so that a wait belongs to one stay only
+function go(q){moves++;
   cur=(q+N)%N;store.set("at",cur);paint();$("spin").getBoundingClientRect();
   let d=((-cur*STEP-rot)%360+540)%360-180; rot+=d;$("spin").style.transform=`rotate(${rot}deg)`;
   question();autoStory();
@@ -599,7 +600,7 @@ function choose(q,a){
   // a word for the builder, never about right or wrong; the next question comes when it has been said
   const pause=ms=>new Promise(r=>setTimeout(r,ms)),word=mood?tease(mood):(fresh||weighing)&&done<N?pause(180).then(()=>fresh&&done===12?speak("half2").then(ok=>ok||speak("s12")):speak(fresh&&STAGE[done]?"s"+done:them?them[1]:"a"+(done%8+1))):null;
   Promise.all([pause(them||mood?1900:note?2400:calm?150:480),fresh&&(done===12||done===18)&&half(done),word&&Promise.race([word,pause(mood?5600:them?4200:done===12?6500:3200)])]).then(()=>{if(my!==turnNo)return;lock=false;turning=-1;if(them&&$("say").textContent===them[0])unsay();if(cur!==q||!open("build")||$("qpanel").hidden)return;const n=answers.findIndex((v,i)=>v==null&&i>cur),m=n<0?answers.indexOf(null):n;
-    if(m<0){finish(true);wheelDone();setTimeout(()=>{if(!$("ready").hidden&&open("build")&&$("roll").hidden&&$("who").hidden)speak("done")},900)}else{if(fresh&&done>=inviteAt&&done<N-3&&invite(Math.random()*2|0)){setTimeout(()=>{if(my===turnNo&&cur===q&&!lock&&!hopping&&storyOf<0&&open("build")&&!$("qpanel").hidden){uninvite();go(m)}},5200);return}go(m);if(fresh&&done===N-1){say("ଏଇଟି ଶେଷ ପ୍ରଶ୍ନ!",3400);if(!talk&&storyOf<0)speak("last")}}})}
+    if(m<0){finish(true);wheelDone();setTimeout(()=>{if(!$("ready").hidden&&open("build")&&$("roll").hidden&&$("who").hidden)speak("done")},900)}else{if(fresh&&done>=inviteAt&&done<N-3&&invite(Math.random()*2|0)){const here1=moves;setTimeout(()=>{if(my===turnNo&&here1===moves&&cur===q&&!lock&&!hopping&&storyOf<0&&open("build")&&!$("qpanel").hidden){uninvite();go(m)}},5200);return}go(m);if(fresh&&done===N-1){say("ଏଇଟି ଶେଷ ପ୍ରଶ୍ନ!",3400);if(!talk&&storyOf<0)speak("last")}}})}
 // a slip of the thumb: until the page turns, another tap simply changes the answer
 let turning=-1;
 function correct(q,a){if(answers[q]===a)return;answers[q]=a;store.set("draft",answers);last=last.map(p=>p.q===q?{q,a}:p);guess[q]===a?helped.add(q):helped.delete(q);store.set("helped",[...helped]);knock(0,.3);go(q);closeStory(true)}
